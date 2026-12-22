@@ -62,7 +62,27 @@ class Session:
         self.sock = GameSocket(self.cred.get('game_host', '110.42.5.38'),
                                int(self.cred.get('game_port', 9001)))
 
+    def refresh_access_code(self):
+        """用账号+密码走壳登录接口换新 access_code（令牌过期时用）。"""
+        c = self.cred
+        if not c.get('account') or not c.get('password'):
+            return False
+        res = self.http.shell_auth(c['account'], c['password'], c['devid'])
+        if res.get('result') == 0 and res.get('access_code'):
+            c['access_code'] = res['access_code']
+            if res.get('uid'):
+                c['uid'] = res['uid']
+            self.log('已刷新 access_code')
+            return True
+        self.log('刷新 access_code 失败: %s' % res)
+        return False
+
     def login(self, server_id=None):
+        if self.cred.get('account') and self.cred.get('password'):
+            try:
+                self.refresh_access_code()
+            except Exception as e:
+                self.log('刷新 access_code 异常(继续用旧 token): %s' % e)
         self.fetch_ticket()
         self.http.select(self.accid, server_id or self.cred.get('server_id', 10))
         self.connect()

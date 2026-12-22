@@ -8,5 +8,7 @@
   "http_host": "110.42.5.38",
   "http_port": 12380,
   "game_host": "110.42.5.38",
-  "game_port": 9001
+  "game_port": 9001,
+  "account": "壳账号（同 rexue_shell.xml 的 account）",
+  "password": "壳账号密码（用于自动刷新 access_code，可不填）"
 }

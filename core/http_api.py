@@ -38,3 +38,26 @@ class HttpApi:
 
     def select(self, accid, server_id):
         return self._get('/select?accid=%d&serverID=%d' % (int(accid), int(server_id)))
+
+    # ---------- 壳账号登录（账号+密码 换 access_code） ----------
+    def shell_auth(self, account, password, device_id, action='login',
+                   client_version='9.9.90'):
+        """POST /shell/auth/<action>  (action: login | register)
+
+        表单: account, password, device_id, qdevid
+        响应 JSON: result(0 成功), uid, access_code, accounttype, login_path, valid_time
+        实测 2026-12-23: 返回新 access_code（可用来刷新过期令牌）。
+        """
+        body = urllib.parse.urlencode({
+            'account': account,
+            'password': password,
+            'device_id': device_id,
+            'qdevid': '',
+        }).encode('utf-8')
+        req = urllib.request.Request(self.base + '/shell/auth/' + action, data=body, headers={
+            'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+            'X-Rexue-Client-Version': client_version,
+        })
+        with urllib.request.urlopen(req, timeout=15) as r:
+            raw = r.read()
+        return json.loads(raw.decode('utf-8', 'replace'))

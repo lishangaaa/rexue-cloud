@@ -29,11 +29,15 @@
 `uid` / `access_code` 出自手机 `shared_prefs/rexue_shell.xml` 的 `account` / `token`；
 `devid` = 登录包 uuid，`qdevid` = 32位设备 hash，`mac` 默认 `02:00:00:00:00:00`。
 
+填了 `account` + `password` 后，每次 login 会先走 `POST /shell/auth/login` 刷新 access_code
+（实测返回 `{result:0, uid, access_code, login_path}`），令牌过期也不用手动改。
+
 ## 目录
 
 ```
 bot.py            常驻机器人：--once 跑一次每日；不加参数=心跳保活+跨天自动每日+断线重登
 core/
+  parsers.py       响应解析（parse_role_info）
   serbuffer.py     SerBuffer 读写（u8/16/32/64/bytes/str）
   game_socket.py   游戏服 TCP 帧收发（含 zlib 解压）
   http_api.py      HTTP 登录 / 选服
@@ -42,6 +46,7 @@ scripts/           按玩法分类的可运行脚本（文件名 = 它做的事�
   账号/角色信息.py        10101
   账号/服务器公告.py      10302
   账号/引导状态.py        10153
+  账号/角色信息_可读.py   10101 + core/parsers.parse_role_info
   背包/背包列表.py        10601
   道具/道具用途信息.py    10637
   宝石/宝石信息.py        10901
