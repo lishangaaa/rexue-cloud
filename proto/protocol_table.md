@@ -1,6 +1,6 @@
 # 协议总表（libgame.so v9.9.90 静态导出）
 
-共 1358 个 cs_ 函数，其中 1297 个解析出 proto 号；响应号 = 请求号 + 1。
+共 1358 个 cs_ 函数，其中 1339 个解析出 proto 号；响应号 = 请求号 + 1。
 
 | proto | 响应 | 模块 | 函数 | C++ 参数 | SerBuffer 写入序列 |
 |---|---|---|---|---|---|
@@ -25,10 +25,11 @@
 | 9912 | 9913 | PM_TempleReplicaManager | cs_templeReplica_get | int, int | WriteUINT8,WriteUINT8 |
 | 9914 | 9915 | PM_TempleReplicaManager | cs_templeReplica_pay |  |  |
 | 9919 | 9920 | PM_TempleReplicaManager | cs_templereplica_choose_up_tag | unsigned char, unsigned char | WriteUINT8,WriteUINT8 |
-| 10001 | 10002 | TK_LayerFirstLogin | cs_account_login |  | WriteUINT32,WriteUINT32,Write,Write,Write,WriteUINT16,Write,WriteUINT16,Write,WriteUINT32,WriteEnd |
-| 10001 | 10002 | TK_SceneLoading | cs_account_login |  | WriteUINT32,WriteUINT32,Write,Write,Write,WriteUINT16,Write,WriteUINT16,Write,WriteUINT32,WriteEnd |
+| 10001 | 10002 | TK_LayerFirstLogin | cs_account_login |  | WriteUINT32,WriteUINT32,Write,Write,Write,WriteUINT16,Write,WriteUINT16,Write,WriteUINT32 |
+| 10001 | 10002 | TK_SceneLoading | cs_account_login |  | WriteUINT32,WriteUINT32,Write,Write,Write,WriteUINT16,Write,WriteUINT16,Write,WriteUINT32 |
 | 10003 | 10004 | TK_SceneRoleCreate | cs_account_create |  | Write,WriteUINT8 |
 | 10013 | 10014 | cocos2d::extension::SocketHeartBit | cs_account_heart |  |  |
+| 10013 | 10014 | cocos2d::extension::SocketHeartBit | cs_autoconnect |  |  |
 | 10016 | 10017 | TK_SceneRoleCreate | cs_rolename_check | char const* | Write |
 | 10018 | 10019 | PM_GuideFightManager | cs_account_demo | unsigned char, unsigned char, unsigned short | WriteUINT8,WriteUINT8,WriteUINT16 |
 | 10020 | 10021 | PM_ClassicServerManager | cs_account_classic_server |  |  |
@@ -48,11 +49,13 @@
 | 10141 | 10142 | TK_RoleData | cs_is_under_examin |  |  |
 | 10144 | 10145 | PM_ExcluEquipManager | cs_exclue_equip_flag |  |  |
 | 10147 | 10148 | PM_ZoomMapManager | cs_role_big_map_key | unsigned int, bool | WriteUINT32 |
+| 10150 | 10151 | TK_RoleData | cs_role_challengegod_info |  |  |
 | 10150 | 10151 | TK_RoleData | cs_role_push_setting | unsigned char, unsigned short | WriteUINT8,WriteUINT16 |
 | 10153 | 10154 | TK_TutorialManager | cs_role_get_guide_state |  |  |
 | 10155 | 10156 | TK_TutorialManager | cs_role_set_guide_state | unsigned short | WriteUINT16 |
 | 10157 | 10158 | PM_ChangeHead | cs_role_change_head | unsigned int | WriteUINT32 |
 | 10159 | 10160 | TK_RoleData | cs_role_change_location |  | Write |
+| 10161 | 10162 | TK_RoleData | cs_generalteam_role_logout |  |  |
 | 10161 | 10162 | TK_RoleData | cs_role_teampktimes_info |  |  |
 | 10165 | 10166 | TK_RoleData | cs_role_do_transmigration |  |  |
 | 10167 | 10168 | TK_RoleData | cs_role_can_transmigration |  |  |
@@ -67,6 +70,8 @@
 | 10201 | 10202 | PM_AbsolvedInterface | cs_battle_progress |  |  |
 | 10203 | 10204 | PM_AbsolvedInterface | cs_battle_info | unsigned char, unsigned short | WriteUINT8,WriteUINT16 |
 | 10206 | 10207 | PM_AbsolvedInterface | cs_battle_challenge | unsigned char, unsigned short | WriteUINT8,WriteUINT16 |
+| 10206 | 10207 | PM_LayerAbsolvedIland | cs_battle_challenge | unsigned char, unsigned short |  |
+| 10206 | 10207 | PM_LayerDungeonUnit | cs_battle_challenge | unsigned char, unsigned short |  |
 | 10208 | 10209 | PM_LayerDungeonUnit | cs_battle_perfect_reward |  | WriteUINT16 |
 | 10217 | 10218 | PM_ChapterInterface | cs_battle_star_reward | short, short | WriteUINT16,WriteUINT16 |
 | 10219 | 10220 | PM_ChapterInterface | cs_battle_reset_dungeon | signed char, short | WriteUINT8,WriteUINT16 |
@@ -84,10 +89,12 @@
 | 10332 | 10333 | TK_PublicNoticeData | cs_message_notice2 |  |  |
 | 10334 | 10335 | TK_PublicNoticeData | cs_message_notice2_info |  |  |
 | 10401 | 10402 | TK_GerManager | cs_ger_info |  |  |
+| 10407 | 10408 | PM_LayerGeneralItemList | cs_ger_standup | unsigned long |  |
 | 10407 | 10408 | TK_TeamData | cs_ger_standup | unsigned char, unsigned long | WriteUINT8,WriteUINT64 |
 | 10409 | 10410 | TK_TeamData | cs_ger_move_pos | unsigned char, unsigned char | WriteUINT8,WriteUINT8 |
 | 10411 | 10412 | TK_TeamData | cs_ger_pos_list |  |  |
-| 10414 | 10415 | TK_GerManager | cs_ger_sell |  | WriteUINT16,WriteEnd |
+| 10414 | 10415 | TK_GerManager | cs_ger_sell |  | WriteUINT16 |
+| 10416 | 10417 | PM_LayerGerDetail | cs_ger_detail | long |  |
 | 10416 | 10417 | TK_GerManager | cs_ger_detail | long, bool | WriteUINT64 |
 | 10419 | 10420 | TK_TeamData | cs_ger_view_other | unsigned int, unsigned short | WriteUINT32,WriteUINT16,WriteUINT8 |
 | 10422 | 10423 | TK_GerManager | cs_ger_eat | unsigned long, unsigned int, unsigned int | WriteUINT64,WriteUINT32,WriteUINT32 |
@@ -103,6 +110,7 @@
 | 10450 | 10451 | TK_TeamData | cs_ger_lieu_pos_list |  |  |
 | 10459 | 10460 | TK_TeamData | cs_ger_lieu_info_list |  |  |
 | 10475 | 10476 | PM_LayerGerRestore | cs_ger_down_rank | unsigned long | WriteUINT64 |
+| 10477 | 10478 | PM_LayerGeneralItemList | cs_ger_unload | unsigned long |  |
 | 10477 | 10478 | TK_TeamData | cs_ger_unload | unsigned char | WriteUINT8 |
 | 10479 | 10480 | PM_ComposeMgr | cs_ger_mirror_info |  |  |
 | 10481 | 10482 | PM_ComposeMgr | cs_ger_mirror_convert | long | WriteUINT64 |
@@ -119,31 +127,34 @@
 | 10530 | 10531 | TK_RoleData | cs_explore_free |  |  |
 | 10601 | 10602 | ItemManager | cs_item_bag |  |  |
 | 10604 | 10605 | ItemManager | cs_item_equip |  |  |
-| 10607 | 10608 | ItemManager | cs_item_sell |  | WriteUINT16,WriteEnd |
+| 10607 | 10608 | ItemManager | cs_item_sell |  | WriteUINT16 |
 | 10609 | 10610 | ItemManager | cs_item_down_equip | unsigned long, unsigned char | WriteUINT64,WriteUINT8 |
 | 10611 | 10612 | ItemManager | cs_item_up_equip | unsigned long, unsigned char, unsigned long, unsigned long | WriteUINT64,WriteUINT8,WriteUINT64,WriteUINT64 |
 | 10617 | 10618 | ItemManager | cs_item_use | unsigned long, unsigned int | WriteUINT64,WriteUINT32 |
 | 10620 | 10621 | ItemManager | cs_item_reinforce | unsigned long, unsigned long | WriteUINT64,WriteUINT64 |
 | 10622 | 10623 | ItemManager | cs_item_max_reinforce | unsigned long, unsigned long | WriteUINT64,WriteUINT64 |
+| 10622 | 10623 | PM_LayerAllItemEnhance | cs_item_max_reinforce |  |  |
 | 10625 | 10626 | ItemManager | cs_item_up_rank | unsigned long, unsigned long, unsigned long, unsigned long | WriteUINT64,WriteUINT64,WriteUINT64,WriteUINT64 |
 | 10629 | 10630 | PM_ExcluEquipManager | cs_exclue_equip_levelup | unsigned long, unsigned int, unsigned short | WriteUINT64,WriteUINT32,WriteUINT16 |
 | 10631 | 10632 | ItemManager | cs_item_compound | unsigned short | WriteUINT16 |
 | 10633 | 10634 | ItemManager | cs_item_eat | unsigned long, cocos2d::CCArray* | WriteUINT64,WriteUINT64,WriteUINT16,WriteUINT64 |
+| 10633 | 10634 | TK_LayerTreasureEnhance | cs_item_eat_rank | cocos2d::CCObject* |  |
 | 10637 | 10638 | ItemManager | cs_item_use_info |  |  |
 | 10640 | 10641 | ItemManager | cs_item_auto_up_equip | unsigned long, unsigned char | WriteUINT64,WriteUINT8 |
 | 10642 | 10643 | ItemManager | cs_stone_eat | unsigned long, cocos2d::CCArray* | WriteUINT64,WriteUINT64,WriteUINT16,WriteUINT64 |
-| 10644 | 10645 | ItemManager | cs_item_decompose | cocos2d::CCArray* | WriteUINT16,WriteUINT8,WriteUINT64,WriteEnd,WriteUINT8 |
+| 10644 | 10645 | ItemManager | cs_item_decompose | cocos2d::CCArray* | WriteUINT16,WriteUINT8,WriteUINT64 |
 | 10647 | 10648 | ItemManager | cs_item_decompose_by_money |  |  |
 | 10649 | 10650 | ItemManager | cs_item_decompose_again |  | WriteUINT64 |
 | 10651 | 10652 | ItemManager | cs_item_decompose_by_money_cost |  |  |
 | 10653 | 10654 | ItemManager | cs_item_decompose_again_cost |  |  |
 | 10655 | 10656 | ItemManager | cs_item_enchant | unsigned char, unsigned long, unsigned long | WriteUINT8,WriteUINT64,WriteUINT64 |
-| 10658 | 10659 | ItemManager | cs_item_x_get | bool, unsigned short, cocos2d::CCArray*, unsigned long | WriteUINT16,WriteUINT16,WriteUINT64,WriteEnd,WriteUINT16 |
+| 10658 | 10659 | ItemManager | cs_item_x_get | bool, unsigned short, cocos2d::CCArray*, unsigned long | WriteUINT16,WriteUINT16,WriteUINT64 |
 | 10660 | 10661 | PM_LayerItemRestore | cs_item_down_rank | unsigned long | WriteUINT64,WriteUINT64 |
 | 10660 | 10661 | PM_NodeEquipmentTrainRestore | cs_item_down_rank | unsigned long | WriteUINT64,WriteUINT64 |
 | 10662 | 10663 | ItemManager | cs_item_pft_uprank | unsigned long, cocos2d::CCArray* | WriteUINT64,WriteUINT64,WriteUINT16,WriteUINT64 |
 | 10664 | 10665 | ItemManager | cs_item_stone_uprank | unsigned long, unsigned long, unsigned long | WriteUINT64,WriteUINT64,WriteUINT64 |
-| 10667 | 10668 | ItemManager | cs_item_auto_max_reinforce_for_ger | unsigned long, bool | WriteUINT64,WriteUINT8,WriteEnd |
+| 10667 | 10668 | ItemManager | cs_item_auto_max_reinforce_for_ger | unsigned long, bool | WriteUINT64,WriteUINT8 |
+| 10667 | 10668 | PM_LayerAllItemEnhance | cs_item_auto_max_reinforce_for_ger |  |  |
 | 10670 | 10671 | ItemManager | cs_item_make_legend | unsigned long, unsigned long | WriteUINT64,WriteUINT64 |
 | 10672 | 10673 | ItemManager | cs_legend_uprank | unsigned long, unsigned long | WriteUINT64,WriteUINT64 |
 | 10674 | 10675 | ItemManager | cs_item_stone_legend | unsigned long, unsigned long | WriteUINT64,WriteUINT64 |
@@ -175,9 +186,14 @@
 | 10901 | 10902 | PM_StoneWarData | cs_stone_info |  |  |
 | 10901 | 10902 | PM_StoneWarInterface | cs_stone_info |  |  |
 | 10934 | 10935 | PM_StoneWarData | cs_plunder_compose | int | WriteUINT32 |
+| 10936 | 10937 | PM_LayerStoneWarFight | cs_plunder_get_target |  |  |
+| 10936 | 10937 | PM_LayerStoneWarMain | cs_plunder_get_target | int |  |
 | 10936 | 10937 | PM_StoneWarData | cs_plunder_get_target | int, int | WriteUINT32,WriteUINT32 |
 | 10939 | 10940 | PM_LayerStoneWarFight | cs_plunder_fight |  | WriteUINT32,WriteUINT16,WriteUINT8 |
+| 10941 | 10942 | PM_LayerStoneWarMain | cs_use_protect |  |  |
 | 10941 | 10942 | PM_StoneWarData | cs_use_protect |  |  |
+| 10943 | 10944 | PM_LayerStoneWarFight | cs_buy_attacktime |  |  |
+| 10943 | 10944 | PM_LayerStoneWarMain | cs_buy_attacktime |  |  |
 | 10943 | 10944 | PM_StoneWarData | cs_buy_attacktime |  |  |
 | 10946 | 10947 | PM_LayerStoneWarFight | cs_plunder_fight_ten |  | WriteUINT32,WriteUINT16,WriteUINT8 |
 | 10949 | 10950 | TK_RoleData | cs_plunder_protecttime |  |  |
@@ -203,6 +219,7 @@
 | 11304 | 11305 | TK_LayerHuaRong | cs_hron_info_on |  |  |
 | 11311 | 11312 | TK_EventManager | cs_hron_last_rank_list | unsigned char | WriteUINT8 |
 | 11313 | 11314 | TK_EventManager | cs_hron_cur_rank_list | unsigned char | WriteUINT8 |
+| 11321 | 11322 | PM_NodeHuaRongBuff | cs_hron_buy | unsigned char, unsigned short |  |
 | 11321 | 11322 | TK_EventManager | cs_hron_buy | unsigned char, unsigned short | WriteUINT8,WriteUINT16 |
 | 11331 | 11332 | TK_EventManager | cs_hron_fight | unsigned char | WriteUINT8 |
 | 11331 | 11332 | TK_NodeHuaRong | cs_hron_fight | unsigned char | WriteUINT8 |
@@ -212,11 +229,11 @@
 | 11373 | 11374 | TK_EventManager | cs_hron_select | unsigned char | WriteUINT8 |
 | 11373 | 11374 | TK_LayerHuaRong | cs_hron_select | unsigned char | WriteUINT8 |
 | 11375 | 11376 | TK_EventManager | cs_hron_pass |  |  |
-| 11377 | 11378 | TK_LayerHuarongReward | cs_hron_reward_view |  | WriteUINT8,WriteUINT16,WriteEnd |
+| 11377 | 11378 | TK_LayerHuarongReward | cs_hron_reward_view |  | WriteUINT8,WriteUINT16 |
 | 11401 | 11402 | TK_MailData | cs_mail_info | kmMailsTable | WriteUINT8,WriteUINT64 |
 | 11406 | 11407 | TK_MailData | cs_mail_draw_reward | long | WriteUINT64 |
 | 11408 | 11409 | TK_MailData | cs_mail_delete | long | WriteUINT64,WriteUINT8 |
-| 11410 | 11411 | TK_MailData | cs_mail_new | sNewMail& | WriteUINT32,WriteUINT16,WriteUINT16,WriteEnd,Write |
+| 11410 | 11411 | TK_MailData | cs_mail_new | sNewMail& | WriteUINT32,WriteUINT16,WriteUINT16 |
 | 11420 | 11421 | TK_MailData | cs_mail_unread_num |  |  |
 | 11430 | 11431 | TK_MailData | cs_mail_more | kmMailsTable | WriteUINT8,WriteUINT64 |
 | 11440 | 11441 | TK_MailData | cs_mail_agree_friend | long | WriteUINT64 |
@@ -236,9 +253,11 @@
 | 11708 | 11709 | TK_FriendManager | cs_friend_add | unsigned int | WriteUINT32 |
 | 11720 | 11721 | TK_FriendManager | cs_friend_explore | std::basic_string<char, std::char_traits<char>, std::allocator<char> > | Write |
 | 11730 | 11731 | TK_FriendManager | cs_friend_delete | unsigned char, unsigned int | WriteUINT8,WriteUINT32 |
+| 11730 | 11731 | TK_LayerFriend | cs_friend_delete |  |  |
 | 11741 | 11742 | TK_FriendManager | cs_friend_send_energy | unsigned int | WriteUINT32 |
 | 11744 | 11745 | TK_FriendManager | cs_friend_give_energy | int, unsigned int* | WriteUINT16,WriteUINT32 |
 | 11747 | 11748 | TK_FriendManager | cs_friend_give_all_enargy |  |  |
+| 11747 | 11748 | TK_LayerFriend | cs_friend_give_all_enargy |  |  |
 | 11749 | 11750 | TK_FriendManager | cs_friend_send_all_enargy |  |  |
 | 11801 | 11802 | TK_RoleData | cs_invite_info |  |  |
 | 11810 | 11811 | WeiboManager | cs_invite_bind_weibo |  |  |
@@ -249,12 +268,17 @@
 | 11910 | 11911 | TK_LayerAllEvent | cs_activity_info | unsigned int | WriteUINT32 |
 | 11910 | 11911 | TK_MoneyEevntManager | cs_activity_info | unsigned int | WriteUINT32 |
 | 11920 | 11921 | PM_PanicBuy2Manager | cs_activity_draw | unsigned int, unsigned short | WriteUINT32,WriteUINT16,WriteUINT32,WriteUINT16,WriteUINT16 |
-| 11920 | 11921 | TK_MoneyEevntManager | cs_activity_draw | unsigned int, unsigned short | WriteUINT32,WriteUINT16,WriteUINT32,WriteUINT16,WriteUINT16,WriteUINT16,WriteUINT8,WriteUINT16,WriteUINT16,WriteUINT16,WriteUINT16,WriteUINT16,WriteUINT32,WriteUINT16,WriteUINT16,WriteEnd |
+| 11920 | 11921 | TK_LayerEventUnit | cs_activity_draw | unsigned int, unsigned short |  |
+| 11920 | 11921 | TK_LayerEventUnit | cs_activity_draw2 | unsigned int, unsigned short |  |
+| 11920 | 11921 | TK_MoneyEevntManager | cs_activity_draw | unsigned int, unsigned short | WriteUINT32,WriteUINT16,WriteUINT32,WriteUINT16,WriteUINT16,WriteUINT16,WriteUINT8,WriteUINT16,WriteUINT16,WriteUINT16,WriteUINT16,WriteUINT16,WriteUINT32,WriteUINT16,WriteUINT16 |
+| 11920 | 11921 | TK_NewLayerEventUnit | cs_activity_draw | unsigned int, unsigned short |  |
+| 11920 | 11921 | TK_NewLayerEventUnit | cs_activity_draw2 | unsigned int, unsigned short |  |
 | 11943 | 11944 | TK_MoneyEevntManager | cs_activity_energy |  |  |
 | 11945 | 11946 | TK_MoneyEevntManager | cs_activity_sign_emperor_info |  |  |
 | 11947 | 11948 | TK_MoneyEevntManager | cs_activity_sign_get_reward |  |  |
 | 11949 | 11950 | TK_MoneyEevntManager | cs_activity_sign_up |  |  |
 | 11951 | 11952 | TK_GiftMoneyManager | cs_activity_rebate_info |  |  |
+| 11951 | 11952 | TK_GiftMoneyManager | cs_onLoading_Scene |  |  |
 | 11955 | 11956 | TK_GiftMoneyManager | cs_activity_rebate_get_reward | unsigned char | WriteUINT8 |
 | 11959 | 11960 | TK_LevelMatchManager | cs_activity_levelRank_open |  |  |
 | 11962 | 11963 | TK_LevelMatchManager | cs_activity_levelRank_refresh |  |  |
@@ -272,6 +296,7 @@
 | 12003 | 12004 | TK_ShopManager | cs_box_shop | int, signed char | WriteUINT32,WriteUINT8 |
 | 12007 | 12008 | TK_ShopManager | cs_box_shop_info |  |  |
 | 12011 | 12012 | TK_ShopManager | cs_box_get_spirit_equip_count |  |  |
+| 12013 | 12014 | TK_NodeItemUnit | cs_box_item_multi | int |  |
 | 12013 | 12014 | TK_ShopManager | cs_box_item_multi | unsigned short, unsigned int | WriteUINT16,WriteUINT32 |
 | 12015 | 12016 | TK_ShopManager | cs_box_free_info |  |  |
 | 12017 | 12018 | TK_ShopManager | cs_box_free_open | int | WriteUINT8 |
@@ -309,6 +334,7 @@
 | 12610 | 12611 | TK_ChatDataManager | cs_talk_send_whisper | unsigned int, char const* | WriteUINT32,Write |
 | 12612 | 12613 | TK_ChatDataManager | cs_talk_get_whisper |  |  |
 | 13001 | 13002 | TK_KingTreasuresEventManager | cs_treaHouse_get_list |  |  |
+| 13004 | 13005 | TK_KingTreasuresEventManager | cs_onLoading_Scene |  |  |
 | 13004 | 13005 | TK_KingTreasuresEventManager | cs_treaHouse_is_open |  |  |
 | 13006 | 13007 | TK_KingTreasuresEventManager | cs_treaHouse_explore_one |  |  |
 | 13009 | 13010 | TK_KingTreasuresEventManager | cs_treaHouse_explore_ten |  |  |
@@ -318,17 +344,19 @@
 | 13018 | 13019 | TK_KingTreasuresEventManager | cs_treaHouse_get_rank_Reward |  |  |
 | 13020 | 13021 | TK_KingTreasuresEventManager | cs_treaHouse_get_baseBoxRewardInfo |  |  |
 | 13101 | 13102 | TK_FireCrackerManager | cs_firecracker_open |  |  |
+| 13101 | 13102 | TK_FireCrackerManager | cs_onLoading_scene |  |  |
 | 13105 | 13106 | TK_FireCrackerManager | cs_firecracker_close |  |  |
 | 13106 | 13107 | TK_FireCrackerManager | cs_firecracker_setoff | unsigned char | WriteUINT8 |
 | 13108 | 13109 | TK_FireCrackerManager | cs_firecracker_rank |  |  |
 | 13111 | 13112 | TK_FireCrackerManager | cs_firecracker_get_reward |  |  |
 | 13113 | 13114 | TK_FireCrackerManager | cs_firecracker_rewardlist |  |  |
 | 13201 | 13202 | PM_ComposeMgr | cs_combine_do | unsigned char, unsigned short, unsigned char, unsigned long*, unsigned short | WriteUINT8,WriteUINT16,WriteUINT8,WriteUINT16,WriteUINT64 |
+| 13201 | 13202 | PM_FormationEquipManager | cs_formationequip_levelup | unsigned long, unsigned long*, unsigned short, unsigned long |  |
 | 13207 | 13208 | PM_ComposeInterface | cs_combine_info |  |  |
 | 13209 | 13210 | PM_ComposeInterface | cs_combine_mega_info |  |  |
 | 13212 | 13213 | PM_ComposeInterface | cs_combine_do_mega | unsigned short, unsigned long | WriteUINT16,WriteUINT64 |
 | 13214 | 13215 | PM_ComposeInterface | cs_combine_do_mega2 | unsigned short, unsigned long | WriteUINT16,WriteUINT64 |
-| 13214 | 13215 | PM_NirvanaRoleMainLayer | cs_combine_decompose_birds |  | WriteUINT16,WriteUINT16,WriteEnd |
+| 13214 | 13215 | PM_NirvanaRoleMainLayer | cs_combine_decompose_birds |  | WriteUINT16,WriteUINT16 |
 | 13216 | 13217 | PM_NirvanaRoleMainLayer | cs_combine_evolution |  |  |
 | 13305 | 13306 | TK_UnionManager | cs_family_get_list | short, short, signed char | WriteUINT8,WriteUINT16,WriteUINT16 |
 | 13307 | 13308 | TK_UnionManager | cs_family_create | char const*, bool | Write,WriteUINT8 |
@@ -353,8 +381,8 @@
 | 13350 | 13351 | TK_UnionManager | cs_family_get_member_power |  |  |
 | 13352 | 13353 | TK_UnionManager | cs_family_get_send_role_energy_list |  |  |
 | 13357 | 13358 | TK_UnionManager | cs_family_storage_info |  |  |
-| 13359 | 13360 | TK_UnionManager | cs_family_storage_req | long | WriteUINT64 |
 | 13359 | 13360 | TK_UnionManager | cs_family_storage_assign | long, int | WriteUINT64,WriteUINT32 |
+| 13359 | 13360 | TK_UnionManager | cs_family_storage_req | long | WriteUINT64 |
 | 13364 | 13365 | TK_UnionManager | cs_family_owner_impeach |  |  |
 | 13366 | 13367 | TK_UnionManager | cs_family_wallet |  |  |
 | 13368 | 13369 | TK_UnionManager | cs_family_change_slogan | char const* | Write |
@@ -414,17 +442,25 @@
 | 13630 | 13631 | PM_WorldKingInterface | cs_alien_self_fight_replay | long | WriteUINT64 |
 | 13632 | 13633 | PM_WorldKingInterface | cs_alien_fight_replay | long | WriteUINT64 |
 | 13635 | 13636 | PM_WorldKingInterface | cs_alien_leave |  |  |
+| 13637 | 13638 | PM_LayerWorldKingRank | cs_alien_view_other | int |  |
 | 13637 | 13638 | PM_WorldKingInterface | cs_alien_view_other | int | WriteUINT32 |
 | 13639 | 13640 | PM_WorldKingInterface | cs_alien_view_other_dtl | int | WriteUINT32 |
 | 13640 | 13641 | PM_WorldKingInterface | cs_alien_buy_times | signed char | WriteUINT8 |
 | 13642 | 13643 | PM_WorldKingInterface | cs_alien_active |  |  |
 | 13647 | 13648 | PM_LastAlienWarDataManager | cs_alien_finals_records | signed char, signed char | WriteUINT8,WriteUINT8 |
+| 13647 | 13648 | PM_WorldKingInterface | cs_alien_finals_records | signed char, signed char |  |
 | 13650 | 13651 | PM_LastAlienWarDataManager | cs_alien_finals_list | signed char, signed char | WriteUINT8,WriteUINT8 |
+| 13650 | 13651 | PM_WorldKingInterface | cs_alien_finals_list | signed char, signed char |  |
 | 13652 | 13653 | PM_LastAlienWarDataManager | cs_alien_finals_guess | int, signed char | WriteUINT32,WriteUINT8 |
+| 13652 | 13653 | PM_WorldKingInterface | cs_alien_finals_guess | int, signed char |  |
 | 13654 | 13655 | PM_LastAlienWarDataManager | cs_alien_finals_fight_replay | long | WriteUINT64 |
+| 13654 | 13655 | PM_WorldKingInterface | cs_alien_finals_fight_replay | long |  |
 | 13656 | 13657 | PM_LastAlienWarDataManager | cs_alien_finals_info |  |  |
+| 13656 | 13657 | PM_WorldKingInterface | cs_alien_finals_info |  |  |
 | 13658 | 13659 | PM_LastAlienWarDataManager | cs_alien_finals_stake_list |  |  |
+| 13658 | 13659 | PM_WorldKingInterface | cs_alien_finals_stake_list |  |  |
 | 13660 | 13661 | PM_LastAlienWarDataManager | cs_alien_finals_self_info |  |  |
+| 13660 | 13661 | PM_WorldKingInterface | cs_alien_finals_self_info |  |  |
 | 13663 | 13664 | PM_WorldKingInterface | cs_alien_self_rank |  |  |
 | 13701 | 13702 | TK_UnionWarDataManager | cs_family_fight_info |  |  |
 | 13703 | 13704 | TK_UnionWarDataManager | cs_family_fight_sign |  | WriteUINT16,WriteUINT32 |
@@ -445,8 +481,8 @@
 | 13748 | 13749 | TK_UnionWarDataManager | cs_familyfight_select_fighter |  | WriteUINT16,WriteUINT32 |
 | 13801 | 13802 | TK_GerManager | cs_pinkger_up_rank | unsigned long, cocos2d::CCArray* | WriteUINT64,WriteUINT16,WriteUINT64,WriteUINT64 |
 | 13811 | 13812 | PM_InfiniteEvolutionManager | cs_ger_infinite_info | unsigned long | WriteUINT64 |
-| 13813 | 13814 | PM_InfiniteEvolutionManager | cs_ger_infinite_rankup | int | WriteUINT64,WriteUINT16,WriteEnd,WriteUINT16 |
-| 13816 | 13817 | PM_InfiniteEvolutionManager | cs_ger_infinite_rankup_preview | int | WriteUINT64,WriteUINT16,WriteEnd,WriteUINT16 |
+| 13813 | 13814 | PM_InfiniteEvolutionManager | cs_ger_infinite_rankup | int | WriteUINT64,WriteUINT16 |
+| 13816 | 13817 | PM_InfiniteEvolutionManager | cs_ger_infinite_rankup_preview | int | WriteUINT64,WriteUINT16 |
 | 13821 | 13822 | TK_GerManager | cs_pinkger_branch_up_rank | unsigned long, unsigned short, cocos2d::CCArray* | WriteUINT64,WriteUINT16,WriteUINT16,WriteUINT64,WriteUINT64 |
 | 14201 | 14202 | TK_UniontechnologyDataManager | cs_familyTek_info |  |  |
 | 14214 | 14215 | TK_UniontechnologyDataManager | cs_familyTek_donate | int, int, int, int | WriteUINT8,WriteUINT32,WriteUINT32,WriteUINT32,WriteUINT16 |
@@ -487,6 +523,7 @@
 | 14845 | 14846 | PM_KarosManager | cs_carlos_reborn |  |  |
 | 14847 | 14848 | PM_KarosManager | cs_carlos_unrequest |  |  |
 | 14849 | 14850 | PM_KarosManager | cs_carlos_rank_list | signed char | WriteUINT8 |
+| 14849 | 14850 | PM_KarosManager | cs_carlos_rank_list | SerBuffer* |  |
 | 14852 | 14853 | PM_KarosManager | cs_carlos_season_info |  |  |
 | 14854 | 14855 | PM_KarosManager | cs_carlos_plane_select | signed char | WriteUINT8 |
 | 14856 | 14857 | PM_KarosManager | cs_carlos_use_plane_skill | unsigned char, unsigned int, unsigned int | WriteUINT8,WriteUINT32,WriteUINT32 |
@@ -524,6 +561,7 @@
 | 15401 | 15402 | PM_TwinsManager | cs_twins_info |  |  |
 | 15403 | 15404 | PM_TwinsManager | cs_twins_sign | signed char | WriteUINT8 |
 | 15405 | 15406 | PM_TwinsManager | cs_twins_buy |  |  |
+| 15416 | 15417 | PM_TwinsManager | cs_twins_active | int |  |
 | 15416 | 15417 | PM_TwinsManager | cs_twins_unrequest |  |  |
 | 15418 | 15419 | PM_TwinsManager | cs_twins_war_base_info |  |  |
 | 15420 | 15421 | PM_TwinsManager | cs_twins_self |  |  |
@@ -662,7 +700,7 @@
 | 16761 | 16762 | PM_WorldPVP8RanksManager | cs_dojangrank_world_self_rank |  |  |
 | 16763 | 16764 | PM_WorldPVP8RanksManager | cs_dojangrank_world_top_replay_list | int | WriteUINT32 |
 | 16801 | 16802 | PM_BroodManager | cs_trainerRear_brief |  |  |
-| 16803 | 16804 | PM_BroodManager | cs_trainerRear_info | int | WriteUINT8,WriteEnd,WriteBegin,WriteUINT8,WriteUINT16,WriteUINT8 |
+| 16803 | 16804 | PM_BroodManager | cs_trainerRear_info | int | WriteUINT8 |
 | 16806 | 16807 | PM_BroodManager | cs_trainerRear_insert | unsigned char, unsigned char, unsigned long, unsigned long | WriteUINT8,WriteUINT8,WriteUINT16,WriteUINT64,WriteUINT64 |
 | 16806 | 16807 | PM_BroodManager | cs_trainerRear_insert | unsigned char, unsigned char, unsigned int | WriteUINT8,WriteUINT8,WriteUINT16,WriteUINT64 |
 | 16808 | 16809 | PM_BroodManager | cs_trainerRear_mature | unsigned char, unsigned char | WriteUINT8,WriteUINT8 |
@@ -681,7 +719,7 @@
 | 17005 | 17006 | TK_TeamData | cs_buddy_partner_remove | unsigned char, unsigned long | WriteUINT8,WriteUINT64 |
 | 17007 | 17008 | TK_TeamData | cs_buddy_partner_opt | unsigned char | WriteUINT8 |
 | 17101 | 17102 | PM_RechargeConsumeRankManager | cs_consumerank_info |  |  |
-| 17103 | 17104 | PM_RechargeConsumeRankManager | cs_consumerank_list | int | WriteUINT8,WriteEnd,WriteBegin,WriteUINT8,WriteUINT16,WriteUINT8 |
+| 17103 | 17104 | PM_RechargeConsumeRankManager | cs_consumerank_list | int | WriteUINT8 |
 | 17201 | 17202 | PM_MMOCampaignManager | cs_mbattle_info |  |  |
 | 17205 | 17206 | PM_MMOCampaignManager | cs_mbattle_move |  | WriteUINT16,WriteUINT16,WriteUINT16,WriteUINT16,WriteUINT16,WriteUINT16,WriteUINT16,WriteUINT16,WriteUINT16,WriteUINT32,WriteUINT16,WriteUINT8 |
 | 17207 | 17208 | PM_MMOCampaignManager | cs_mbattle_do | int | WriteUINT32 |
@@ -691,6 +729,7 @@
 | 17303 | 17304 | PM_SpringDayRechargeManager | cs_springfestival_recharge_task |  |  |
 | 17307 | 17308 | PM_SpringDayRechargeManager | cs_springfestival_recharge_task_draw | unsigned int | WriteUINT32 |
 | 17401 | 17402 | PM_MineIslandManager | cs_mineisland_info |  |  |
+| 17403 | 17404 | PM_MineIslandManager | cs_mineisland_allpage |  |  |
 | 17403 | 17404 | PM_MineIslandManager | cs_mineisland_page | int | WriteUINT32 |
 | 17407 | 17408 | PM_MineIslandManager | cs_mineisland_attack | int | WriteUINT32 |
 | 17409 | 17410 | PM_MineIslandManager | cs_mineisland_leave |  |  |
@@ -715,8 +754,8 @@
 | 18003 | 18004 | PM_WorldRankMatchManager | cs_largefight_ger_stand_up | unsigned char, unsigned long | WriteUINT8,WriteUINT64 |
 | 18005 | 18006 | PM_WorldRankMatchManager | cs_largefight_ger_unload | unsigned char | WriteUINT8 |
 | 18007 | 18008 | PM_WorldRankMatchManager | cs_largefight_ger_move_pos | unsigned char, unsigned char | WriteUINT8,WriteUINT8 |
-| 18010 | 18011 | PM_WorldRankMatchManager | cs_largefight_item_equip |  |  |
 | 18010 | 18011 | ItemManager | cs_largefight_item_equip |  |  |
+| 18010 | 18011 | PM_WorldRankMatchManager | cs_largefight_item_equip |  |  |
 | 18012 | 18013 | PM_WorldRankMatchManager | cs_largefight_item_up_eqiup | unsigned long, unsigned char, unsigned long, unsigned long | WriteUINT64,WriteUINT8,WriteUINT64,WriteUINT64 |
 | 18014 | 18015 | PM_WorldRankMatchManager | cs_largefight_item_down_eqiup | unsigned long, unsigned char | WriteUINT64,WriteUINT8 |
 | 18016 | 18017 | PM_WorldRankMatchManager | cs_largefight_diamond_eqiup | unsigned long, unsigned short, unsigned char | WriteUINT64,WriteUINT16,WriteUINT8 |
@@ -737,7 +776,7 @@
 | 18201 | 18202 | PM_RecycleBoxDataMgr | cs_recyclebox_info |  |  |
 | 18203 | 18204 | PM_RecycleBoxDataMgr | cs_recyclebox_recycle | int | WriteUINT32,WriteUINT16,WriteUINT64,WriteUINT32,WriteUINT16,WriteUINT64 |
 | 18206 | 18207 | PM_RecycleBoxDataMgr | cs_recyclebox_reward |  |  |
-| 18401 | 18402 | PM_TopLevelManager | cs_ger2_unlimitlevel_up | unsigned long, cocos2d::CCArray*, unsigned short, unsigned long | WriteUINT64,WriteUINT16,WriteUINT64,WriteUINT16,WriteUINT64,WriteEnd |
+| 18401 | 18402 | PM_TopLevelManager | cs_ger2_unlimitlevel_up | unsigned long, cocos2d::CCArray*, unsigned short, unsigned long | WriteUINT64,WriteUINT16,WriteUINT64,WriteUINT16,WriteUINT64 |
 | 18403 | 18404 | PM_TopLevelManager | cs_ger2_gerexpmachine_info |  |  |
 | 18405 | 18406 | PM_TopLevelManager | cs_ger2_gerexpmachine_operate | cocos2d::CCArray* | WriteUINT16,WriteUINT64,WriteUINT32 |
 | 18407 | 18408 | TK_GerManager | cs_ger2_exchange | unsigned long, unsigned int | WriteUINT64,WriteUINT32 |
@@ -762,7 +801,7 @@
 | 18611 | 18612 | PM_AlphaGerManager | cs_alphaGer_down_fight | long, signed char | WriteUINT64,WriteUINT8 |
 | 18613 | 18614 | PM_AlphaGerManager | cs_alphaGer_level_up | long | WriteUINT64 |
 | 18615 | 18616 | PM_GodSpBreakUpManager | cs_alphaGer_breakInfo | unsigned long | WriteUINT64 |
-| 18617 | 18618 | PM_GodSpBreakUpManager | cs_alphaGer_break | unsigned long, cocos2d::CCArray* | WriteUINT64,WriteUINT16,WriteUINT64,WriteEnd |
+| 18617 | 18618 | PM_GodSpBreakUpManager | cs_alphaGer_break | unsigned long, cocos2d::CCArray* | WriteUINT64,WriteUINT16,WriteUINT64 |
 | 18619 | 18620 | PM_GodSpBreakUpManager | cs_alphaGer_breakRankTop | unsigned short | WriteUINT16 |
 | 18621 | 18622 | PM_GodSpBreakUpManager | cs_alphaGer_breakRank | unsigned short | WriteUINT16 |
 | 18623 | 18624 | PM_GodSpBreakUpManager | cs_alphaGer_breakRank_rewardPreview | unsigned short | WriteUINT16 |
@@ -775,7 +814,8 @@
 | 18711 | 18712 | PM_AlphaGerManager | cs_alphaEquip_diamond_reinforce_cost |  |  |
 | 18715 | 18716 | PM_AlphaGerManager | cs_alphaEquip_reinforce_diamond | long | WriteUINT64 |
 | 18718 | 18719 | PM_AlphaGerManager | cs_alphaEquip_alphaRank | long | WriteUINT64 |
-| 18720 | 18721 | PM_AlphaGerManager | cs_alphaEquip_alphaRankUp | long, cocos2d::CCArray* | WriteUINT64,WriteUINT16,WriteUINT32,WriteUINT16,WriteUINT32,WriteUINT16,WriteEnd |
+| 18720 | 18721 | PM_AlphaGerManager | cs_alphaEquip_alphaRankUp | long, cocos2d::CCArray* | WriteUINT64,WriteUINT16,WriteUINT32,WriteUINT16,WriteUINT32,WriteUINT16 |
+| 18722 | 18723 | PM_AlphaGerManager | cs_alphaEquip_down_equip | long, long, signed char |  |
 | 18722 | 18723 | PM_AlphaGerManager | cs_alphaEquip_down_equip_pos | long, unsigned char, signed char | WriteUINT64,WriteUINT8,WriteUINT8 |
 | 18725 | 18726 | PM_AlphaGerManager | cs_alphaEquip_spirit | unsigned long, unsigned short | WriteUINT64,WriteUINT16 |
 | 18801 | 18802 | PM_ChargeGiftManager | cs_idolking_info |  |  |
@@ -1016,7 +1056,7 @@
 | 21615 | 21616 | PM_GerGodEquipMentManager | cs_diamond_holygrail_uplevel | long | WriteUINT64 |
 | 21617 | 21618 | ItemManager | cs_diamond_batch_combine | std::vector<unsigned long, std::allocator<unsigned long> >& | WriteUINT16,WriteUINT64 |
 | 21720 | 21721 | PM_BalanceTrainerManager | cs_balancetrainer_info |  |  |
-| 21722 | 21723 | PM_BalanceTrainerManager | cs_balancetrainer_levelup | unsigned int, unsigned int, cocos2d::CCArray* | WriteUINT32,WriteUINT32,WriteUINT16,WriteUINT64,WriteUINT64,WriteEnd |
+| 21722 | 21723 | PM_BalanceTrainerManager | cs_balancetrainer_levelup | unsigned int, unsigned int, cocos2d::CCArray* | WriteUINT32,WriteUINT32,WriteUINT16,WriteUINT64,WriteUINT64 |
 | 21801 | 21802 | PM_FishManager | cs_fishing_info |  |  |
 | 21803 | 21804 | PM_FishManager | cs_fishing_rod_open | signed char | WriteUINT8 |
 | 21805 | 21806 | PM_FishManager | cs_fishing_rod_close | unsigned int | WriteUINT32 |
@@ -1136,12 +1176,14 @@
 | 23021 | 23022 | PM_PuzzleManager | cs_puzzle_rank | unsigned short | WriteUINT16 |
 | 23024 | 23025 | PM_PuzzleManager | cs_puzzle_stop_game |  |  |
 | 23028 | 23029 | PM_PuzzleManager | cs_puzzle_cube_reward |  |  |
-| 23101 | 23102 | PM_ParkManager | cs_gerPark_info | unsigned char | WriteUINT8 |
 | 23101 | 23102 | PM_NewParkManager | cs_gerPark_info | unsigned char | WriteUINT8 |
-| 23105 | 23106 | PM_ParkManager | cs_gerPark_capture | unsigned char, unsigned char, unsigned long | WriteUINT8,WriteUINT8,WriteUINT64 |
+| 23101 | 23102 | PM_ParkManager | cs_gerPark_info | unsigned char | WriteUINT8 |
 | 23105 | 23106 | PM_NewParkManager | cs_gerPark_capture | unsigned char, unsigned char, unsigned long | WriteUINT8,WriteUINT8,WriteUINT64 |
-| 23107 | 23108 | PM_ParkManager | cs_gerPark_refresh | unsigned char | WriteUINT8 |
+| 23105 | 23106 | PM_ParkManager | cs_gerPark_capture | unsigned char, unsigned char, unsigned long | WriteUINT8,WriteUINT8,WriteUINT64 |
 | 23107 | 23108 | PM_NewParkManager | cs_gerPark_refresh | unsigned char | WriteUINT8 |
+| 23107 | 23108 | PM_NewParkManager | cs_gerPark_refresh | SerBuffer* | ReadUINT8,ReadUINT8 |
+| 23107 | 23108 | PM_ParkManager | cs_gerPark_refresh | unsigned char | WriteUINT8 |
+| 23107 | 23108 | PM_ParkManager | cs_gerPark_refresh | SerBuffer* | ReadUINT8,ReadUINT8 |
 | 23109 | 23110 | PM_NewParkManager | cs_gerPark_time | unsigned char | WriteUINT8 |
 | 23201 | 23202 | PM_GerHandBookManager | cs_gerBook_info | unsigned char, unsigned char | WriteUINT8,WriteUINT8 |
 | 23204 | 23205 | PM_GerHandBookManager | cs_gerBook_rank | unsigned char | WriteUINT8 |
