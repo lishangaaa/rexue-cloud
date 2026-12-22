@@ -99,3 +99,12 @@ python3 bot.py            # 常驻
 - 已实测写操作：每日签到 16904（其余领取/抽卡/商店的写操作还没逐个验证，参数需按 proto 表补）
 - access_code 过期后的刷新（壳账号重新登录）还没接，目前需从 rexue_shell.xml 重新取
 - 单点登录：客户端在线时另一条连接会被顶（测试时先 `am force-stop` 客户端）
+
+## 脚本助手 APK（app/）
+
+`app/` 是 Android 客户端源码：WebView 界面 + Java 协议桥（`ProtoClient.java` 移植自 `core/`）。
+- 输入账号密码 → 登录（shell auth → loginquick → select → socket 10001）
+- 从 GitHub 拉脚本：走 `api.github.com` 的 contents 接口（raw.githubusercontent / jsdelivr 在设备网络被墙）
+- 脚本源：仓库里 `webscripts/`（manifest.json + protos.json + *.js），脚本用 `api.call(proto, argsHex)` 调协议
+- 构建：aapt2（termux arm64 版）在手机端做资源编译/link，PRoot 里 javac + d8 + apksigner
+- 产物：`/storage/emulated/0/Download/minisapk/热血脚本助手_v1.apk`
