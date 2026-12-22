@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>热血脚本助手</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bg"></div>
+
+<header class="top">
+  <div class="logo">⚡</div>
+  <div class="titles">
+    <h1>热血精灵王 · 脚本助手</h1>
+    <p>从 GitHub 拉取脚本 · 一键运行</p>
+  </div>
+  <div id="connPill" class="pill off"><i></i><span>未连接</span></div>
+</header>
+
+<main>
+
+  <section class="card">
+    <div class="card-head">
+      <h2><span class="n">1</span>账号</h2>
+      <span class="hint">保存在本机</span>
+    </div>
+    <div class="grid2">
+      <label>账号<input id="acc" placeholder="游戏账号" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+      <label>密码<input id="pwd" type="password" placeholder="账号密码"></label>
+    </div>
+    <details class="adv">
+      <summary>高级设置（设备 / 服务器）</summary>
+      <div class="grid2">
+        <label>设备 ID<input id="devid" placeholder="留空自动生成 uuid"></label>
+        <label>设备 Hash<input id="qdevid" placeholder="留空自动生成"></label>
+        <label>服务器<input id="host" placeholder="110.42.5.38"></label>
+        <label>HTTP 端口<input id="httpPort" type="number" inputmode="numeric"></label>
+        <label>游戏端口<input id="gamePort" type="number" inputmode="numeric"></label>
+      </div>
+    </details>
+    <div class="row">
+      <button id="btnLogin" class="btn primary"><span>登录</span></button>
+      <button id="btnLogout" class="btn ghost">断开</button>
+      <span id="loginMsg" class="msg"></span>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2><span class="n">2</span>脚本来源</h2>
+      <button id="btnRefresh" class="btn mini">刷新脚本</button>
+    </div>
+    <div class="grid2">
+      <label>GitHub 仓库<input id="repo" placeholder="lishangaaa/rexue-cloud" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+      <label>分支<input id="branch" placeholder="main" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+    </div>
+    <p class="sub" id="srcMsg">尚未加载</p>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2><span class="n">3</span>可用脚本</h2>
+      <span id="scriptCount" class="hint"></span>
+    </div>
+    <div id="scriptList" class="list">
+      <div class="empty">点右上「刷新脚本」从 GitHub 获取</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2><span class="n">4</span>运行日志</h2>
+      <button id="btnClearLog" class="btn mini">清空</button>
+    </div>
+    <div id="log" class="log"><div class="log-empty">等待运行…</div></div>
+  </section>
+
+</main>
+<script src="app.js"></script>
+</body>
+</html>

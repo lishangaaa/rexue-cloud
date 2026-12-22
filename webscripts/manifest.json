@@ -1,0 +1,45 @@
+{
+ "name": "热血精灵王 脚本",
+ "scripts": [
+  {
+   "id": "role_info",
+   "name": "角色信息",
+   "desc": "查询当前角色 ID / 名字",
+   "icon": "👤",
+   "category": "查询",
+   "file": "role_info.js"
+  },
+  {
+   "id": "daily_sign",
+   "name": "每日签到",
+   "desc": "cs_dSign_sign 16904",
+   "icon": "📅",
+   "category": "日常",
+   "file": "daily_sign.js"
+  },
+  {
+   "id": "free_box",
+   "name": "免费宝箱",
+   "desc": "开 1 / 2 号免费宝箱 12017",
+   "icon": "🎁",
+   "category": "抽卡",
+   "file": "free_box.js"
+  },
+  {
+   "id": "mail_unread",
+   "name": "邮件未读数",
+   "desc": "查询未读邮件数 11420",
+   "icon": "📬",
+   "category": "邮件",
+   "file": "mail_unread.js"
+  },
+  {
+   "id": "daily_all",
+   "name": "每日一键",
+   "desc": "签到 · 领奖 · 活动 · 宝箱 全套",
+   "icon": "⚡",
+   "category": "日常",
+   "file": "daily_all.js"
+  }
+ ]
+}

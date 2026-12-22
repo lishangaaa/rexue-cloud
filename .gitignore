@@ -9,3 +9,8 @@ __pycache__/
 logs/
 snapshots/
 probe_results/
+
+# android build artifacts
+app/build/
+app/rexue-app.jks
+app/screen*.png
