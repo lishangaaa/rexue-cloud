@@ -14,8 +14,10 @@ let ok = 0;
 for (const [name, pn, pid0, args] of tasks) {
   const id = api.proto(pn) || pid0;
   const r = api.call(id, args, 8000);
-  if (!r.ok) { api.err(name + ' 失败: ' + r.err); }
-  else { api.ok(name + ' -> ' + r.hex.slice(0, 48)); ok++; }
+  if (!r.ok) { api.err(name + ': 请求失败 ' + r.err); continue; }
+  const b = api.bytes(r.hex);
+  if (b[0] === 1) { api.ok(name + ': 成功'); ok++; }
+  else api.log(name + ': 返回码 ' + b[0] + '（可能已领过/条件不满足）');
   await api.sleep(150);
 }
-api.log('完成: ' + ok + ' / ' + tasks.length);
+api.log('完成: ' + ok + ' 项成功 / ' + tasks.length);
