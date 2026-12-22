@@ -37,6 +37,7 @@
 ```
 bot.py            常驻机器人：--once 跑一次每日；不加参数=心跳保活+跨天自动每日+断线重登
 core/
+  protocols.py     全量协议表（1297 个）+ 参数编码/调用/搜索（自动生成）
   parsers.py       响应解析（parse_role_info）
   serbuffer.py     SerBuffer 读写（u8/16/32/64/bytes/str）
   game_socket.py   游戏服 TCP 帧收发（含 zlib 解压）
@@ -69,6 +70,8 @@ scripts/           按玩法分类的可运行脚本（文件名 = 它做的事�
   竞技场/斗技场信息.py    10229
   神庙/神庙副本信息.py    9901
   系统/心跳测试.py        10013
+docs/协议功能一览.md   全量 1297 协议按 202 个模块分组的功能表
+scripts/协议调用.py    统一 CLI：modules / list [关键词] / call <协议名> [参数...]
 proto/
   proto_map.json   1358 个 cs_ 函数（1297 个已解析 proto 号 / 响应号 / 参数签名 / 写入序列）
   protocol_table.md 可读版协议总表
@@ -80,6 +83,8 @@ tools/
 
 ```bash
 cd rexue-cloud
+python3 "scripts/协议调用.py" modules          # 202 个模块
+python3 "scripts/协议调用.py" call TK_RoleData::cs_role_info
 python3 "scripts/账号/角色信息.py"
 python3 "scripts/日常/每日一键.py"
 python3 bot.py --once     # 只跑一次每日
