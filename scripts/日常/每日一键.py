@@ -14,6 +14,7 @@ if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 from core.session import Session, load_cred, default_cred_path
 from core.mailutil import parse_mails
+from core.parsers import result_text
 
 
 def main():
@@ -26,8 +27,9 @@ def main():
                 r = s.request_retry(proto, args)
                 code = r[0] if r else None
                 ok = (code == 1) if judge is None else judge(r)
-                report.append((name, proto, ok, r[:24].hex()))
-                print("%-14s %-6d %s %s" % (name, proto, "OK " if ok else "-> ", r[:24].hex()))
+                txt = result_text(proto, code)
+                report.append((name, proto, ok, txt))
+                print("%-14s %-6d %s %s" % (name, proto, "OK " if ok else "-> ", txt))
                 return r
             except Exception as e:
                 report.append((name, proto, False, str(e)))
