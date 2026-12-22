@@ -103,12 +103,15 @@ class Session:
 
     def _wait(self, want_proto, timeout=15.0):
         deadline = time.time() + timeout
-        while time.time() < deadline:
+        while True:
+            rem = deadline - time.time()
+            if rem <= 0:
+                raise TimeoutError('等待响应 %d 超时' % want_proto)
+            self.sock.sock.settimeout(rem)
             p, b = self.sock.recv_frame()
             if p == want_proto:
                 return b
             self.notes.append((p, b))
-        raise TimeoutError('等待响应 %d 超时' % want_proto)
 
     def request(self, proto, args=b'', timeout=15.0):
         self._send(proto, args)

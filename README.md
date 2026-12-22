@@ -70,7 +70,9 @@ scripts/           按玩法分类的可运行脚本（文件名 = 它做的事�
   竞技场/斗技场信息.py    10229
   神庙/神庙副本信息.py    9901
   系统/心跳测试.py        10013
-docs/协议功能一览.md   全量 1297 协议按 202 个模块分组的功能表
+docs/协议功能一览.md   全量 1339 协议按 214 个模块分组的功能表
+docs/未解协议.md       19 个没解析出 proto 号的（HTTP 接口 / UI 转发）
+tools/probe_all.py    全量协议测试（--safe / --all / --only 关键字）
 scripts/协议调用.py    统一 CLI：modules / list [关键词] / call <协议名> [参数...]
 proto/
   proto_map.json   1358 个 cs_ 函数（1297 个已解析 proto 号 / 响应号 / 参数签名 / 写入序列）

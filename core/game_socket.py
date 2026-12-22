@@ -35,12 +35,13 @@ class GameSocket:
 
     # ---------- 接收（按帧读） ----------
     def _read_exact(self, n):
-        out = b''
-        while len(out) < n:
-            c = self.sock.recv(n - len(out))
+        # 用持久缓冲：超时/半包不会丢数据，流不会脱同步
+        while len(self.buf) < n:
+            c = self.sock.recv(65536)
             if not c:
                 raise EOFError('连接已断开')
-            out += c
+            self.buf += c
+        out, self.buf = self.buf[:n], self.buf[n:]
         return out
 
     def recv_frame(self):

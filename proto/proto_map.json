@@ -14,13 +14,14 @@
   "addr": "0x112bf18"
  },
  {
-  "proto": null,
-  "resp": null,
+  "proto": 10013,
+  "resp": 10014,
   "module": "cocos2d::extension::SocketHeartBit",
   "name": "cs_autoconnect",
   "args": "",
   "writes": [],
-  "addr": "0x112c270"
+  "addr": "0x112c270",
+  "proto_how": "alias:cs_account_heart"
  },
  {
   "proto": 11810,
@@ -629,13 +630,14 @@
   "addr": "0x11ae678"
  },
  {
-  "proto": null,
-  "resp": null,
+  "proto": 18722,
+  "resp": 18723,
   "module": "PM_AlphaGerManager",
   "name": "cs_alphaEquip_down_equip",
   "args": "long, long, signed char",
   "writes": [],
-  "addr": "0x11ae814"
+  "addr": "0x11ae814",
+  "proto_how": "alias:cs_alphaEquip_down_equip_pos"
  },
  {
   "proto": 18725,
@@ -4833,13 +4835,14 @@
   "addr": "0x12a3aac"
  },
  {
-  "proto": null,
-  "resp": null,
+  "proto": 13201,
+  "resp": 13202,
   "module": "PM_FormationEquipManager",
   "name": "cs_formationequip_levelup",
   "args": "unsigned long, unsigned long*, unsigned short, unsigned long",
   "writes": [],
-  "addr": "0x12a3cd4"
+  "addr": "0x12a3cd4",
+  "proto_how": "alias:cs_combine_do"
  },
  {
   "proto": 18108,
@@ -6134,7 +6137,8 @@
   "name": "cs_goldenegg_roleinfo",
   "args": "",
   "writes": [],
-  "addr": "0x12d9e40"
+  "addr": "0x12d9e40",
+  "proto_how": null
  },
  {
   "proto": null,
@@ -6143,7 +6147,8 @@
   "name": "cs_goldenegg_shop",
   "args": "",
   "writes": [],
-  "addr": "0x12d9f00"
+  "addr": "0x12d9f00",
+  "proto_how": null
  },
  {
   "proto": null,
@@ -6152,7 +6157,8 @@
   "name": "cs_goldenegg_open",
   "args": "",
   "writes": [],
-  "addr": "0x12da2e4"
+  "addr": "0x12da2e4",
+  "proto_how": null
  },
  {
   "proto": null,
@@ -6161,7 +6167,8 @@
   "name": "cs_goldenegg_smash",
   "args": "",
   "writes": [],
-  "addr": "0x12daa58"
+  "addr": "0x12daa58",
+  "proto_how": null
  },
  {
   "proto": 19301,
@@ -7004,7 +7011,8 @@
   "name": "cs_tvcard_rand",
   "args": "",
   "writes": [],
-  "addr": "0x1302434"
+  "addr": "0x1302434",
+  "proto_how": null
  },
  {
   "proto": 13811,
@@ -7504,13 +7512,14 @@
   "addr": "0x130cb24"
  },
  {
-  "proto": null,
-  "resp": null,
+  "proto": 14849,
+  "resp": 14850,
   "module": "PM_KarosManager",
   "name": "cs_carlos_rank_list",
   "args": "SerBuffer*",
   "writes": [],
-  "addr": "0x130cc08"
+  "addr": "0x130cc08",
+  "proto_how": "overload"
  },
  {
   "proto": 14831,
@@ -7633,31 +7642,34 @@
   "addr": "0x1324ad0"
  },
  {
-  "proto": null,
-  "resp": null,
+  "proto": 10206,
+  "resp": 10207,
   "module": "PM_LayerAbsolvedIland",
   "name": "cs_battle_challenge",
   "args": "unsigned char, unsigned short",
   "writes": [],
-  "addr": "0x133f460"
+  "addr": "0x133f460",
+  "proto_how": "alias:cs_battle_challenge"
  },
  {
-  "proto": null,
-  "resp": null,
+  "proto": 10667,
+  "resp": 10668,
   "module": "PM_LayerAllItemEnhance",
   "name": "cs_item_auto_max_reinforce_for_ger",
   "args": "",
   "writes": [],
-  "addr": "0x135770c"
+  "addr": "0x135770c",
+  "proto_how": "alias:cs_item_auto_max_reinforce_for_ger"
  },
  {
-  "proto": null,
-  "resp": null,
+  "proto": 10622,
+  "resp": 10623,
   "module": "PM_LayerAllItemEnhance",
   "name": "cs_item_max_reinforce",
   "args": "",
   "writes": [],
-  "addr": "0x1357b4c"
+  "addr": "0x1357b4c",
+  "proto_how": "alias:cs_item_max_reinforce"
  },
  {
   "proto": 10208,
@@ -7675,40 +7687,44 @@
   "addr": "0x149a7b8"
  },
  {
-  "proto": null,
-  "resp": null,
+  "proto": 10206,
+  "resp": 10207,
   "module": "PM_LayerDungeonUnit",
   "name": "cs_battle_challenge",
   "args": "unsigned char, unsigned short",
   "writes": [],
-  "addr": "0x149acb8"
+  "addr": "0x149acb8",
+  "proto_how": "alias:cs_battle_challenge"
  },
  {
-  "proto": null,
-  "resp": null,
+  "proto": 10407,
+  "resp": 10408,
   "module": "PM_LayerGeneralItemList",
   "name": "cs_ger_standup",
   "args": "unsigned long",
   "writes": [],
-  "addr": "0x157ed20"
+  "addr": "0x157ed20",
+  "proto_how": "alias:cs_ger_standup"
  },
  {
-  "proto": null,
-  "resp": null,
+  "proto": 10477,
+  "resp": 10478,
   "module": "PM_LayerGeneralItemList",
   "name": "cs_ger_unload",
   "args": "unsigned long",
   "writes": [],
-  "addr": "0x157edb0"
+  "addr": "0x157edb0",
+  "proto_how": "alias:cs_ger_unload"
  },
  {
-  "proto": null,
-  "resp": null,
+  "proto": 10416,
+  "resp": 10417,
   "module": "PM_LayerGerDetail",
   "name": "cs_ger_detail",
   "args": "long",
   "writes": [],
-  "addr": "0x1592af4"
+  "addr": "0x1592af4",
+  "proto_how": "alias:cs_ger_detail"
  },
  {
   "proto": 10475,
@@ -8000,58 +8016,64 @@
   "addr": "0x1804e94"
  },
  {
-  "proto": null,
-  "resp": null,
+  "proto": 10943,
+  "resp": 10944,
   "module": "PM_LayerStoneWarFight",
   "name": "cs_buy_attacktime",
   "args": "",
   "writes": [],
-  "addr": "0x1804f8c"
+  "addr": "0x1804f8c",
+  "proto_how": "alias:cs_buy_attacktime"
  },
  {
-  "proto": null,
-  "resp": null,
+  "proto": 10936,
+  "resp": 10937,
   "module": "PM_LayerStoneWarFight",
   "name": "cs_plunder_get_target",
   "args": "",
   "writes": [],
-  "addr": "0x18061d0"
+  "addr": "0x18061d0",
+  "proto_how": "alias:cs_plunder_get_target"
  },
  {
-  "proto": null,
-  "resp": null,
+  "proto": 10941,
+  "resp": 10942,
   "module": "PM_LayerStoneWarMain",
   "name": "cs_use_protect",
   "args": "",
   "writes": [],
-  "addr": "0x180ba68"
+  "addr": "0x180ba68",
+  "proto_how": "alias:cs_use_protect"
  },
  {
-  "proto": null,
-  "resp": null,
+  "proto": 10943,
+  "resp": 10944,
   "module": "PM_LayerStoneWarMain",
   "name": "cs_buy_attacktime",
   "args": "",
   "writes": [],
-  "addr": "0x180baa4"
+  "addr": "0x180baa4",
+  "proto_how": "alias:cs_buy_attacktime"
  },
  {
-  "proto": null,
-  "resp": null,
+  "proto": 10936,
+  "resp": 10937,
   "module": "PM_LayerStoneWarMain",
   "name": "cs_plunder_get_target",
   "args": "int",
   "writes": [],
-  "addr": "0x180d7a8"
+  "addr": "0x180d7a8",
+  "proto_how": "alias:cs_plunder_get_target"
  },
  {
-  "proto": null,
-  "resp": null,
+  "proto": 13637,
+  "resp": 13638,
   "module": "PM_LayerWorldKingRank",
   "name": "cs_alien_view_other",
   "args": "int",
   "writes": [],
-  "addr": "0x18a8b4c"
+  "addr": "0x18a8b4c",
+  "proto_how": "alias:cs_alien_view_other"
  },
  {
   "proto": 24201,
@@ -9228,13 +9250,14 @@
   "addr": "0x190a404"
  },
  {
-  "proto": null,
-  "resp": null,
+  "proto": 17403,
+  "resp": 17404,
   "module": "PM_MineIslandManager",
   "name": "cs_mineisland_allpage",
   "args": "",
   "writes": [],
-  "addr": "0x190a4f4"
+  "addr": "0x190a4f4",
+  "proto_how": "alias:cs_mineisland_page"
  },
  {
   "proto": 17407,
@@ -9608,16 +9631,18 @@
   "name": "cs_ger_eat",
   "args": "",
   "writes": [],
-  "addr": "0x19f49c4"
+  "addr": "0x19f49c4",
+  "proto_how": null
  },
  {
-  "proto": null,
-  "resp": null,
+  "proto": 11321,
+  "resp": 11322,
   "module": "PM_NodeHuaRongBuff",
   "name": "cs_hron_buy",
   "args": "unsigned char, unsigned short",
   "writes": [],
-  "addr": "0x1a8b1dc"
+  "addr": "0x1a8b1dc",
+  "proto_how": "alias:cs_hron_buy"
  },
  {
   "proto": 11979,
@@ -10131,8 +10156,8 @@
   "addr": "0x1b73220"
  },
  {
-  "proto": null,
-  "resp": null,
+  "proto": 23107,
+  "resp": 23108,
   "module": "PM_ParkManager",
   "name": "cs_gerPark_refresh",
   "args": "SerBuffer*",
@@ -10140,7 +10165,8 @@
    "ReadUINT8",
    "ReadUINT8"
   ],
-  "addr": "0x1b73310"
+  "addr": "0x1b73310",
+  "proto_how": "overload"
  },
  {
   "proto": 23101,
@@ -10190,8 +10216,8 @@
   "addr": "0x1b73940"
  },
  {
-  "proto": null,
-  "resp": null,
+  "proto": 23107,
+  "resp": 23108,
   "module": "PM_NewParkManager",
   "name": "cs_gerPark_refresh",
   "args": "SerBuffer*",
@@ -10199,7 +10225,8 @@
    "ReadUINT8",
    "ReadUINT8"
   ],
-  "addr": "0x1b73a30"
+  "addr": "0x1b73a30",
+  "proto_how": "overload"
  },
  {
   "proto": 23109,
@@ -10371,7 +10398,8 @@
   "name": "cs_race_auto_unsign",
   "args": "",
   "writes": [],
-  "addr": "0x1b8142c"
+  "addr": "0x1b8142c",
+  "proto_how": null
  },
  {
   "proto": null,
@@ -10380,7 +10408,8 @@
   "name": "cs_race_auto_sign",
   "args": "",
   "writes": [],
-  "addr": "0x1b81430"
+  "addr": "0x1b81430",
+  "proto_how": null
  },
  {
   "proto": 13417,
@@ -11327,7 +11356,8 @@
   "name": "cs_trumpet_redpacket_status",
   "args": "",
   "writes": [],
-  "addr": "0x1bad80c"
+  "addr": "0x1bad80c",
+  "proto_how": null
  },
  {
   "proto": 14533,
@@ -11350,7 +11380,8 @@
   "name": "cs_trumpet_get_all_publishers",
   "args": "",
   "writes": [],
-  "addr": "0x1bae23c"
+  "addr": "0x1bae23c",
+  "proto_how": null
  },
  {
   "proto": 14527,
@@ -11819,7 +11850,8 @@
   "name": "cs_seemoon_hermetist_exchange",
   "args": "p_seemoon_hermetist_select*",
   "writes": [],
-  "addr": "0x1bc911c"
+  "addr": "0x1bc911c",
+  "proto_how": null
  },
  {
   "proto": 16401,
@@ -13204,13 +13236,14 @@
   "addr": "0x1c176bc"
  },
  {
-  "proto": null,
-  "resp": null,
+  "proto": 15416,
+  "resp": 15417,
   "module": "PM_TwinsManager",
   "name": "cs_twins_active",
   "args": "int",
   "writes": [],
-  "addr": "0x1c177a8"
+  "addr": "0x1c177a8",
+  "proto_how": "imm"
  },
  {
   "proto": 15416,
@@ -13307,7 +13340,8 @@
   "name": "cs_twins_island_detail",
   "args": "int",
   "writes": [],
-  "addr": "0x1c185fc"
+  "addr": "0x1c185fc",
+  "proto_how": null
  },
  {
   "proto": 24401,
@@ -13772,67 +13806,74 @@
   "addr": "0x1c2f278"
  },
  {
-  "proto": null,
-  "resp": null,
+  "proto": 13650,
+  "resp": 13651,
   "module": "PM_WorldKingInterface",
   "name": "cs_alien_finals_list",
   "args": "signed char, signed char",
   "writes": [],
-  "addr": "0x1c2f34c"
+  "addr": "0x1c2f34c",
+  "proto_how": "alias:cs_alien_finals_list"
  },
  {
-  "proto": null,
-  "resp": null,
+  "proto": 13647,
+  "resp": 13648,
   "module": "PM_WorldKingInterface",
   "name": "cs_alien_finals_records",
   "args": "signed char, signed char",
   "writes": [],
-  "addr": "0x1c2f36c"
+  "addr": "0x1c2f36c",
+  "proto_how": "alias:cs_alien_finals_records"
  },
  {
-  "proto": null,
-  "resp": null,
+  "proto": 13652,
+  "resp": 13653,
   "module": "PM_WorldKingInterface",
   "name": "cs_alien_finals_guess",
   "args": "int, signed char",
   "writes": [],
-  "addr": "0x1c2f3a4"
+  "addr": "0x1c2f3a4",
+  "proto_how": "alias:cs_alien_finals_guess"
  },
  {
-  "proto": null,
-  "resp": null,
+  "proto": 13654,
+  "resp": 13655,
   "module": "PM_WorldKingInterface",
   "name": "cs_alien_finals_fight_replay",
   "args": "long",
   "writes": [],
-  "addr": "0x1c2f420"
+  "addr": "0x1c2f420",
+  "proto_how": "alias:cs_alien_finals_fight_replay"
  },
  {
-  "proto": null,
-  "resp": null,
+  "proto": 13656,
+  "resp": 13657,
   "module": "PM_WorldKingInterface",
   "name": "cs_alien_finals_info",
   "args": "",
   "writes": [],
-  "addr": "0x1c2f450"
+  "addr": "0x1c2f450",
+  "proto_how": "alias:cs_alien_finals_info"
  },
  {
-  "proto": null,
-  "resp": null,
+  "proto": 13658,
+  "resp": 13659,
   "module": "PM_WorldKingInterface",
   "name": "cs_alien_finals_stake_list",
   "args": "",
   "writes": [],
-  "addr": "0x1c2f4c4"
+  "addr": "0x1c2f4c4",
+  "proto_how": "alias:cs_alien_finals_stake_list"
  },
  {
-  "proto": null,
-  "resp": null,
+  "proto": 13660,
+  "resp": 13661,
   "module": "PM_WorldKingInterface",
   "name": "cs_alien_finals_self_info",
   "args": "",
   "writes": [],
-  "addr": "0x1c2f4f4"
+  "addr": "0x1c2f4f4",
+  "proto_how": "alias:cs_alien_finals_self_info"
  },
  {
   "proto": 16741,
@@ -15239,7 +15280,8 @@
   "name": "cs_hula_offline_play",
   "args": "",
   "writes": [],
-  "addr": "0x1c66a24"
+  "addr": "0x1c66a24",
+  "proto_how": null
  },
  {
   "proto": 11204,
@@ -15522,7 +15564,8 @@
   "name": "cs_nanm_offline_play",
   "args": "",
   "writes": [],
-  "addr": "0x1c697c8"
+  "addr": "0x1c697c8",
+  "proto_how": null
  },
  {
   "proto": 12404,
@@ -16025,13 +16068,14 @@
   "addr": "0x1c7e2fc"
  },
  {
-  "proto": null,
-  "resp": null,
+  "proto": 13101,
+  "resp": 13102,
   "module": "TK_FireCrackerManager",
   "name": "cs_onLoading_scene",
   "args": "",
   "writes": [],
-  "addr": "0x1c7e3cc"
+  "addr": "0x1c7e3cc",
+  "proto_how": "alias:cs_firecracker_open"
  },
  {
   "proto": 11951,
@@ -16048,13 +16092,14 @@
   "addr": "0x1c81164"
  },
  {
-  "proto": null,
-  "resp": null,
+  "proto": 11951,
+  "resp": 11952,
   "module": "TK_GiftMoneyManager",
   "name": "cs_onLoading_Scene",
   "args": "",
   "writes": [],
-  "addr": "0x1c81220"
+  "addr": "0x1c81220",
+  "proto_how": "alias:cs_activity_rebate_info"
  },
  {
   "proto": 11955,
@@ -16891,13 +16936,14 @@
   "addr": "0x1cb18bc"
  },
  {
-  "proto": null,
-  "resp": null,
+  "proto": 13004,
+  "resp": 13005,
   "module": "TK_KingTreasuresEventManager",
   "name": "cs_onLoading_Scene",
   "args": "",
   "writes": [],
-  "addr": "0x1cb1978"
+  "addr": "0x1cb1978",
+  "proto_how": "alias:cs_treaHouse_is_open"
  },
  {
   "proto": 13006,
@@ -17028,40 +17074,44 @@
   "addr": "0x1cbc504"
  },
  {
-  "proto": null,
-  "resp": null,
+  "proto": 11920,
+  "resp": 11921,
   "module": "TK_LayerEventUnit",
   "name": "cs_activity_draw",
   "args": "unsigned int, unsigned short",
   "writes": [],
-  "addr": "0x1cf07e8"
+  "addr": "0x1cf07e8",
+  "proto_how": "alias:cs_activity_draw"
  },
  {
-  "proto": null,
-  "resp": null,
+  "proto": 11920,
+  "resp": 11921,
   "module": "TK_LayerEventUnit",
   "name": "cs_activity_draw2",
   "args": "unsigned int, unsigned short",
   "writes": [],
-  "addr": "0x1cf08c8"
+  "addr": "0x1cf08c8",
+  "proto_how": "alias:cs_activity_draw"
  },
  {
-  "proto": null,
-  "resp": null,
+  "proto": 11920,
+  "resp": 11921,
   "module": "TK_NewLayerEventUnit",
   "name": "cs_activity_draw",
   "args": "unsigned int, unsigned short",
   "writes": [],
-  "addr": "0x1cf6be8"
+  "addr": "0x1cf6be8",
+  "proto_how": "alias:cs_activity_draw"
  },
  {
-  "proto": null,
-  "resp": null,
+  "proto": 11920,
+  "resp": 11921,
   "module": "TK_NewLayerEventUnit",
   "name": "cs_activity_draw2",
   "args": "unsigned int, unsigned short",
   "writes": [],
-  "addr": "0x1cf6cc8"
+  "addr": "0x1cf6cc8",
+  "proto_how": "alias:cs_activity_draw"
  },
  {
   "proto": null,
@@ -17070,7 +17120,8 @@
   "name": "cs_http_getServerList",
   "args": "",
   "writes": [],
-  "addr": "0x1d02814"
+  "addr": "0x1d02814",
+  "proto_how": null
  },
  {
   "proto": null,
@@ -17079,7 +17130,8 @@
   "name": "cs_http_notice_request",
   "args": "",
   "writes": [],
-  "addr": "0x1d043b8"
+  "addr": "0x1d043b8",
+  "proto_how": null
  },
  {
   "proto": 12301,
@@ -17122,22 +17174,24 @@
   "addr": "0x1d06d1c"
  },
  {
-  "proto": null,
-  "resp": null,
+  "proto": 11730,
+  "resp": 11731,
   "module": "TK_LayerFriend",
   "name": "cs_friend_delete",
   "args": "",
   "writes": [],
-  "addr": "0x1d0b930"
+  "addr": "0x1d0b930",
+  "proto_how": "alias:cs_friend_delete"
  },
  {
-  "proto": null,
-  "resp": null,
+  "proto": 11747,
+  "resp": 11748,
   "module": "TK_LayerFriend",
   "name": "cs_friend_give_all_enargy",
   "args": "",
   "writes": [],
-  "addr": "0x1d0b974"
+  "addr": "0x1d0b974",
+  "proto_how": "alias:cs_friend_give_all_enargy"
  },
  {
   "proto": null,
@@ -17146,7 +17200,8 @@
   "name": "cs_friend_GiveEnergy",
   "args": "",
   "writes": [],
-  "addr": "0x1d0cba8"
+  "addr": "0x1d0cba8",
+  "proto_how": null
  },
  {
   "proto": null,
@@ -17155,7 +17210,8 @@
   "name": "cs_friend_GiveAllEnergy",
   "args": "",
   "writes": [],
-  "addr": "0x1d0cbb0"
+  "addr": "0x1d0cbb0",
+  "proto_how": null
  },
  {
   "proto": 11373,
@@ -17277,13 +17333,14 @@
   "addr": "0x1d46228"
  },
  {
-  "proto": null,
-  "resp": null,
+  "proto": 10633,
+  "resp": 10634,
   "module": "TK_LayerTreasureEnhance",
   "name": "cs_item_eat_rank",
   "args": "cocos2d::CCObject*",
   "writes": [],
-  "addr": "0x1d4b2e4"
+  "addr": "0x1d4b2e4",
+  "proto_how": "alias:cs_item_eat"
  },
  {
   "proto": 20105,
@@ -17741,16 +17798,18 @@
   "name": "cs_hron_buy",
   "args": "unsigned char",
   "writes": [],
-  "addr": "0x1dc678c"
+  "addr": "0x1dc678c",
+  "proto_how": null
  },
  {
-  "proto": null,
-  "resp": null,
+  "proto": 12013,
+  "resp": 12014,
   "module": "TK_NodeItemUnit",
   "name": "cs_box_item_multi",
   "args": "int",
   "writes": [],
-  "addr": "0x1dd1c54"
+  "addr": "0x1dd1c54",
+  "proto_how": "alias:cs_box_item_multi"
  },
  {
   "proto": 12416,
@@ -17926,13 +17985,14 @@
   "addr": "0x1e2fad8"
  },
  {
-  "proto": null,
-  "resp": null,
+  "proto": 10150,
+  "resp": 10151,
   "module": "TK_RoleData",
   "name": "cs_role_challengegod_info",
   "args": "",
   "writes": [],
-  "addr": "0x1e2fb98"
+  "addr": "0x1e2fb98",
+  "proto_how": "imm"
  },
  {
   "proto": 10150,
@@ -18148,13 +18208,14 @@
   "addr": "0x1e39d5c"
  },
  {
-  "proto": null,
-  "resp": null,
+  "proto": 10161,
+  "resp": 10162,
   "module": "TK_RoleData",
   "name": "cs_generalteam_role_logout",
   "args": "",
   "writes": [],
-  "addr": "0x1e3a43c"
+  "addr": "0x1e3a43c",
+  "proto_how": "imm"
  },
  {
   "proto": 10161,
