@@ -213,6 +213,15 @@
     return out;
   }
 
+  function tryRelogin() {
+    const r = bridge.login($('acc').value.trim(), $('pwd').value.trim(),
+      $('devid').value.trim(), $('qdevid').value.trim(),
+      $('host').value.trim(), parseInt($('httpPort').value || '12380', 10),
+      parseInt($('gamePort').value || '9001', 10));
+    if (r.indexOf('OK:') === 0) { setConnected(true, '已连接'); log('自动重连成功', 'sys'); return true; }
+    return false;
+  }
+
   function makeApi() {
     return {
       log: (m) => log(String(m)),
@@ -221,8 +230,15 @@
       sleep: (ms) => new Promise(r => setTimeout(r, ms)),
       proto: (name) => (protos && protos[name]) ? protos[name] : 0,
       call: (proto, argsHex, timeout) => {
-        const r = bridge.call(proto, argsHex || '', timeout || 8000);
+        let r = bridge.call(proto, argsHex || '', timeout || 8000);
         if (r.indexOf('OK:') === 0) return { ok: true, hex: r.slice(3) };
+        if (/Broken pipe|连接已断开|未连接|超时|EOF|Socket/i.test(r)) {
+          log('连接断开，自动重连…', 'sys');
+          if (tryRelogin()) {
+            r = bridge.call(proto, argsHex || '', timeout || 8000);
+            if (r.indexOf('OK:') === 0) return { ok: true, hex: r.slice(3) };
+          }
+        }
         return { ok: false, err: r };
       },
       callName: (name, argsHex, timeout) => {
