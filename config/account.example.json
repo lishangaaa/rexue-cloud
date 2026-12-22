@@ -1,0 +1,12 @@
+{
+  "uid": "你的游戏账号",
+  "access_code": "shared_prefs/rexue_shell.xml 里的 token",
+  "devid": "设备uuid（登录包里的 devid，随便一个 uuid 也行）",
+  "qdevid": "设备hash（登录包里的 qdevid）",
+  "mac": "02:00:00:00:00:00",
+  "server_id": 10,
+  "http_host": "110.42.5.38",
+  "http_port": 12380,
+  "game_host": "110.42.5.38",
+  "game_port": 9001
+}

@@ -1,0 +1,120 @@
+"""会话管理：HTTP 取票 → socket 登录 → 心跳 / 请求 / 断线重登。
+
+登录流程（实测 2026-12-23，v9.9.90 私服）：
+  1) HTTP  /loginquick?uid&access_code&...   → accid, login_ticket, valid_time, server_list, age, login_history
+  2) HTTP  /select?accid&serverID            → {"result":0}
+  3) TCP   9001: cs_version → cs_account_heart → cs_account_login(10001)
+     参数：accid(u32), valid_time(u32), uid(str), login_ticket(str), mac(str),
+           login_history(u16), devid(str), 0(u16), qdevid(str), age(u32)
+  4) 登录响应首字段 u16：1=成功，2=key错误，3=key超时（其它按失败处理）
+"""
+import time
+
+from .game_socket import GameSocket
+from .http_api import HttpApi
+from .serbuffer import Writer, Reader
+
+VERSION_STR = '9.9.8'
+PROTO_VERSION = 12301
+PROTO_LOGIN = 10001
+PROTO_HEARTBEAT = 10013
+
+
+class Session:
+    def __init__(self, cred, log=print):
+        self.cred = cred
+        self.log = log
+        self.sock = None
+        self.notes = []
+        self.accid = 0
+        self.ticket = ''
+        self.valid_time = 0
+        self.http = HttpApi(cred.get('http_host', '110.42.5.38'), int(cred.get('http_port', 12380)))
+
+    # ---------- 登录 ----------
+    def fetch_ticket(self):
+        c = self.cred
+        info = self.http.login_quick(c['uid'], c['access_code'], c['devid'], c['qdevid'])
+        if info.get('result') != 0:
+            raise RuntimeError('HTTP 登录失败: %s' % info)
+        self.accid = int(info['accid'])
+        self.ticket = info['login_ticket']
+        self.valid_time = int(info['valid_time'])
+        self.info = info
+        return info
+
+    def _args_login(self):
+        c = self.cred
+        w = Writer()
+        w.u32(self.accid)
+        w.u32(self.valid_time)
+        w.str(c['uid'])
+        w.str(self.ticket)
+        w.str(c.get('mac', '02:00:00:00:00:00'))
+        w.u16(int(self.info.get('login_history', 10)))
+        w.str(c['devid'])
+        w.u16(0)
+        w.str(c['qdevid'])
+        w.u32(int(self.info.get('age', 18)))
+        return w.build()
+
+    def connect(self):
+        self.sock = GameSocket(self.cred.get('game_host', '110.42.5.38'),
+                               int(self.cred.get('game_port', 9001)))
+
+    def login(self, server_id=None):
+        self.fetch_ticket()
+        self.http.select(self.accid, server_id or self.cred.get('server_id', 10))
+        self.connect()
+        self._send(PROTO_VERSION, Writer().str(VERSION_STR).build())
+        self._wait(PROTO_VERSION + 1)
+        self._send(PROTO_HEARTBEAT, b'')
+        self._send(PROTO_LOGIN, self._args_login())
+        body = self._wait(PROTO_LOGIN + 1)
+        code = Reader(body).u16()
+        if code != 1:
+            raise RuntimeError('登录失败 code=%d body=%s' % (code, body.hex()))
+        self.log('登录成功 accid=%d 角色区服=%s' % (self.accid, self.cred.get('server_id', 10)))
+        return body
+
+    # ---------- 收发 ----------
+    def _send(self, proto, args=b''):
+        self.sock.send_raw(proto, args)
+
+    def _wait(self, want_proto, timeout=15.0):
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            p, b = self.sock.recv_frame()
+            if p == want_proto:
+                return b
+            self.notes.append((p, b))
+        raise TimeoutError('等待响应 %d 超时' % want_proto)
+
+    def request(self, proto, args=b'', timeout=15.0):
+        self._send(proto, args)
+        return self._wait(proto + 1, timeout)
+
+    def heartbeat(self):
+        self._send(PROTO_HEARTBEAT, b'')
+
+    def close(self):
+        if self.sock:
+            self.sock.close()
+            self.sock = None
+
+    def relogin(self):
+        self.close()
+        self.notes = []
+        return self.login()
+
+
+def load_cred(path):
+    import json
+    with open(path, 'r', encoding='utf-8') as f:
+        return json.load(f)
+
+
+def default_cred_path():
+    import os
+    return os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                        'config', 'account.json')

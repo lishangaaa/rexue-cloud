@@ -1,0 +1,69 @@
+# 热血精灵王 · 云端脚本（协议机器人）
+
+私服 `net.crimoon.pm.quickgame` v9.9.90（Cocos2d-x 2.1.2 + libgame.so）的协议机器人。
+已实测跑通：**HTTP 取票 → socket 登录 → 心跳 → 查询类协议**。
+
+## 已实测通过（2026-12-23）
+
+| 步骤 | 接口 | 说明 |
+|---|---|---|
+| 1 | `GET http://110.42.5.38:12380/loginquick?uid=&access_code=&...` | 返回 `accid / login_ticket / valid_time / server_list / age / login_history` |
+| 2 | `GET /select?accid=&serverID=` | `{"result":0}` |
+| 3 | TCP `110.42.5.38:9001` `cs_version(12301)` | 版本串 `9.9.8` |
+| 4 | `cs_account_login(10001)` | 参数：accid(u32) + valid_time(u32) + uid + ticket + mac + login_history(u16) + devid + 0(u16) + qdevid + age(u32) |
+| 5 | 登录响应 | 首字段 `u16`：1=成功，2=key错误，3=key超时 |
+| 6 | `cs_role_info(10101)` | 已可拿到角色数据（209 字节） |
+
+## 协议格式（实测）
+
+```
+发送（明文）:  u16 总长 | u8 0 | u16 proto | SerBuffer 参数
+接收（压缩）:  u32 总长 | u8 1 | u32 解压后长度 | zlib 数据
+               解压后 = u16 proto(响应) + SerBuffer 参数
+响应号 = 请求号 + 1；SerBuffer 全大端；Write(ptr,len) = u16 len + bytes
+```
+
+## 配置
+
+复制 `config/account.example.json` 为 `config/account.json` 填上账号数据（**不进 git**）。
+`uid` / `access_code` 出自手机 `shared_prefs/rexue_shell.xml` 的 `account` / `token`；
+`devid` = 登录包 uuid，`qdevid` = 32位设备 hash，`mac` 默认 `02:00:00:00:00:00`。
+
+## 目录
+
+```
+core/
+  serbuffer.py     SerBuffer 读写（u8/16/32/64/bytes/str）
+  game_socket.py   游戏服 TCP 帧收发（含 zlib 解压）
+  http_api.py      HTTP 登录 / 选服
+  session.py       Session：登录 → 心跳 → 请求 → 重登
+scripts/           按玩法分类的可运行脚本（文件名 = 它做的事）
+  账号/角色信息.py         10101
+  账号/服务器公告.py       10302
+  背包/背包列表.py         10601
+  邮件/邮件未读数.py       11420
+  日常/每日可领列表.py     11001
+  好友/好友列表.py         11701
+  活动/活动列表.py         11901
+  邀请/邀请信息.py         11801
+  系统/心跳测试.py         10013
+proto/
+  proto_map.json   1358 个 cs_ 函数（1297 个已解析 proto 号 / 响应号 / 参数签名 / 写入序列）
+  protocol_table.md 可读版协议总表
+tools/
+  dump_proto.py    从 libgame.so 静态导出 proto 表（capstone 反汇编）
+```
+
+## 运行
+
+```bash
+cd rexue-cloud
+python3 "scripts/账号/角色信息.py"
+```
+
+## 已知限制 / 待做
+
+- 61 个 cs_ 函数没静态解析出 proto 号（写法不同），后续可从抓包/反汇编补
+- 只做了只读查询类协议；领取/抽卡/商店等「写操作」还没验证（需按 proto 表补参数）
+- access_code 过期后的刷新（壳账号重新登录）还没接，目前需从 rexue_shell.xml 重新取
+- 单点登录：客户端在线时另一条连接会被顶（测试时先 `am force-stop` 客户端）

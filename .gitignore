@@ -1,0 +1,9 @@
+# 账号凭据，绝不入库
+config/account.json
+*.pem
+*.key
+
+__pycache__/
+*.pyc
+.env
+logs/
