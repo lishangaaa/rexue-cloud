@@ -32,6 +32,7 @@
 ## 目录
 
 ```
+bot.py            常驻机器人：--once 跑一次每日；不加参数=心跳保活+跨天自动每日+断线重登
 core/
   serbuffer.py     SerBuffer 读写（u8/16/32/64/bytes/str）
   game_socket.py   游戏服 TCP 帧收发（含 zlib 解压）
@@ -52,6 +53,8 @@ scripts/           按玩法分类的可运行脚本（文件名 = 它做的事�
   日常/签到信息.py        16902
   日常/每日签到.py        16904（已实测：签到状态 0→1）
   日常/一键签到合集.py    16904/11949/11947/16217/21211/14801
+  日常/每日一键.py        全部每日动作串一遍（含邮件领取）
+  core/mailutil.py        邮件列表解析（parse_mails）
   抽卡/免费宝箱开启.py    12017（已实测：u8=1/2 返回 01 成功）
   好友/好友列表.py        11701
   活动/活动列表.py        11901
@@ -73,6 +76,9 @@ tools/
 ```bash
 cd rexue-cloud
 python3 "scripts/账号/角色信息.py"
+python3 "scripts/日常/每日一键.py"
+python3 bot.py --once     # 只跑一次每日
+python3 bot.py            # 常驻
 ```
 
 ## 已知限制 / 待做

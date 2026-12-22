@@ -94,6 +94,21 @@ class Session:
         self._send(proto, args)
         return self._wait(proto + 1, timeout)
 
+    def request_retry(self, proto, args=b'', timeout=10.0, retries=1):
+        """请求失败（超时/流脱同步/断线）就重连重登一次再试。"""
+        last = None
+        for i in range(retries + 1):
+            try:
+                return self.request(proto, args, timeout)
+            except Exception as e:
+                last = e
+                if i < retries:
+                    try:
+                        self.relogin()
+                    except Exception:
+                        pass
+        raise last
+
     def heartbeat(self):
         self._send(PROTO_HEARTBEAT, b'')
 
