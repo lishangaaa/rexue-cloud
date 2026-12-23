@@ -219,7 +219,7 @@
 | 17 | 协调训练 | ✗ | 16601 `cs_trainerprof_info` / 16604 `cs_trainerprof_uplevel`（PM_TrainerProfManager；ccbi `gui_main_profession_coordination`）+ 16651 | — | ✅ 可 |
 | 18 | 粉宠装备精炼/升星/充能 | ✗ | 10678 `cs_item_up_rank_pink`（升星，实测回 1B）；**精炼/充能协议未定位**（可能同一模块 PM_NodePinkEquipmentTrainEnhance） | — | ✅ 可（循环） |
 | 19 | 一键扫荡 | ✗ | 候选 16312 `cs_xbattle_buy_quick`（文案：上次购买的有效期还未到 / 钻石不足 / 次数不足）；**163xx 整模块 timeout** | — | 视服务端是否开 |
-| 20 | 百变怪转换 | ❓ | 只见文案 `50000145 是否将百变怪转换为：%s`，协议未定位 | — | 一次性操作 |
+| 20 | 百变怪转换 | ✅ | **18407 cs_ger2_exchange(u64 精灵uid, u32 目标精灵id)** —— 反汇编 PM_LayerGerExchangeMain::onSendProto 尾调用 TK_GerManager::cs_ger2_exchange；18408 码 1 才成功 | `scripts/百变怪转换/百变怪转换.py` | 一次性 |
 
 ### 自动化归类
 
