@@ -9,6 +9,7 @@ import os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
+from core import autodec
 from core.session import Session, load_cred, default_cred_path
 
 
@@ -18,7 +19,7 @@ def main():
     try:
         body = s.request(11420, b'')
         if len(body) < 2:
-            print("邮件未读数: 响应异常 %s" % body.hex())
+            print(autodec.describe(11420, body))
             return body
         n = int.from_bytes(body[:2], 'big')
         pages = [body[2 + i] for i in range(n) if 2 + i < len(body)]

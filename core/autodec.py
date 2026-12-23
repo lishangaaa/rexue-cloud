@@ -196,3 +196,30 @@ def decode_proto(proto, body, module=''):
     seq = reads(proto, module)
     fields, used = decode(body, seq)
     return fields, used, body[used:].hex()
+
+
+def describe(proto, body, module='', max_fields=24):
+    """把响应变成可直接打印的多行文本：首字节文案 + 自动解出的字段 + 剩余 hex。"""
+    from .parsers import result_text
+    lines = []
+    if not body:
+        return '（空响应）'
+    txt = result_text(proto, body[0])
+    if txt.startswith('返回码 '):
+        lines.append('首字节 %02x（没查到该码文案，可能不是返回码）' % body[0])
+    else:
+        lines.append('返回码 %02x → %s' % (body[0], txt))
+    fields, used, rest = decode_proto(proto, body, module)
+    if not fields:
+        hx = body[:300].hex()
+        lines.append('  原始 hex: %s%s' % (hx, '...' if len(body) > 300 else ''))
+        return '\n'.join(lines)
+    for i, (t, v) in enumerate(fields[:max_fields]):
+        lines.append('  [%2d] %-4s %s' % (i, t, v))
+    if len(fields) > max_fields:
+        lines.append('  …共 %d 个字段' % len(fields))
+    if rest:
+        rv = rest[:120]
+        lines.append('  剩余 %d 字节: %s%s' % (len(rest) // 2, rv,
+                                              '...' if len(rest) > 120 else ''))
+    return '\n'.join(lines)

@@ -8,6 +8,7 @@ import os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
+from core import autodec
 from core.session import Session, load_cred, default_cred_path
 
 
@@ -17,7 +18,7 @@ def main():
     try:
         body = s.request(11701, bytes([1]))
         print("好友列表: 收到 %d 字节" % len(body))
-        print(body.hex())
+        print(autodec.describe(11701, body))
         return body
     finally:
         s.close()
