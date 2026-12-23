@@ -58,6 +58,7 @@ OK_CODES = {
 }
 
 _AUTO_TEXT = None
+_AUTO_OK = {}
 
 
 def auto_text():
@@ -75,14 +76,21 @@ def auto_text():
                 for c, t in v.get('code', {}).items():
                     m[int(c) if str(c).isdigit() else c] = t
                 _AUTO_TEXT[int(k)] = m
+                if v.get('ok') in (0, 1):
+                    _AUTO_OK[int(k)] = int(v['ok'])
         except Exception:
             _AUTO_TEXT = {}
     return _AUTO_TEXT
 
 
 def is_ok(proto, code):
-    """该返回码是否表示成功。"""
-    return code in OK_CODES.get(proto, (1,))
+    """该返回码是否表示成功（手工表 > 自动推断的 ok 码 > 默认 1）。"""
+    if proto in OK_CODES:
+        return code in OK_CODES[proto]
+    auto_text()  # 触发加载
+    if proto in _AUTO_OK:
+        return code == _AUTO_OK[proto]
+    return code == 1
 
 
 def result_text(proto, code):

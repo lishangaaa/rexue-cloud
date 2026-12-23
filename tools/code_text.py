@@ -265,6 +265,13 @@ def main():
                 res[str(proto)] = {'name': fn, 'proto': proto,
                                    'code': {str(k): v for k, v in c.items()}}
         resolve_lang(res)
+        # 推断成功码：默认 1；只有当「码 1 有文案且不是成功文案、码 0 没文案」时才判 0
+        # （例：sc_DimensionSpace_fight 码1='没有挑战次数'，码0 走正常读数据分支）
+        for v in res.values():
+            c = v.get('code', {})
+            t1 = c.get('1')
+            ok = 0 if (t1 and '成功' not in t1 and '0' not in c) else 1
+            v['ok'] = ok
         json.dump(res, open(a.json, 'w', encoding='utf-8'), ensure_ascii=False, indent=1, sort_keys=True)
         print('提取 %d 个函数的文案 -> %s' % (len(res), a.json))
         return

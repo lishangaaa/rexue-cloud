@@ -127,6 +127,8 @@ python3 bot.py            # 常驻
 - 收到响应 **974**（其中首字节 01 的成功类 ~178），超时无响应 ~319，无 proto 号 21 条
 - 结果：`probe_results/merged.json`，可读版：`docs/全量探测结果.md`（按模块分组，带码文案）
 - 返回码文案：`proto/code_text.json` + `core/parsers.py`，总表 `docs/返回码文案表.md`
+- 成功码：默认 1；`code_text.json` 的 `ok` 字段自动推断（码 1 是失败文案而码 0 无文案 → 成功码 0，如 23907/23912/23919/14861…），
+  手工特例 14801=0、21211=[1,2]；`is_ok()` / app.js `api.result()` 都按这个规则
 
 ## 已知限制 / 待做
 

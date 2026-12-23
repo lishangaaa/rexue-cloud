@@ -21,10 +21,11 @@ function bytesFromHex(hex) {
 }
 function codeResult(proto, code) {
   const OK = { '14801': [0], '21211': [1, 2] };
-  const okCodes = OK[String(proto)] || [1];
-  const ok = okCodes.indexOf(code) >= 0;
-  let text = null;
+  const okCodes = OK[String(proto)];
   const ent = codeTexts[String(proto)];
+  const ok = okCodes ? okCodes.indexOf(code) >= 0
+    : (ent && (ent.ok === 0 || ent.ok === 1) ? code === ent.ok : code === 1);
+  let text = null;
   const m = ent && ent.code;
   if (m) {
     if (m[String(code)] !== undefined) text = m[String(code)];
