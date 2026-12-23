@@ -12,6 +12,7 @@
   };
 
   let protos = null;      // name -> proto id
+  let codeTexts = null;   // proto -> {code: text}（webscripts/code_text.json）
   let scripts = [];       // manifest scripts
   let connected = false;
 
@@ -174,6 +175,7 @@
       renderScripts();
       log('脚本清单已加载: ' + scripts.length + ' 个', 'ok');
       loadProtos();
+      loadCodeTexts();
     }, 60);
   }
 
@@ -184,6 +186,31 @@
       try { protos = JSON.parse(txt); log('协议表已加载 (' + Object.keys(protos).length + ' 条)', 'sys'); }
       catch (e) { protos = {}; }
     }
+  }
+
+  function loadCodeTexts() {
+    if (codeTexts) return;
+    const txt = ghFetchFile('webscripts/code_text.json');
+    if (txt !== null) {
+      try { codeTexts = JSON.parse(txt); log('返回码文案已加载 (' + Object.keys(codeTexts).length + ' 条)', 'sys'); }
+      catch (e) { codeTexts = {}; }
+    }
+  }
+
+  function codeResult(proto, code) {
+    // 返回 { ok, text }：1 默认成功（14801=0、21211=2），其余查文案表
+    const OK = { '14801': [0], '21211': [1, 2] };
+    const okCodes = OK[String(proto)] || [1];
+    const ok = okCodes.indexOf(code) >= 0;
+    let text = null;
+    const ent = codeTexts && codeTexts[String(proto)];
+    const m = ent && ent.code;
+    if (m) {
+      if (m[String(code)] !== undefined) text = m[String(code)];
+      else if (!ok && m['other'] !== undefined) text = m['other'];
+    }
+    if (!text) text = ok ? '成功' : ('返回码 ' + code);
+    return { ok: ok, text: text };
   }
 
   function renderScripts() {
@@ -246,7 +273,9 @@
         if (!id) return { ok: false, err: '未知协议 ' + name };
         return makeApi().call(id, argsHex, timeout);
       },
-      bytes: bytesFromHex
+      bytes: bytesFromHex,
+      result: (proto, code) => codeResult(proto, code),
+      codeOf: (hex) => { const b = bytesFromHex(hex || ''); return b.length ? b[0] : -1; }
     };
   }
 

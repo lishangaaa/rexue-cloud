@@ -40,6 +40,22 @@
    "icon": "⚡",
    "category": "日常",
    "file": "daily_all.js"
+  },
+  {
+   "id": "qian_dao_ext",
+   "name": "签到扩展",
+   "desc": "七天签到奖励 · 月签到标记 · 签到抽奖",
+   "icon": "📆",
+   "category": "日常",
+   "file": "qian_dao_ext.js"
+  },
+  {
+   "id": "friend_energy",
+   "name": "一键送体力",
+   "desc": "给全部好友送体力 11749",
+   "icon": "💪",
+   "category": "好友",
+   "file": "friend_energy.js"
   }
  ]
 }

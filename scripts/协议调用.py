@@ -18,6 +18,7 @@ if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 from core.session import Session, load_cred, default_cred_path
 from core import protocols
+from core.fmt import code_line
 
 
 def cmd_modules():
@@ -46,7 +47,7 @@ def cmd_call(argv):
         else:
             print('找不到协议 %r；匹配: %s' % (name, hits[:10]))
             return
-    spec = protocols.PROTOCOLS[name][2]
+    proto, _resp, spec = protocols.PROTOCOLS[name]
     types = spec.split(',') if spec else []
     args = []
     for t, v in zip(types, argv[1:]):
@@ -55,7 +56,8 @@ def cmd_call(argv):
     s.login()
     try:
         b = protocols.call(s, name, *args)
-        print('%s -> %d 字节: %s%s' % (name, len(b), b[:120].hex(), '...' if len(b) > 120 else ''))
+        print('%s -> %d 字节  %s' % (name, len(b), code_line(proto, b)))
+        print('  hex: %s%s' % (b[:120].hex(), '...' if len(b) > 120 else ''))
         return b
     finally:
         s.close()

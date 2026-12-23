@@ -10,6 +10,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 from core.session import Session, load_cred, default_cred_path
+from core.fmt import code_line
 
 
 def main():
@@ -18,7 +19,7 @@ def main():
     try:
         print("每日可领列表(前):", s.request(11001).hex())
         r = s.request(11005, b'\x01')   # u8 = 1
-        print("领取结果 %d 字节: %s" % (len(r), r.hex()))
+        print("领取结果: %s" % code_line(11005, r))
         print("每日可领列表(后):", s.request(11001).hex())
         return r
     finally:

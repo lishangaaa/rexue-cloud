@@ -10,6 +10,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 from core.session import Session, load_cred, default_cred_path
+from core.fmt import code_line
 
 
 def main():
@@ -18,7 +19,7 @@ def main():
     try:
         for idx in (1, 2):
             r = s.request(12017, bytes([idx]))
-            print("免费宝箱 %d -> %s" % (idx, r.hex()))
+            print("免费宝箱 %d: %s" % (idx, code_line(12017, r)))
         return None
     finally:
         s.close()

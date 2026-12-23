@@ -9,6 +9,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 from core.session import Session, load_cred, default_cred_path
+from core.fmt import code_line
 
 
 def main():
@@ -18,7 +19,7 @@ def main():
         before = s.request(16902)          # 签到信息
         print("签到信息(前):", before[:48].hex())
         r = s.request(16904)               # 执行签到
-        print("签到结果 %d 字节: %s" % (len(r), r.hex()))
+        print("签到结果: %s" % code_line(16904, r))
         after = s.request(16902)
         print("签到信息(后):", after[:48].hex())
         return r

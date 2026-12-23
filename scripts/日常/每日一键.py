@@ -14,7 +14,7 @@ if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 from core.session import Session, load_cred, default_cred_path
 from core.mailutil import parse_mails
-from core.parsers import result_text
+from core.parsers import result_text, is_ok
 
 
 def main():
@@ -26,7 +26,7 @@ def main():
             try:
                 r = s.request_retry(proto, args)
                 code = r[0] if r else None
-                ok = (code == 1) if judge is None else judge(r)
+                ok = is_ok(proto, code) if judge is None else judge(r)
                 txt = result_text(proto, code)
                 report.append((name, proto, ok, txt))
                 print("%-14s %-6d %s %s" % (name, proto, "OK " if ok else "-> ", txt))
@@ -42,7 +42,7 @@ def main():
         step("活动奖励", 11947)
         step("世界BOSS一键", 16217)
         step("双打签到", 21211)
-        step("卡洛斯签到", 14801, b'', lambda r: len(r) > 0)
+        step("卡洛斯签到", 14801)
         step("免费宝箱1", 12017, b'\x01')
         step("免费宝箱2", 12017, b'\x02')
 

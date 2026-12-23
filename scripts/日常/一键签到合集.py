@@ -12,6 +12,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 from core.session import Session, load_cred, default_cred_path
+from core.fmt import code_line, ok_of
 
 TASKS = [
     ("每日签到", 16904),
@@ -30,7 +31,7 @@ def main():
         for name, proto in TASKS:
             try:
                 r = s.request(proto, b'', 8)
-                print("%-12s %d -> %s" % (name, proto, r[:60].hex()))
+                print("%-12s %d %s %s" % (name, proto, "OK " if ok_of(proto, r) else "-> ", code_line(proto, r)))
             except Exception as e:
                 print("%-12s %d 超时/失败: %s" % (name, proto, e))
         return None

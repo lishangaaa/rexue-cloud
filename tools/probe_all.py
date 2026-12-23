@@ -45,16 +45,26 @@ def is_write(name):
 
 
 def spec_of(writes):
-    """从静态导出的 Write 序列推出参数类型（同 gen_protocol_api.py 的规则）。"""
+    """从静态导出的 Write 序列推出参数类型（同 gen_protocol_api.py 的规则）。
+
+    序列形如 WriteBegin, WriteUINT8(包类型), WriteUINT16(proto 号), 参数..., WriteEnd。
+    多个 WriteBegin 块 = 多条重载，只取第一块；含非 Write 操作（如 Read*，静态归属打错的）返回 None 表示跳过。
+    """
     w = list(writes or [])
-    try:
-        i = w.index('WriteUINT16')
-        tail = w[i + 1:]
-    except ValueError:
-        tail = w
-    if tail and tail[-1] == 'WriteEnd':
-        tail = tail[:-1]
-    return ','.join(TYPE_MAP.get(x, '?') for x in tail if x != 'WriteEnd')
+    if 'WriteBegin' in w:
+        w = w[w.index('WriteBegin') + 1:]
+    for stop in ('WriteEnd', 'WriteBegin'):
+        if stop in w:
+            w = w[:w.index(stop)]
+    # 去掉包头：WriteUINT8 + WriteUINT16
+    if len(w) >= 2 and w[0] == 'WriteUINT8' and w[1] == 'WriteUINT16':
+        w = w[2:]
+    out = []
+    for x in w:
+        if x not in TYPE_MAP:
+            return None
+        out.append(TYPE_MAP[x])
+    return ','.join(out)
 
 
 def build_args(spec, val=0):
@@ -90,6 +100,10 @@ def load_units(only='', safe=False):
                 no_proto.append({'name': full, 'addr': e.get('addr', '')})
             continue
         spec = spec_of(e.get('writes') or [])
+        if spec is None:
+            if not only or only.lower() in full.lower():
+                no_proto.append({'name': full, 'addr': e.get('addr', ''), 'why': '参数序列无法推断'})
+            continue
         key = (e['proto'], spec)
         if key not in units:
             units[key] = {'proto': e['proto'], 'spec': spec, 'names': []}

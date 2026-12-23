@@ -60,7 +60,10 @@ scripts/           按玩法分类的可运行脚本（文件名 = 它做的事�
   日常/每日签到.py        16904（已实测：签到状态 0→1）
   日常/一键签到合集.py    16904/11949/11947/16217/21211/14801
   日常/每日一键.py        全部每日动作串一遍（含邮件领取）
+  日常/签到扩展.py        16908 七天奖励 / 16912 月签到标记 / 16914 签到抽奖
+  好友/一键送体力.py      11749（0=赠送失败 / 1=赠送成功）
   core/mailutil.py        邮件列表解析（parse_mails）
+  core/fmt.py             返回码 → 客户端文案（code_line / ok_of）
   抽卡/免费宝箱开启.py    12017（已实测：u8=1/2 返回 01 成功）
   好友/好友列表.py        11701
   活动/活动列表.py        11901
@@ -80,6 +83,17 @@ proto/
 tools/
   dump_proto.py    从 libgame.so 静态导出 proto 表（capstone 反汇编）
   gen_protocol_table.py  由 proto_map.json 生成 protocol_table.md
+  code_text.py     从 libgame.so 自动提取「返回码 → 客户端提示文案」→ proto/code_text.json
+  decode_resp.py   按 sc_xxx 的 Read* 序列自动解码某个协议的响应
+  dis_proto.py     反汇编 sc_xxx，打印 Read/Write 调用序列
+  make_report.py   把 probe_results/merged.json 生成 docs/全量探测结果.md
+  test_webscripts.js  webscripts 离线冒烟测试（node，用真实探测响应 mock）
+proto/
+  code_text.json   382 个协议的 返回码 → 文案（tools/code_text.py 生成）
+  lang/language_zh.ini  客户端语言表（数字文案键用）
+docs/
+  全量探测结果.md   2026-12-23 老号全量探测（1297 单元 / 974 收到响应）
+  返回码文案表.md   全协议 返回码 → 中文提示 总表
 ```
 
 ## 运行
@@ -93,6 +107,13 @@ python3 "scripts/日常/每日一键.py"
 python3 bot.py --once     # 只跑一次每日
 python3 bot.py            # 常驻
 ```
+
+## 全量探测（2026-12-23，老号）
+
+`tools/probe_all.py --all --timeout 1.2` 对 1358 条 cs_ 去重后的 **1285 个请求单元**全发一遍：
+- 收到响应 **974**（其中首字节 01 的成功类 ~178），超时无响应 ~319，无 proto 号 21 条
+- 结果：`probe_results/merged.json`，可读版：`docs/全量探测结果.md`（按模块分组，带码文案）
+- 返回码文案：`proto/code_text.json` + `core/parsers.py`，总表 `docs/返回码文案表.md`
 
 ## 已知限制 / 待做
 

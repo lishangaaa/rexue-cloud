@@ -11,6 +11,7 @@ if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 from core.session import Session, load_cred, default_cred_path
 from core.mailutil import parse_mails
+from core.fmt import code_line
 
 
 def claim_all_mails(s):
@@ -21,7 +22,7 @@ def claim_all_mails(s):
     for mid in ids:
         r = s.request(11406, struct.pack('>Q', mid))
         ok += (len(r) >= 1 and r[0] == 1)
-        print("  领取 %s -> %s" % (hex(mid), r.hex()))
+        print("  领取 %s -> %s" % (hex(mid), code_line(11406, r)))
     return ok, len(ids)
 
 

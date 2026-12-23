@@ -14,3 +14,4 @@ probe_results/
 app/build/
 app/rexue-app.jks
 app/screen*.png
+*.log

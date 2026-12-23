@@ -51,11 +51,50 @@ RESULT_TEXT = {
 }
 
 
+# 各协议「成功」的返回码（未列 = [1]；0 有时也是成功，见 14801）
+OK_CODES = {
+    14801: (0,),        # 0 = 报名成功（加入卡洛斯队列）
+    21211: (1, 2),      # 2 = 同一次登录内重复报名（已报名）
+}
+
+_AUTO_TEXT = None
+
+
+def auto_text():
+    """加载 tools/code_text.py 自动从 libgame.so 提取的 全协议 返回码文案（proto/code_text.json）。"""
+    global _AUTO_TEXT
+    if _AUTO_TEXT is None:
+        import json, os
+        path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                            'proto', 'code_text.json')
+        try:
+            raw = json.load(open(path, encoding='utf-8'))
+            _AUTO_TEXT = {}
+            for k, v in raw.items():
+                m = {}
+                for c, t in v.get('code', {}).items():
+                    m[int(c) if str(c).isdigit() else c] = t
+                _AUTO_TEXT[int(k)] = m
+        except Exception:
+            _AUTO_TEXT = {}
+    return _AUTO_TEXT
+
+
+def is_ok(proto, code):
+    """该返回码是否表示成功。"""
+    return code in OK_CODES.get(proto, (1,))
+
+
 def result_text(proto, code):
-    """把返回码翻译成客户端显示的中文文案。"""
+    """把返回码翻译成客户端显示的中文文案（手工表 > 自动提取表 > 成功/返回码）。"""
     m = RESULT_TEXT.get(proto, {})
     if code in m:
         return m[code]
-    if code == 1:
+    if is_ok(proto, code):
         return '成功'
+    am = auto_text().get(proto, {})
+    if code in am:
+        return am[code]
+    if 'other' in am:
+        return am['other']
     return '返回码 %d' % code
