@@ -61,7 +61,11 @@ class Session:
         w.str(c['uid'])
         w.str(self.ticket)
         w.str(c.get('mac', '02:00:00:00:00:00'))
-        w.u16(int(self.info.get('login_history', 10)))
+        try:
+            lh = int(self.info.get('login_history') or 10)
+        except (TypeError, ValueError):
+            lh = 0
+        w.u16(lh)
         w.str(c['devid'])
         w.u16(0)
         w.str(c['qdevid'])
