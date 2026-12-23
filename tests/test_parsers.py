@@ -16,7 +16,7 @@ from core.parsers import (result_text, is_ok, parse_bag, parse_family_list,
                           parse_temple_slots, parse_camp_tents, parse_camp_lands,
                           parse_ancient_refresh, parse_soul_attrs,
                           parse_magic_time, parse_magic_short, parse_magic_info,
-                          parse_galactica_info)
+                          parse_galactica_info, parse_doublematch_roleinfo)
 from core import autodec
 
 
@@ -135,6 +135,7 @@ def main():
     S_magic_short = bytes.fromhex('000000000000409200000000000249f00000')
     S_magic_info = bytes.fromhex('0100000000000027100000000000000000409200000000000249f0')
     S_galactica_info = bytes.fromhex('000700020001001400030000003200000064000000c8000001f40000000000')
+    S_dm_roleinfo = bytes.fromhex('0101000500000000000000140000003c6b367c00000000000000000a000000000000000001000500000000')
 
     # ---- 魔法熔炉 / 卡拉狄加（2026-12-23 真机采样）----
     mt = parse_magic_time(S_magic_time)
@@ -149,6 +150,10 @@ def main():
     check(gi['times'] == 7 and gi['cur_times'] == 2 and gi['buy_left'] == 1
           and gi['plane_level'] == 20 and gi['list'] == [50, 100, 200]
           and gi['win_gas'] == 500 and gi['rest'] == '', 'parse_galactica_info 31 字节')
+    dm = parse_doublematch_roleinfo(S_dm_roleinfo)
+    check(dm['code'] == 1 and dm['can_battle_time'] == 20 and dm['next_buy_cost'] == 60
+          and dm['season_time'] == 0x6b367c00 and dm['max_time'] == 10 and dm['rest'] == '',
+          'parse_doublematch_roleinfo 43 字节')
 
     print('\nOK 全部通过' if ok else '\n有失败')
     return 0 if ok else 1

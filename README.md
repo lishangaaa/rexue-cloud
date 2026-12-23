@@ -92,6 +92,10 @@ scripts/           按玩法分类的可运行脚本（文件名 = 它做的事�
   拼图/拼图秘境.py        check / cube-reward / buy-count / enter / fight / move / cube-fight / stop（230xx）
   魂装/魂装.py            item / extra / refine / reforge / extract / fuse（248xx）
   古代神话/古代神话.py    refresh / slot-unlock / active-vip / choose / 图腾升级（251xx）
+  魔法熔炉/魔法熔炉.py    info / short / time / box / do / exp（191xx）
+  卡拉狄加/卡拉狄加.py    info / sign / buy / mov / attack / skill / replay …（155xx）
+  双打/双打.py            sign / cancel / times-buy / roleinfo / rank / records / replay（212xx）
+  系统/批量查询.py        一次登录批量发只读协议 + 自动解码（--module PM_MedalManager 整模块）
   系统/心跳测试.py        10013
 docs/协议功能一览.md   全量 1339 协议按 214 个模块分组的功能表
 docs/未解协议.md       19 个没解析出 proto 号的（HTTP 接口 / UI 转发）

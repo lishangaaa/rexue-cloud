@@ -417,3 +417,20 @@ def parse_galactica_info(b):
     out['punish_time'] = r.u32()
     out['rest'] = r.rest().hex()
     return out
+
+
+# ---------------------------------------------------------------- 双打 212xx
+def parse_doublematch_roleinfo(b):
+    """21218 cs_doublematch_roleinfo（43 字节刚好解完；字段名对应 PM_DoubleBattleManager getter 偏移）。
+
+    u8 code, u8 f0, u16 f1, u32 f2, u32 canBattleTime(0x8c), u32 nextBuyCost(0x94),
+    u32 seasonTime(0x98), u32 f3, u32 maxTime(0x90), u32 f4, u32 f5,
+    u8 f6, u16 f7, u32 f8
+    """
+    r = Reader(b)
+    out = {'code': r.u8(), 'f0': r.u8(), 'f1': r.u16(), 'f2': r.u32(),
+           'can_battle_time': r.u32(), 'next_buy_cost': r.u32(), 'season_time': r.u32(),
+           'f3': r.u32(), 'max_time': r.u32(), 'f4': r.u32(), 'f5': r.u32(),
+           'f6': r.u8(), 'f7': r.u16(), 'f8': r.u32()}
+    out['rest'] = r.rest().hex()
+    return out
