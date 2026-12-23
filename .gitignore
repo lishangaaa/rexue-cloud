@@ -14,6 +14,7 @@ probe_results/
 app/build/
 app/rexue-app.jks
 app/*.jks
+app/keystore.pass
 app/*.keystore
 app/screen*.png
 *.log

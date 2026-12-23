@@ -5,7 +5,7 @@
 用法: python3 tools/pack_app.py [--skip-sign]
 - 基线 APK：/var/minis/mounts/minisapk/热血脚本助手_v4.apk（资源与 AndroidManifest 不变，只换 assets + classes.dex）
 - 产物：/var/minis/mounts/minisapk/热血脚本助手_v5.apk
-- keystore：app/rexue3.jks（不存在则用 keytool 生成，密码 __KS_PASS__，别名 rexue）
+- keystore：app/rexue3.jks（不存在则用 keytool 生成；密码从环境变量 REXUE_KS_PASS 或 gitignore 的 app/keystore.pass 读，别名 rexue）
 """
 import os
 import subprocess
@@ -18,6 +18,17 @@ OUT = '/var/minis/mounts/minisapk/热血脚本助手_v5.apk'
 DEX = os.path.join(ROOT, 'app', 'build', 'dex', 'classes.dex')
 ASSETS = os.path.join(ROOT, 'app', 'assets')
 KS = os.path.join(ROOT, 'app', 'rexue3.jks')
+KS_PASS_FILE = os.path.join(ROOT, 'app', 'keystore.pass')
+
+
+def ks_pass():
+    v = os.environ.get('REXUE_KS_PASS', '').strip()
+    if not v and os.path.exists(KS_PASS_FILE):
+        v = open(KS_PASS_FILE, encoding='utf-8').read().strip()
+    if not v:
+        print('缺 keystore 密码：export REXUE_KS_PASS=... 或写入 app/keystore.pass（已在 .gitignore）')
+        sys.exit(1)
+    return v
 APKSIGNER = '/opt/android/android-15/apksigner'
 ANDROID_JAR = '/opt/android/android-36/android.jar'
 
@@ -31,7 +42,7 @@ def ensure_ks():
     if os.path.exists(KS):
         return
     sh(['keytool', '-genkeypair', '-keystore', KS, '-alias', 'rexue', '-keyalg', 'RSA', '-keysize', '2048',
-        '-validity', '10000', '-storepass', '__KS_PASS__', '-keypass', '__KS_PASS__',
+        '-validity', '10000', '-storepass', ks_pass(), '-keypass', ks_pass(),
         '-dname', 'CN=xq, OU=xq, O=xq, L=xq, ST=xq, C=CN'])
     print('生成 keystore:', KS)
 
@@ -68,7 +79,8 @@ def pack():
 
 def sign():
     ensure_ks()
-    sh([APKSIGNER, 'sign', '--ks', KS, '--ks-pass', 'pass:__KS_PASS__', '--key-pass', 'pass:__KS_PASS__',
+    pw = ks_pass()
+    sh([APKSIGNER, 'sign', '--ks', KS, '--ks-pass', 'pass:' + pw, '--key-pass', 'pass:' + pw,
         '--ks-key-alias', 'rexue', '--v1-signing-enabled', 'false', '--v2-signing-enabled', 'true',
         '--v3-signing-enabled', 'true', '--out', OUT + '.signed', OUT])
     os.replace(OUT + '.signed', OUT)
