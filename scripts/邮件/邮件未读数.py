@@ -24,7 +24,7 @@ def main():
         n = int.from_bytes(body[:2], 'big')
         pages = [body[2 + i] for i in range(n) if 2 + i < len(body)]
         print("未读邮件: %d 封" % sum(pages))
-        print("分页未读数: %s" % pages)
+        print("各页未读: " + ("，".join("第%d页 %d 封" % (i + 1, v) for i, v in enumerate(pages)) or "无"))
         return body
     finally:
         s.close()

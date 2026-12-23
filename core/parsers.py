@@ -434,3 +434,43 @@ def parse_doublematch_roleinfo(b):
            'f6': r.u8(), 'f7': r.u16(), 'f8': r.u32()}
     out['rest'] = r.rest().hex()
     return out
+
+
+# ---------------------------------------------------------------- 钓鱼 218xx
+def parse_fishing_info(b):
+    """21802 cs_fishing_info（字段名对应 PM_FishManager getter 偏移；实测 30 字节刚好解完）。
+
+    u8 poolId(0x39), u8 fishLevel(0x3a), u32 fishCurExp(0x3c), u8 leftCount(0x40),
+    u8 state(0x41), u32 tsStart(0x4c), u32 tsBite(0x44), u32 tsTimeout(0x48),
+    u8 creelUse(0x54), u8 creelLevel(0x55), u8 rodLevel(0x56), u8 leftBuyCount(0x57),
+    u16 buyConsume(0x58), u8 alreadyBuyCount(0x5a), u8 rodSkinId(0x5b),
+    u16 数量 + 数量×u8（已解锁鱼竿等级列表）
+    """
+    r = Reader(b)
+    out = {'pool_id': r.u8(), 'fish_level': r.u8(), 'fish_exp': r.u32(), 'left_count': r.u8(),
+           'state': r.u8(), 'ts_start': r.u32(), 'ts_bite': r.u32(), 'ts_timeout': r.u32(),
+           'creel_use': r.u8(), 'creel_level': r.u8(), 'rod_level': r.u8(),
+           'left_buy_count': r.u8(), 'buy_consume': r.u16(), 'already_buy_count': r.u8(),
+           'rod_skin': r.u8()}
+    out['rod_levels'] = [r.u8() for _ in range(r.u16())]
+    out['rest'] = r.rest().hex()
+    return out
+
+
+def parse_fishing_creel(b):
+    """21810 cs_fishing_creel_info：u16 条数 + 每条 (u8 鱼?, u32 数值?, u16 数量?) + u32 FishAddExp[0x70]。"""
+    r = Reader(b)
+    items = [{'a': r.u8(), 'b': r.u32(), 'c': r.u16()} for _ in range(r.u16())]
+    return {'items': items, 'exp_add': r.u32(), 'rest': r.rest().hex()}
+
+
+# ---------------------------------------------------------------- 商店 10701
+def parse_shop_buy_num(b):
+    """10702 cs_shop_buy_num：u16 条数 + 每条 (u16 商店id, u16 商品id, u16 已购次数, u16 上限, u8 可用标记)。
+    实测 5186 字节 / 576 条刚好解完。"""
+    r = Reader(b)
+    out = []
+    for _ in range(r.u16()):
+        out.append({'shop': r.u16(), 'goods': r.u16(), 'bought': r.u16(),
+                    'limit': r.u16(), 'flag': r.u8()})
+    return out

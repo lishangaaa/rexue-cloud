@@ -42,8 +42,8 @@ if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
 from core.fmt import code_line
-from core.parsers import (parse_temple_info, parse_temple_slots, result_text)
-from core.serbuffer import Writer
+from core.parsers import (parse_temple_info, parse_temple_slots, read_reward, result_text)
+from core.serbuffer import Reader, Writer
 from core.session import Session, load_cred, default_cred_path
 
 
@@ -109,7 +109,16 @@ def main():
             r = s.request(9912, Writer().u8(int(av[0])).u8(int(av[1])).build(), 8)
             print('查看/领取 第%s组 第%s槽: %s' % (av[0], av[1], code_line(9912, r)))
             if r and r[0] == 0 and len(r) >= 3:
-                print('  返回数据: %s' % r[1:].hex())
+                rd = Reader(r[1:])
+                grp, idx = rd.u8(), rd.u8()
+                print('  服务器回显: 第 %d 组 第 %d 槽' % (grp, idx))
+                if len(r) >= 12:
+                    iid = rd.u16()
+                    rw = read_reward(rd)
+                    lock = rd.u8()
+                    num = rd.u16()
+                    print('    槽位：道具 %d | %s | 数量 %d | 奖励 %s'
+                          % (iid, '锁定' if lock == 0 else '开放', num, fmt_reward(rw)))
         elif cmd == 'use-ball':
             if len(av) < 2:
                 print('用法: use-ball <tagId 如 21511> <index>')
@@ -126,7 +135,7 @@ def main():
                 print('锁定 (%d,%d,%d) → 回显 index=%d lockRaw=%d(0=锁) group=%d'
                       % (i, g, f, r[0], r[1], r[2]))
             else:
-                print('锁定 (%d,%d,%d) → %d 字节: %s' % (i, g, f, len(r), r.hex()))
+                print('锁定 (%d,%d,%d) → 服务端返回 %d 字节（内容未识别）' % (i, g, f, len(r)))
         elif cmd == 'tag':
             if len(av) < 2:
                 print('用法: tag <a> <group 1|2>')
@@ -141,10 +150,10 @@ def main():
                 print('用法: combine <u16> <u16>')
                 return 1
             r = s.request(9910, Writer().u16(int(av[0])).u16(int(av[1])).build(), 3)
-            print('合成 %s,%s: 收到 %d 字节 %s' % (av[0], av[1], len(r), r.hex()))
+            print('合成 %s,%s: %s' % (av[0], av[1], '服务端没有返回数据（该操作可能不开放）' if not r else '收到 %d 字节' % len(r)))
         elif cmd == 'pay':
             r = s.request(9914, b'', 8)
-            print('支付: 收到 %d 字节 %s' % (len(r), r.hex()))
+            print('支付: %s' % ('已提交，服务端返回 %d 字节确认' % len(r) if r else '服务端没有返回数据'))
         else:
             print(__doc__)
             return 1

@@ -10,4 +10,4 @@ const pages = [];
 for (let i = 0; i < n && i + 2 < b.length; i++) pages.push(b[2 + i]);
 const total = pages.reduce((a, c) => a + c, 0);
 api.ok('未读邮件: ' + total + ' 封');
-api.log('分页未读数: [' + pages.join(', ') + ']');
+api.log('各页未读: ' + pages.map((v, i) => '第' + (i + 1) + '页 ' + v + ' 封').join('，'));

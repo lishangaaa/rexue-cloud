@@ -109,16 +109,16 @@ def main():
         else:
             print('响应 %d 字节  返回码 %02x → %s' % (len(body), body[0], txt))
     if raw:
-        print('hex: %s' % body.hex())
+        print('原始字节: %s' % body.hex())
         return 0
     fields, used, rest = autodec.decode_proto(proto, body, module)
     if not fields:
-        print('（无法自动解码，原始 hex）: %s' % body.hex())
+        print('（这条协议没有可自动解析的字段；加 --raw 看原始字节）')
         return 0
     for i, (t, v) in enumerate(fields):
-        print('  [%2d] %-4s %s' % (i, t, v))
+        print('  第%d个字段 (%s): %s' % (i + 1, t, v))
     if rest:
-        print('  剩余 %d 字节: %s%s' % (len(rest) // 2, rest[:120], '...' if len(rest) > 120 else ''))
+        print('  还有 %d 字节未识别（加 --raw 看原始字节）' % (len(rest) // 2))
     return 0
 
 

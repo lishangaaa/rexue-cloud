@@ -99,13 +99,13 @@ def main():
             for u in uids:
                 w.u64(u)
             r = s.request(19121, w.build(), 8)
-            print('投经验 %d 个道具: %s（%s）' % (len(uids), code_line(19121, r), r.hex()))
+            print('投经验 %d 个道具: %s' % (len(uids), code_line(19121, r)))
         elif cmd == 'item':
             r = s.request(19103, b'', 3)
-            print('熔炉道具: 收到 %d 字节 %s' % (len(r), r[:120].hex()))
+            print('熔炉道具: %s' % ('服务端无响应（该功能当前不可用）' if not r else '收到 %d 字节数据' % len(r)))
         elif cmd == 'reward':
             r = s.request(19110, b'', 3)
-            print('熔炉奖励: 收到 %d 字节 %s' % (len(r), r[:120].hex()))
+            print('熔炉奖励: %s' % ('服务端无响应（该功能当前不可用）' if not r else '收到 %d 字节数据' % len(r)))
         else:
             print(__doc__)
             return 1

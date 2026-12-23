@@ -16,7 +16,8 @@ from core.parsers import (result_text, is_ok, parse_bag, parse_family_list,
                           parse_temple_slots, parse_camp_tents, parse_camp_lands,
                           parse_ancient_refresh, parse_soul_attrs,
                           parse_magic_time, parse_magic_short, parse_magic_info,
-                          parse_galactica_info, parse_doublematch_roleinfo)
+                          parse_galactica_info, parse_doublematch_roleinfo,
+                          parse_fishing_info, parse_fishing_creel, parse_shop_buy_num)
 from core import autodec
 
 
@@ -136,6 +137,8 @@ def main():
     S_magic_info = bytes.fromhex('0100000000000027100000000000000000409200000000000249f0')
     S_galactica_info = bytes.fromhex('000700020001001400030000003200000064000000c8000001f40000000000')
     S_dm_roleinfo = bytes.fromhex('0101000500000000000000140000003c6b367c00000000000000000a000000000000000001000500000000')
+    S_fishing_info = bytes.fromhex('0101000000000e006b2b69506b2b69766b2b698000010014003200000000')
+    S_fishing_creel = bytes.fromhex('000000000000')
 
     # ---- 魔法熔炉 / 卡拉狄加（2026-12-23 真机采样）----
     mt = parse_magic_time(S_magic_time)
@@ -154,6 +157,19 @@ def main():
     check(dm['code'] == 1 and dm['can_battle_time'] == 20 and dm['next_buy_cost'] == 60
           and dm['season_time'] == 0x6b367c00 and dm['max_time'] == 10 and dm['rest'] == '',
           'parse_doublematch_roleinfo 43 字节')
+    fi = parse_fishing_info(S_fishing_info)
+    check(fi['pool_id'] == 1 and fi['fish_level'] == 1 and fi['left_count'] == 14
+          and fi['state'] == 0 and fi['ts_start'] == 0x6b2b6950 and fi['ts_bite'] == 0x6b2b6976
+          and fi['ts_timeout'] == 0x6b2b6980 and fi['buy_consume'] == 50
+          and fi['left_buy_count'] == 20 and fi['rod_levels'] == [] and fi['rest'] == '',
+          'parse_fishing_info 30 字节')
+    fc = parse_fishing_creel(S_fishing_creel)
+    check(fc['items'] == [] and fc['exp_add'] == 0 and fc['rest'] == '', 'parse_fishing_creel 6 字节')
+    shop = parse_shop_buy_num(bytes.fromhex('0002' '1000270f0075ffff01' '1a0a18f60001000100'))
+    check(len(shop) == 2 and shop[0] == {'shop': 4096, 'goods': 9999, 'bought': 117,
+                                         'limit': 65535, 'flag': 1}
+          and shop[1]['shop'] == 6666 and shop[1]['limit'] == 1,
+          'parse_shop_buy_num 2 条')
 
     print('\nOK 全部通过' if ok else '\n有失败')
     return 0 if ok else 1

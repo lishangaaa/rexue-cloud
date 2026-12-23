@@ -20,13 +20,47 @@
     python3 "scripts/钓鱼/钓鱼动作.py" unlock <皮肤id>
     python3 "scripts/钓鱼/钓鱼动作.py" skin <皮肤id>
 """
-import os, struct, sys, time
+import datetime, os, struct, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 from core.fmt import code_line
+from core.serbuffer import Reader
 from core.session import Session, load_cred, default_cred_path
+
+
+def desc_arg(cmd, arg):
+    """把命令行参数翻译成人话。"""
+    if cmd == 'open':
+        return '手动钓鱼' if str(arg or 1) == '1' else '自动钓鱼'
+    if cmd == 'close':
+        return '当前时间'
+    if cmd == 'pool':
+        return '鱼池 %s' % (arg or 1)
+    if cmd == 'upgrade':
+        return '工具 %s' % (arg or 0)
+    if cmd == 'buy':
+        return '买 %s 次' % (arg or 1)
+    if cmd == 'unlock':
+        return '鱼竿皮肤 %s' % (arg or 0)
+    if cmd == 'skin':
+        return '鱼竿皮肤 %s' % (arg or 0)
+    return arg or ''
+
+
+def show_rod_open(r):
+    """21803 开竿响应：码 0 时 = u8 状态(1=钓鱼中) + u32 开竿时间 + u32 上钩时间 + u32 超时时间。"""
+    if len(r) < 14 or r[0] != 0:
+        return
+    rd = Reader(r[1:])
+    st = rd.u8()
+    t1, t2, t3 = rd.u32(), rd.u32(), rd.u32()
+    print('  开竿成功：状态 %s | 开竿 %s | 上钩 %s | 超时 %s'
+          % ('钓鱼中' if st == 1 else '状态%d' % st,
+             datetime.datetime.fromtimestamp(t1).strftime('%H:%M:%S'),
+             datetime.datetime.fromtimestamp(t2).strftime('%H:%M:%S'),
+             datetime.datetime.fromtimestamp(t3).strftime('%H:%M:%S')))
 
 
 def u8(v):
@@ -66,12 +100,11 @@ def main():
             r = s.request(proto, args, 8)
         except TimeoutError:
             # 实测：没开竿时收竿（21805）服务端不回包
-            print("%s %d 参数=%s: 无响应（超时；可能不在对应状态，如没开竿就收竿）"
-                  % (name, proto, args.hex() or '-'))
+            print("%s: 无响应（超时；可能当前状态不对，比如没开竿就收竿）" % name)
             return None
-        print("%s %d 参数=%s: %s" % (name, proto, args.hex() or '-', code_line(proto, r)))
-        if proto == 21803 and len(r) > 4:
-            print("  返回数据: %s" % r.hex())
+        print("%s（%s）: %s" % (name, desc_arg(cmd, arg), code_line(proto, r)))
+        if proto == 21803:
+            show_rod_open(r)
         return r
     finally:
         s.close()

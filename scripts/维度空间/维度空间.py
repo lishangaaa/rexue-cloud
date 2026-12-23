@@ -46,6 +46,14 @@ from core.serbuffer import Reader, Writer
 from core.session import Session, load_cred, default_cred_path
 
 
+def try_req(s, proto, args=b'', timeout=3):
+    """发请求；服务端不回包（超时）返回 None，不抛异常。"""
+    try:
+        return s.request(proto, args, timeout)
+    except Exception:
+        return None
+
+
 def ts(v):
     if not v:
         return '0'
@@ -109,10 +117,9 @@ def main():
                 return 1
             typ, idx = int(av[0]), int(av[1])
             r = s.request(23907, Writer().u8(typ).u8(idx).build(), 8)
-            print('挑战 type=%d idx=%d: %s（返回 %d 字节）' % (typ, idx, code_line(23907, r), len(r)))
+            print('挑战%s idx=%d: %s' % ('（跳过战斗）' if typ == 3 else '（普通）', idx, code_line(23907, r)))
             if r and r[0] == 0 and len(r) > 1:
-                print('  战斗数据 %d 字节，前 32 字节: %s' % (len(r) - 1, r[1:33].hex()))
-                print('  （嵌入 sc_fight 战斗结构 + 奖励，客户端直接进战斗场景）')
+                print('  已进入战斗：服务端返回 %d 字节战斗数据（客户端直接切战斗场景）' % (len(r) - 1))
         elif cmd == 'add-attr':
             if len(av) < 3:
                 print('用法: add-attr <a> <b> <value>（a/b 取自 attr-cfg 配置表）')
@@ -128,17 +135,18 @@ def main():
             if r and r[0] == 0:
                 rd = Reader(r[1:])
                 rw = read_reward(rd)
-                print('  奖励:', fmt_reward(rw), '| 剩余字段', rd.rest().hex())
+                rest = rd.rest()
+                print('  奖励: %s%s' % (fmt_reward(rw), '' if not rest else '（另有 %d 字节未识别）' % len(rest)))
         elif cmd == 'attr-cfg':
-            r = s.request(23909, b'', 3)
-            print('属性配置: 收到 %d 字节: %s' % (len(r), r[:200].hex()))
+            r = try_req(s, 23909)
+            print('属性配置: %s' % ('服务端无响应（该功能当前不可用）' if r is None else '收到 %d 字节数据' % len(r)))
         elif cmd == 'rank':
             p = int(av[0]) if av else 0
-            r = s.request(23921, Writer().u8(p).build(), 3)
-            print('榜单(%d): 收到 %d 字节: %s' % (p, len(r), r[:200].hex()))
+            r = try_req(s, 23921, Writer().u8(p).build())
+            print('榜单(%d): %s' % (p, '服务端无响应（该功能当前不可用）' if r is None else '收到 %d 字节数据' % len(r)))
         elif cmd == 'reward':
-            r = s.request(23914, b'', 3)
-            print('领奖: 收到 %d 字节: %s' % (len(r), r[:200].hex()))
+            r = try_req(s, 23914)
+            print('领奖: %s' % ('服务端无响应（该功能当前不可用）' if r is None else '收到 %d 字节数据' % len(r)))
         else:
             print(__doc__)
             return 1

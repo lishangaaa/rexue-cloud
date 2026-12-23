@@ -77,7 +77,8 @@ def main():
                 return 1
             w = Writer().u32(int(av[0], 0)).u8(int(av[1], 0)).u32(int(av[2], 0))
             r = s.request(21223, w.build(), 8)
-            print('战绩 %s: %d 字节 %s' % (','.join(av[:3]), len(r), r[:64].hex()))
+            print('战绩 %s: %s' % (','.join(av[:3]),
+                                   code_line(21223, r) if r else '服务端没有返回数据'))
         elif cmd == 'replay':
             if not av:
                 print('用法: replay <u64>')

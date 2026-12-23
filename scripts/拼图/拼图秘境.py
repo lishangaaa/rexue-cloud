@@ -58,12 +58,12 @@ def main():
     try:
         if cmd == 'check':
             r = s.request(23019, b'', 8)
-            print('检查: 收到 %d 字节 %s' % (len(r), r.hex()))
+            print('检查: %s' % ('没有进行中的拼图（返回 %d 字节全 0）' % len(r) if r and not any(r) else '收到 %d 字节数据' % len(r)))
         elif cmd == 'cube-reward':
             r = s.request(23028, b'', 8)
             rd = Reader(r)
             rw = read_reward(rd)
-            print('方块奖励: %s（剩余 %s）' % (fmt_reward(rw), rd.rest().hex() or '无'))
+            print('方块奖励: %s' % fmt_reward(rw))
         elif cmd == 'buy-count':
             r = s.request(23011, b'', 8)
             if r and r[0] == 0 and len(r) >= 5:
@@ -85,7 +85,7 @@ def main():
             r = s.request(23009, Writer().u16(int(av[0])).build(), 8)
             print('进入关卡 %s: %s（%d 字节）' % (av[0], code_line(23009, r), len(r)))
             if r and len(r) > 1:
-                print('  数据:', r[1:80].hex())
+                print('  服务端附带 %d 字节关卡数据' % (len(r) - 1))
         elif cmd == 'fight':
             if not av:
                 print('用法: fight <关卡 u16>')
@@ -100,8 +100,9 @@ def main():
             for v in av[:4]:
                 w.u8(int(v))
             r = s.request(23015, w.build(), 8)
-            print('移动方块 %s: %s（%d 字节 %s）'
-                  % (','.join(av[:4]), code_line(23015, r), len(r), r.hex()))
+            print('移动方块 %s: %s%s'
+                  % (','.join(av[:4]), code_line(23015, r),
+                     '（附带 %d 字节回显）' % (len(r) - 1) if len(r) > 1 else ''))
         elif cmd == 'cube-fight':
             if len(av) < 2:
                 print('用法: cube-fight <a> <b>（有符号字节）')
@@ -112,10 +113,10 @@ def main():
         elif cmd == 'rank':
             p = int(av[0]) if av else 0
             r = s.request(23021, Writer().u16(p).build(), 3)
-            print('排行榜(%d): 收到 %d 字节 %s' % (p, len(r), r[:120].hex()))
+            print('排行榜(%d): %s' % (p, '服务端无响应（该功能当前不可用）' if not r else '收到 %d 字节数据' % len(r)))
         elif cmd == 'info':
             r = s.request(23001, b'', 3)
-            print('拼图信息: 收到 %d 字节 %s' % (len(r), r[:120].hex()))
+            print('拼图信息: %s' % ('服务端无响应（该功能当前不可用）' if not r else '收到 %d 字节数据' % len(r)))
         else:
             print(__doc__)
             return 1

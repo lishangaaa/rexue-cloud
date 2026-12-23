@@ -10,8 +10,14 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 from core.session import Session, load_cred, default_cred_path
+from core import autodec
 from core.parsers import parse_role_info
 from core.mailutil import parse_mails
+
+
+def fields_of(proto, body):
+    f, used, rest = autodec.decode_proto(proto, body)
+    return {'fields': [v for _t, v in f], 'rest_bytes': len(rest) // 2}
 
 
 def main():
@@ -21,8 +27,8 @@ def main():
     try:
         snap['role'] = parse_role_info(s.request(10101))
         snap['mail_count'] = len(parse_mails(s.request(11401, bytes([0]) + struct.pack('>Q', 0))))
-        snap['daily_list_hex'] = s.request(11001).hex()
-        snap['sign_info_hex'] = s.request(16902).hex()
+        snap['daily_list'] = fields_of(11001, s.request(11001))
+        snap['sign_info'] = fields_of(16902, s.request(16902))
         snap['bag_len'] = len(s.request(10601))
         os.makedirs(os.path.join(ROOT, 'snapshots'), exist_ok=True)
         fn = os.path.join(ROOT, 'snapshots', time.strftime('%Y%m%d-%H%M%S') + '.json')

@@ -94,7 +94,7 @@ def main():
             r = s.request(proto, b'', 8)
             print('%s: %s（%d 字节）' % (name, code_line(proto, r), len(r)))
             if r and len(r) > 1:
-                print('  数据:', r[:120].hex())
+                print('  （服务端附带 %d 字节数据）' % (len(r) - 1))
         elif cmd in ('unlock', 'plant-buy', 'manure', 'worm', 'gain',
                      'animal-buy', 'animal-go', 'animal-gain', 'skin', 'steal',
                      'search', 'join', 'invite', 'answer', 'task-commit', 'bounty',
@@ -130,7 +130,7 @@ def main():
             r = s.request(proto, args, 8)
             print('%s(%s): %s（%d 字节）' % (name, ','.join(av), code_line(proto, r), len(r)))
             if r and len(r) > 1:
-                print('  数据:', r[:120].hex())
+                print('  （服务端附带 %d 字节数据）' % (len(r) - 1))
         else:
             print(__doc__)
             return 1

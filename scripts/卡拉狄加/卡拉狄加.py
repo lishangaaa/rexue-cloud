@@ -76,7 +76,7 @@ def main():
                 rd = Reader(r[1:])
                 print('  回显 u16=%d u16=%d' % (rd.u16(), rd.u16()))
             elif proto == 15520:
-                print('  数据 %d 字节: %s' % (len(r), r[:80].hex()))
+                print('  （个人/基地数据 %d 字节，结构未解析）' % len(r))
         elif cmd in ('mov', 'mov-in'):
             if not av:
                 print('用法: %s <i8>' % cmd)
@@ -97,7 +97,7 @@ def main():
                 return 1
             w = Writer().u32(int(av[0], 0)).u32(int(av[1], 0))
             r = s.request(15529, w.build(), 8)
-            print('详情 %s: %d 字节 %s' % (','.join(av[:2]), len(r), r[:80].hex()))
+            print('详情 %s: %s' % (','.join(av[:2]), code_line(15529, r) if r else '服务端没有返回数据'))
         elif cmd == 'replay':
             if not av:
                 print('用法: replay <u64>')
@@ -118,7 +118,7 @@ def main():
             w = Writer().u16(1)  # 数组长度
             w.u32(int(av[0], 0)).u32(int(av[1], 0)).u32(int(av[2], 0))
             r = s.request(15557, w.build(), 8)
-            print('激光 %s: 收到 %d 字节 %s' % (','.join(av[:3]), len(r), r[:80].hex()))
+            print('激光 %s: %s' % (','.join(av[:3]), code_line(15557, r) if r else '服务端没有返回数据'))
         else:
             print(__doc__)
             return 1

@@ -59,15 +59,10 @@ def cmd_call(argv):
     s.login()
     try:
         b = protocols.call(s, name, *args)
-        if not b:
-            head = '空响应'
-        else:
-            from core.parsers import result_text
-            txt = result_text(proto, b[0])
-            head = ('返回码 %02x → %s' % (b[0], txt)) if not txt.startswith('返回码 ') \
-                else ('首字节 %02x（没查到文案）' % b[0])
-        print('%s -> %d 字节  %s' % (name, len(b), head))
-        print('  hex: %s%s' % (b[:120].hex(), '...' if len(b) > 120 else ''))
+        from core import autodec
+        print('%s -> %d 字节' % (name, len(b)))
+        for line in autodec.describe(proto, b).splitlines():
+            print('  ' + line)
         return b
     finally:
         s.close()

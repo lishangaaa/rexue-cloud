@@ -112,21 +112,22 @@ def main():
             if len(r) > 1:
                 rd = Reader(r[1:])
                 rw = read_reward(rd)
-                print('  奖励: %s（剩余 %s）' % (fmt_reward(rw), rd.rest().hex() or '无'))
+                print('  奖励: %s' % fmt_reward(rw))
         elif cmd == 'fuse':
             if len(av) < 2:
                 print('用法: fuse <uid1> <uid2>')
                 return 1
             w = Writer().u64(int(av[0], 0)).u64(int(av[1], 0))
             r = s.request(24801, w.build(), 8)
-            print('融合 %s: %s（%d 字节 %s）'
-                  % (','.join(av[:2]), code_line(24801, r), len(r), r[:80].hex()))
+            print('融合 %s: %s（服务端返回 %d 字节）'
+                  % (','.join(av[:2]), code_line(24801, r), len(r)))
         elif cmd == 'fuse-commit':
             if not av:
                 print('用法: fuse-commit <uid>')
                 return 1
             r = s.request(24803, Writer().u64(int(av[0], 0)).build(), 8)
-            print('确认融合: %s（%d 字节 %s）' % (code_line(24803, r), len(r), r.hex()))
+            echo = (' 回显 uid=%d' % int.from_bytes(r[1:9], 'big')) if len(r) >= 9 else ''
+            print('确认融合: %s%s' % (code_line(24803, r), echo))
         else:
             print(__doc__)
             return 1

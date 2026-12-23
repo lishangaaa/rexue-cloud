@@ -238,11 +238,9 @@ def describe(proto, body, module='', max_fields=24):
         lines.append('  原始 hex: %s%s' % (hx, '...' if len(body) > 300 else ''))
         return '\n'.join(lines)
     for i, (t, v) in enumerate(fields[:max_fields]):
-        lines.append('  [%2d] %-4s %s' % (i, t, v))
+        lines.append('  第%d个字段 (%s): %s' % (i + 1, t, v))
     if len(fields) > max_fields:
         lines.append('  …共 %d 个字段' % len(fields))
     if rest:
-        rv = rest[:120]
-        lines.append('  剩余 %d 字节: %s%s' % (len(rest) // 2, rv,
-                                              '...' if len(rest) > 120 else ''))
+        lines.append('  还有 %d 字节未识别字段' % (len(rest) // 2))
     return '\n'.join(lines)
