@@ -59,6 +59,9 @@ OK_CODES = {
     13368: (0,),        # 改宣言成功
 }
 
+# 13323 退会：code 2/6 走专用文案（分支里 mov w2,#0x2d39 / #0x2dd3），不是 base+code 的通用表
+RESULT_TEXT.setdefault(13323, {}).update({2: '会长不能离开公会', 6: '已报名公会战，不能退出公会'})
+
 _AUTO_TEXT = None
 _AUTO_OK = {}
 
