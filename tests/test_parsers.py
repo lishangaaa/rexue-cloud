@@ -15,6 +15,7 @@ from core import karos_battle as kb
 from core.serbuffer import Writer
 from core.parsers import (result_text, is_ok, parse_bag, parse_family_list,
                           parse_bless_info, parse_bless_up, parse_mini_info, parse_box_shop_dtl,
+                          parse_tower_time, parse_tower_rank_reward, parse_tower_shop,
                           parse_dimension_info, parse_dimension_main, parse_temple_info,
                           parse_temple_slots, parse_camp_tents, parse_camp_lands,
                           parse_ancient_refresh, parse_soul_attrs,
@@ -251,6 +252,19 @@ def main():
     d = parse_box_shop_dtl(bytes.fromhex('00000000000000000000000000000000000000006b0b9a7000000000000000006b0ec512'))
     check(len(d['shops']) == 3 and d['shops'][1][2] == 0x6b0b9a70 and d['shops'][2][2] == 0x6b0ec512
           and d['shops'][0] == [0, 0, 0] and d['rest'] == '', 'parse_box_shop_dtl 12021')
+
+    # ---- 无尽塔 236xx（2026-12-23 真机采样）----
+    d = parse_tower_time(bytes.fromhex('6b2b0f006b2bf0006b2bf000'))
+    check(d['start_time'] == 0x6b2b0f00 and d['end_time'] == 0x6b2bf000, 'parse_tower_time 23602')
+    h = '0005000000010000000100004e2000000000000000000000012c0000000000000000000000020000000300003a980000000000000000000000c80000000000000000000000040000000a0000271000000000000000000000007800000000000000000000000b000000320000177000000000000000000000003c000000000000000000000033000000c800000bb800000000000000000000001e0000000000000000'
+    d = parse_tower_rank_reward(bytes.fromhex(h))
+    check(len(d['ranks']) == 5 and d['ranks'][0]['rank_lo'] == 1 and d['ranks'][0]['rank_hi'] == 1
+          and d['ranks'][4]['rank_lo'] == 51 and d['ranks'][4]['rank_hi'] == 200
+          and d['ranks'][0]['reward']['head'][0] == 20000, 'parse_tower_rank_reward 23610（5 档）')
+    d = parse_tower_shop(bytes.fromhex('000300000001000000000000000000000000000000000000000000014e4c00010000050000000000140000001400000000000000020000000000000000000000000000000000000000000152b500010000010000000000640000000500000000000000030000000000000000000000000000003200000000000000000000012c0000000200000000'))
+    check(len(d['items']) == 3 and d['items'][0]['id'] == 1 and d['items'][0]['reward']['items'][0]['id'] == 20044
+          and d['items'][0]['a'] == 20 and d['items'][1]['a'] == 100 and d['items'][2]['a'] == 300
+          and d['rest'] == '', 'parse_tower_shop 23621')
 
     print('\nOK 全部通过' if ok else '\n有失败')
     return 0 if ok else 1

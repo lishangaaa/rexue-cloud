@@ -105,6 +105,7 @@ scripts/           按玩法分类的可运行脚本（文件名 = 它做的事�
   秘闻/秘闻.py            info / up-ger / up-totem / evo-info / evo（240xx 秘闻图腾）
   迷你伙伴/迷你伙伴.py    info / up-level / break / unlock（233xx）
   召唤商店/召唤商店.py     detail / view / refresh / get / free-get（120xx 扭蛋/抽卡）
+  无尽塔/无尽塔.py        time / rank-reward / shop / tower-player / rank / fight / buy-fight / shop-buy（236xx）
   征服之岛/征服之岛.py     info / sign / unrequest / buy / reborn / war-base / self / move / attack / occupy / skill …（215xx 海洋占点）
 docs/协议功能一览.md   全量 1339 协议按 214 个模块分组的功能表
 docs/未解协议.md       19 个没解析出 proto 号的（HTTP 接口 / UI 转发）

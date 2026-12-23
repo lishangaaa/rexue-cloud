@@ -550,3 +550,37 @@ def parse_box_shop_dtl(b):
     for i in range(3):
         shops.append([r.u32(), r.u32(), r.u32()])
     return {'shops': shops, 'rest': r.rest().hex()}
+
+
+# ---------------------------------------------------------------- 无尽塔 236xx
+def parse_tower_time(b):
+    """23602 sc_rushTower_time：u32 开始, u32 结束, u32 展示（12 字节；getter 0x18/0x1c/0x20）。"""
+    r = Reader(b)
+    return {'start_time': r.u32(), 'end_time': r.u32(), 'show_time': r.u32()}
+
+
+def parse_tower_rank_reward(b):
+    """23610 sc_rushTower_rankReward：u16 条数 + 每条 (u32 排名起, u32 排名止, PM_RewardInfo)。
+
+    实测 5 条：1-1 / 2-3 / 4-10 / 11-50 / 51-200（162 字节恰好解完）。
+    """
+    r = Reader(b)
+    out = []
+    for _ in range(r.u16()):
+        lo, hi = r.u32(), r.u32()
+        out.append({'rank_lo': lo, 'rank_hi': hi, 'reward': read_reward(r)})
+    return {'ranks': out, 'rest': r.rest().hex()}
+
+
+def parse_tower_shop(b):
+    """23621 sc_rushTower_shop：u16 条数 + 每条 (u32 兑换id, PM_RewardInfo, u32 a, u32 b, u32 c)。
+
+    ShopItem::Read 反汇编：ReadUINT32 → PM_RewardInfo::create → ReadUINT32×3。
+    实测 3 条 / 136 字节恰好解完：a/b 像是价格与限购（(20,20)/(100,5)/(300,2)）。
+    """
+    r = Reader(b)
+    out = []
+    for _ in range(r.u16()):
+        it = {'id': r.u32(), 'reward': read_reward(r), 'a': r.u32(), 'b': r.u32(), 'c': r.u32()}
+        out.append(it)
+    return {'items': out, 'rest': r.rest().hex()}
