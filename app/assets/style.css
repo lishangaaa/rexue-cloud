@@ -124,3 +124,16 @@ input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,.12)}
 .sheet-out{margin-top:10px;font-size:12.5px;line-height:1.6;color:#c7d3f0;white-space:pre-wrap}
 
 body.locked{overflow:hidden}
+
+/* ---------- v6: 说明 / 参数 / 引导 ---------- */
+.guide{margin:0 2px 10px;font-size:11.5px;color:var(--sub);line-height:1.5}
+.sheet-about{margin:2px 2px 10px;font-size:12.5px;color:#b9c6ea;line-height:1.6}
+.sheet-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.sheet-fields label{font-size:11.5px}
+.sheet-fields input{padding:9px 10px;border-radius:10px;font-size:13px}
+.sheet-actions .btn{padding:10px 14px;font-size:13px}
+
+.intro h2{margin:0 0 8px;font-size:15px}
+.intro ol{margin:0;padding-left:18px;font-size:12.5px;line-height:1.9;color:#c3cfec}
+.intro p{margin:8px 0 0;font-size:12px;color:var(--sub)}
+.intro code{background:rgba(255,255,255,.08);padding:1px 5px;border-radius:6px}

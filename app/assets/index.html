@@ -23,6 +23,17 @@
 
 <main id="view">
 
+  <!-- ===== 说明 ===== -->
+  <section class="card intro" id="introCard">
+    <h2>怎么用</h2>
+    <ol>
+      <li>填账号 / 密码 → 点 <b>登录游戏</b>（连接成功后这里会收起）</li>
+      <li>在下方选分类（通用 / 粉宠 / 神宠）→ 点一个功能卡片</li>
+      <li>弹出的面板里写明这个功能做什么，点里面的按钮执行，结果直接显示在下方</li>
+    </ol>
+    <p>需要精灵 UID 的功能（晶体 / 资质 / 无限进化 …）：先在「高级设置」里填，例如 <code>0x1234567</code>。</p>
+  </section>
+
   <!-- ===== 登录 / 连接 ===== -->
   <section id="loginCard" class="card hero">
     <div class="hero-head">
@@ -60,6 +71,7 @@
       <div class="stat"><b id="stRun">0</b><span>已执行</span></div>
     </div>
 
+    <p class="guide">① 选分类 → ② 点功能卡片 → ③ 在弹出的面板里点按钮执行；结果和日志会实时显示。</p>
     <nav class="tabs" id="tabs">
       <button data-cat="通用" class="on">通用</button>
       <button data-cat="粉宠">粉宠</button>
@@ -90,6 +102,8 @@
     </div>
     <button id="sheetClose" class="icon-btn" type="button">✕</button>
   </div>
+  <p id="sheetAbout" class="sheet-about"></p>
+  <div id="sheetFields" class="sheet-fields"></div>
   <div id="sheetBody" class="sheet-body"></div>
   <div id="sheetOut" class="sheet-out"></div>
 </section>
