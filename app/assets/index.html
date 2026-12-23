@@ -2,83 +2,98 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>热血脚本助手</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#070b18">
+<title>精灵王助手</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="bg"></div>
+<div class="aurora"></div>
 
-<header class="top">
-  <div class="logo">⚡</div>
-  <div class="titles">
-    <h1>热血精灵王 · 脚本助手</h1>
-    <p>从 GitHub 拉取脚本 · 一键运行</p>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">⚡</span>
+    <div>
+      <h1>精灵王助手</h1>
+      <p>UU 20 项 · 协议直连</p>
+    </div>
   </div>
-  <div id="connPill" class="pill off"><i></i><span>未连接</span></div>
+  <button id="connPill" class="pill off" type="button"><i></i><span>未连接</span></button>
 </header>
 
-<main>
+<main id="view">
 
-  <section class="card">
-    <div class="card-head">
-      <h2><span class="n">1</span>账号</h2>
-      <span class="hint">保存在本机</span>
+  <!-- ===== 登录 / 连接 ===== -->
+  <section id="loginCard" class="card hero">
+    <div class="hero-head">
+      <h2>连接游戏</h2>
+      <span class="sub">账号只保存在本机</span>
     </div>
     <div class="grid2">
-      <label>账号<input id="acc" placeholder="游戏账号" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
-      <label>密码<input id="pwd" type="password" placeholder="账号密码"></label>
+      <label>账号<input id="acc" placeholder="游戏账号" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
+      <label>密码<input id="pwd" type="password" placeholder="账号密码" autocomplete="off"></label>
     </div>
     <details class="adv">
-      <summary>高级设置（设备 / 服务器）</summary>
+      <summary>高级设置 · 设备 / 服务器 / 精灵 UID</summary>
       <div class="grid2">
         <label>设备 ID<input id="devid" placeholder="留空自动生成 uuid"></label>
         <label>设备 Hash<input id="qdevid" placeholder="留空自动生成"></label>
         <label>服务器<input id="host" placeholder="110.42.5.38"></label>
-        <label>HTTP 端口<input id="httpPort" type="number" inputmode="numeric"></label>
-        <label>游戏端口<input id="gamePort" type="number" inputmode="numeric"></label>
+        <label>HTTP 端口<input id="httpPort" type="number" inputmode="numeric" placeholder="12380"></label>
+        <label>游戏端口<input id="gamePort" type="number" inputmode="numeric" placeholder="9001"></label>
         <label>区服 ID<input id="serverId" type="number" inputmode="numeric" placeholder="1"></label>
-        <label>精灵 UID<input id="uid" placeholder="0x1234567"></label>
+        <label class="span2">精灵 UID<input id="uid" placeholder="0x1234567（十六进制或十进制）"></label>
       </div>
     </details>
     <div class="row">
-      <button id="btnLogin" class="btn primary"><span>登录</span></button>
-      <button id="btnLogout" class="btn ghost">断开</button>
-      <span id="loginMsg" class="msg"></span>
+      <button id="btnLogin" class="btn primary"><span>登录游戏</span></button>
+      <button id="btnLogout" class="btn ghost" hidden>断开</button>
     </div>
+    <p id="loginMsg" class="msg"></p>
   </section>
 
-  <section class="card">
-    <div class="card-head">
-      <h2><span class="n">2</span>脚本来源</h2>
-      <button id="btnRefresh" class="btn mini">刷新脚本</button>
+  <!-- ===== 仪表盘 ===== -->
+  <section id="dash" hidden>
+    <div class="stat-row">
+      <div class="stat"><b id="stRole">—</b><span>角色</span></div>
+      <div class="stat"><b id="stUid">—</b><span>精灵 UID</span></div>
+      <div class="stat"><b id="stRun">0</b><span>已执行</span></div>
     </div>
-    <div class="grid2">
-      <label>GitHub 仓库<input id="repo" placeholder="lishangaaa/rexue-cloud" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
-      <label>分支<input id="branch" placeholder="main" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
-    </div>
-    <p class="sub" id="srcMsg">尚未加载</p>
-  </section>
 
-  <section class="card">
-    <div class="card-head">
-      <h2><span class="n">3</span>可用脚本</h2>
-      <span id="scriptCount" class="hint"></span>
-    </div>
-    <div id="scriptList" class="list">
-      <div class="empty">点右上「刷新脚本」从 GitHub 获取</div>
-    </div>
-  </section>
+    <nav class="tabs" id="tabs">
+      <button data-cat="通用" class="on">通用</button>
+      <button data-cat="粉宠">粉宠</button>
+      <button data-cat="神宠">神宠</button>
+      <button data-cat="日志">日志</button>
+    </nav>
 
-  <section class="card">
-    <div class="card-head">
-      <h2><span class="n">4</span>运行日志</h2>
-      <button id="btnClearLog" class="btn mini">清空</button>
+    <div id="featureGrid" class="grid"></div>
+    <div id="logPane" hidden>
+      <div class="log-head">
+        <span id="logCount">日志 0 条</span>
+        <button id="btnClearLog" class="btn mini">清空</button>
+      </div>
+      <div id="logList" class="log-list"></div>
     </div>
-    <div id="log" class="log"><div class="log-empty">等待运行…</div></div>
   </section>
 
 </main>
+
+<!-- ===== 功能详情抽屉 ===== -->
+<div id="sheetMask" class="mask" hidden></div>
+<section id="sheet" class="sheet" hidden>
+  <div class="sheet-head">
+    <div class="sheet-ico" id="sheetIco">💎</div>
+    <div class="sheet-title">
+      <h3 id="sheetName">—</h3>
+      <p id="sheetDesc" class="sub"></p>
+    </div>
+    <button id="sheetClose" class="icon-btn" type="button">✕</button>
+  </div>
+  <div id="sheetBody" class="sheet-body"></div>
+  <div id="sheetOut" class="sheet-out"></div>
+</section>
+
 <script src="app.js"></script>
 </body>
 </html>

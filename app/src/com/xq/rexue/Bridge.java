@@ -4,15 +4,13 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.webkit.JavascriptInterface;
 
-/** WebView JS 与 Java 之间的桥。所有方法返回 String（"OK:..." / "ERR:..."）。 */
+/** WebView JS 与 Java 之间的桥：配置存取 / 登录 / 协议调用 / 心跳。返回 String（"OK:.." / "ERR:.."）。 */
 public class Bridge {
 
-    private final Context ctx;
     private final ProtoClient pc = new ProtoClient();
     private final SharedPreferences sp;
 
     public Bridge(Context c) {
-        this.ctx = c;
         this.sp = c.getSharedPreferences("rexue", Context.MODE_PRIVATE);
     }
 
