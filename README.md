@@ -109,11 +109,13 @@ python3 tools/finish.py "commit msg"                  # 校验 + 重生成文档
 - access_code 过期后的刷新（壳账号重新登录）还没接，目前需从 rexue_shell.xml 重新取
 - 单点登录：客户端在线时另一条连接会被顶（测试时先 `am force-stop` 客户端）
 
-## 脚本助手 APK（app/）
+## 精灵王助手 APK（app/）
 
-`app/` 是 Android 客户端源码：WebView 界面 + Java 协议桥（`ProtoClient.java` 移植自 `core/`）。
-- 输入账号密码 → 登录（shell auth → loginquick → select → socket 10001）
-- 从 GitHub 拉脚本：走 `api.github.com` 的 contents 接口（raw.githubusercontent / jsdelivr 在设备网络被墙）
-- 脚本源：仓库里 `webscripts/`（manifest.json + protos.json + *.js），脚本用 `api.call(proto, argsHex)` 调协议
-- 构建：aapt2（termux arm64 版）在手机端做资源编译/link，PRoot 里 javac + d8 + apksigner
-- 产物：`/storage/emulated/0/Download/minisapk/热血脚本助手_v1.apk`
+`app/` 是 Android 客户端源码（WebView 界面 + Java 协议桥），**20 项功能全部内嵌，不再从 GitHub 拉脚本**。
+- `app/src/com/xq/rexue/ProtoClient.java`：登录链路（shell auth → loginquick → select → socket 10001）+ 协议调用
+- `Bridge.java`：JS 接口 `bridge.getCfg/setCfg/login/logout/status/call/heartbeat`
+- `MainActivity.java`：WebView 容器（深色状态栏 + 无缓存）
+- `app/assets/`：`index.html`（连接卡 + 仪表盘 + 功能抽屉）、`style.css`（深色玻璃拟态）、`app.js`（20 项功能定义 + 渲染）
+- 构建：`javac -source 8 -target 8 -bootclasspath /opt/android/android-36/android.jar -d app/build/classes app/src/com/xq/rexue/*.java`
+  → `python3 tools/pack_app.py`（d8 出 classes.dex → 打进基线 APK 换 assets+dex → keytool 新 keystore `app/rexue3.jks` → apksigner 签名）
+- 产物：`/storage/emulated/0/Download/minisapk/热血脚本助手_v5.apk`
