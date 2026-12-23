@@ -431,7 +431,7 @@
   var FEATURES = [
     {
       id: 'carlos', name: '自动飞机', cat: '通用', icon: '✈️', desc: '卡洛斯 14807 / 14801',
-      about: '卡洛斯战场：查看今日场次、报名参战。全自动打飞机（报名→监听→换岛→攻击）请用桌面脚本 scripts/卡洛斯/卡洛斯自动.py auto。',
+      about: '卡洛斯战场：「开始自动」= 报名 → 监听推送 → 同点位打敌人（不同阵营）→ 同点没人就换岛。全程日志在「日志」页；「停止自动」可随时停。',
       actions: [
         { n: '读取状态', f: function () {
           var r = call(14807); if (r.err) return E(r.err);
