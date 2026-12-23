@@ -71,6 +71,9 @@ OK_CODES = {
     21507: (0,),
     21510: (0,),
     21536: (0,),
+    # 钓鱼比赛：sc_fishingCompetition_rod_open/rod_close 码 0 才读后续字段 → 0 = 成功
+    22103: (0,),
+    22105: (0,),
 }
 
 # 13323 退会：code 2/6 走专用文案（分支里 mov w2,#0x2d39 / #0x2dd3），不是 base+code 的通用表
@@ -584,3 +587,19 @@ def parse_tower_shop(b):
         it = {'id': r.u32(), 'reward': read_reward(r), 'a': r.u32(), 'b': r.u32(), 'c': r.u32()}
         out.append(it)
     return {'items': out, 'rest': r.rest().hex()}
+
+
+# ---------------------------------------------------------------- 钓鱼比赛 221xx
+def parse_fishing_match_info(b):
+    """22102 sc_fishingCompetition_info：28 字节，字段偏移来自 PM_FishingMatchManager getter。
+
+    u8 state(0x28), u32 ts_start(0x2c), u32 ts_bite(0x30), u32 ts_timeout(0x34),
+    u8 rod_level(0x3c), u8 rod_skin(0x3d), u32 target_id(0x40),
+    u8 target_num(0x44), u8 target_total(0x45), u8 match_state(0x46),
+    u32 match_ts(0x48), u16 rank(0x4c)
+    """
+    r = Reader(b)
+    return {'state': r.u8(), 'ts_start': r.u32(), 'ts_bite': r.u32(), 'ts_timeout': r.u32(),
+            'rod_level': r.u8(), 'rod_skin': r.u8(), 'target_id': r.u32(),
+            'target_num': r.u8(), 'target_total': r.u8(), 'match_state': r.u8(),
+            'match_ts': r.u32(), 'rank': r.u16(), 'rest': r.rest().hex()}

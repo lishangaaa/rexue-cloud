@@ -15,7 +15,7 @@ from core import karos_battle as kb
 from core.serbuffer import Writer
 from core.parsers import (result_text, is_ok, parse_bag, parse_family_list,
                           parse_bless_info, parse_bless_up, parse_mini_info, parse_box_shop_dtl,
-                          parse_tower_time, parse_tower_rank_reward, parse_tower_shop,
+                          parse_tower_time, parse_tower_rank_reward, parse_tower_shop, parse_fishing_match_info,
                           parse_dimension_info, parse_dimension_main, parse_temple_info,
                           parse_temple_slots, parse_camp_tents, parse_camp_lands,
                           parse_ancient_refresh, parse_soul_attrs,
@@ -265,6 +265,13 @@ def main():
     check(len(d['items']) == 3 and d['items'][0]['id'] == 1 and d['items'][0]['reward']['items'][0]['id'] == 20044
           and d['items'][0]['a'] == 20 and d['items'][1]['a'] == 100 and d['items'][2]['a'] == 300
           and d['rest'] == '', 'parse_tower_shop 23621')
+
+    # ---- 钓鱼比赛 22102（2026-12-23 真机采样）----
+    d = parse_fishing_match_info(bytes.fromhex('00000000000000000000000000000000008124000a036b3071200000'))
+    check(d['state'] == 0 and d['target_id'] == 33060 and d['target_num'] == 0 and d['target_total'] == 10
+          and d['match_state'] == 3 and d['match_ts'] == 1798336800 and d['rank'] == 0
+          and d['rest'] == '', 'parse_fishing_match_info 22102')
+    check(is_ok(22103, 0) and not is_ok(22103, 1), '22103 成功码 0')
 
     print('\nOK 全部通过' if ok else '\n有失败')
     return 0 if ok else 1
