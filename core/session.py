@@ -8,6 +8,7 @@
            login_history(u16), devid(str), 0(u16), qdevid(str), age(u32)
   4) 登录响应首字段 u16：1=成功，2=key错误，3=key超时（其它按失败处理）
 """
+import socket
 import time
 
 from .game_socket import GameSocket
@@ -128,6 +129,32 @@ class Session:
             if p == want_proto:
                 return b
             self.notes.append((p, b))
+
+    def poll(self, wait=1.0):
+        """读一帧（服务器主动推送 / 未匹配的响应）。没有帧就返回 None。
+
+        注意：超时不会丢半帧 —— recv_frame 只在凑齐一整帧后才从缓冲里摘数据。
+        """
+        deadline = time.time() + wait
+        while True:
+            rem = deadline - time.time()
+            if rem <= 0:
+                return None
+            self.sock.sock.settimeout(max(0.05, rem))
+            try:
+                return self.sock.recv_frame()
+            except (socket.timeout, TimeoutError):
+                return None
+
+    def drain(self):
+        """把当前缓冲里已到达的帧全部读出来（不等待）。"""
+        out = []
+        while True:
+            p = self.poll(0.05)
+            if p is None:
+                break
+            out.append(p)
+        return out
 
     def request(self, proto, args=b'', timeout=15.0):
         self._send(proto, args)

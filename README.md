@@ -96,6 +96,8 @@ scripts/           按玩法分类的可运行脚本（文件名 = 它做的事�
   卡拉狄加/卡拉狄加.py    info / sign / buy / mov / attack / skill / replay …（155xx）
   双打/双打.py            sign / cancel / times-buy / roleinfo / rank / records / replay（212xx）
   卡洛斯/卡洛斯.py        info / season / sign / unrequest / buy / reborn / war-base / self / dtl / replay / skill（148xx）
+  卡洛斯/卡洛斯自动.py    listen / auto：报名 → 监听 148xx 推送（玩家/矿点/导弹）→ 自动攻击 / 复活
+  钓鱼/自动钓鱼.py        status / open / run：开自动钓鱼 → 咬钩窗口(ts_bite)自动收竿 → 循环
   商店/商店商品列表.py    10701 → 576 条（商店/商品/已购/限购/可买，按商店汇总）
   账号/服务器公告.py      10302 公告 / 10332 公告2 / 10334 版本号（中文摘要，-v 全文）
   系统/批量查询.py        一次登录批量发只读协议 + 自动解码（--module PM_MedalManager 整模块）

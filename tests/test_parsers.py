@@ -11,6 +11,8 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
+from core import karos_battle as kb
+from core.serbuffer import Writer
 from core.parsers import (result_text, is_ok, parse_bag, parse_family_list,
                           parse_dimension_info, parse_dimension_main, parse_temple_info,
                           parse_temple_slots, parse_camp_tents, parse_camp_lands,
@@ -183,6 +185,38 @@ def main():
                                          'limit': 65535, 'flag': 1}
           and shop[1]['shop'] == 6666 and shop[1]['limit'] == 1,
           'parse_shop_buy_num 2 条')
+
+
+    # ---- 卡洛斯战场推送（自造包，校验字段顺序与 core/karos_battle.py 一致）----
+    def _player_part(w):
+        w.u16(100); w.u16(200); w.u16(110); w.u16(210)
+        w.u8(1); w.u8(2); w.u8(3); w.u8(90)
+        w.u32(5); w.str('示例'); w.u32(1234); w.raw(b'\x00' * 16); w.u16(20); w.u16(55)
+        w.u16(1); w.u32(11); w.u32(22)
+    wp = Writer(); _player_part(wp)
+    body = Writer().u16(1).u32(100001).u32(1).raw(wp.build()).build()
+    d = kb.parse_war_update(body)
+    pl = d['players'][0]
+    check(len(d['players']) == 1 and pl['role_id'] == 100001 and pl['server_id'] == 1
+          and pl['blood'] == 90 and pl['level'] == 20 and pl['name'] == '示例'
+          and pl['buffs'] == [(11, 22)] and d['rest'] == '', 'parse_war_update 1 名玩家')
+    wm = Writer().u8(7).u8(2).u8(1).u8(0).u8(0).u32(1000).u32(500).u32(10).u32(20).u32(30).u16(3).u16(4)
+    body2 = Writer().u16(0).u16(1).raw(wm.build()).build()
+    d2 = kb.parse_update(body2)
+    check(len(d2['players']) == 0 and d2['mines'][0]['id'] == 7 and d2['mines'][0]['owner'] == 1
+          and d2['mines'][0]['gas'] == 1000 and d2['mines'][0]['pos_x'] == 3
+          and d2['rest'] == '', 'parse_update 矿点')
+    wself = Writer().u32(100001).u32(1); _player_part(wself)
+    wself.u16(2); wself.u8(1).u16(9001).u32(5).u16(3); wself.u8(2).u16(9002).u32(6).u16(4)
+    me = kb.parse_self(wself.build())
+    check(me['role_id'] == 100001 and len(me['skills']) == 2 and me['skills'][1]['skill_id'] == 9002
+          and me['rest'] == '', 'parse_self 自己+技能')
+    wb = Writer().u32(1).u32(100001).u8(2).u16(50).u16(60).u32(100).u32(110).u32(2).u32(99).u8(1)
+    b = kb.parse_bomb_new(wb.build())
+    check(b['role_id'] == 100001 and b['target_role'] == 99 and b['owner_type'] == 1 and b['rest'] == '',
+          'parse_bomb_new 导弹')
+    bi = kb.parse_bomb_invalid(Writer().u16(1).u32(1).u32(100001).u8(3).build())
+    check(len(bi) == 1 and bi[0]['skill_pos'] == 3, 'parse_bomb_invalid 1 枚')
 
     print('\nOK 全部通过' if ok else '\n有失败')
     return 0 if ok else 1
