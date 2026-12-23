@@ -78,7 +78,7 @@
    "other": "称号佩戴成功"
   },
   "name": "sc_role_newtitle_equip",
-  "ok": 0,
+  "ok": 1,
   "proto": 10174
  },
  "10182": {
@@ -780,7 +780,7 @@
    "other": "获得1点体力并回赠好友1点体力"
   },
   "name": "sc_friend_give_energy",
-  "ok": 0,
+  "ok": 1,
   "proto": 11744
  },
  "11749": {
@@ -1173,7 +1173,7 @@
    "other": "活动已结束"
   },
   "name": "sc_team_refresh",
-  "ok": 0,
+  "ok": 1,
   "proto": 13505
  },
  "13519": {
@@ -2410,7 +2410,7 @@
    "other": "失败"
   },
   "name": "sc_titleboss_qte",
-  "ok": 0,
+  "ok": 1,
   "proto": 18507
  },
  "18509": {
@@ -3403,7 +3403,7 @@
    "other": "投喂失败，错误%d"
   },
   "name": "sc_cooking_feed",
-  "ok": 0,
+  "ok": 1,
   "proto": 21905
  },
  "22017": {
@@ -3728,7 +3728,7 @@
    "2": "钻石不足"
   },
   "name": "sc_special_training_retrieve",
-  "ok": 0,
+  "ok": 1,
   "proto": 23509
  },
  "23618": {

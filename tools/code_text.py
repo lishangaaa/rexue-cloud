@@ -294,13 +294,19 @@ def main():
         resolve_lang(res)
         # 推断成功码：默认 1；只有当「码 1 有文案且不是成功文案、码 0 没文案」时才判 0
         # （例：sc_DimensionSpace_fight 码1='没有挑战次数'，码0 走正常读数据分支）
+        def looks_success(t):
+            return isinstance(t, str) and ('成功' in t or '获得' in t or '完成' in t)
+
         for v in res.values():
             c = v.get('code', {})
             nz = v.pop('nz', False)
             t1 = c.get('1')
-            if nz:
+            other = c.get('other')
+            if looks_success(other):
+                ok = 1
+            elif nz and '0' not in c:
                 ok = 0
-            elif t1 and '成功' not in t1 and '0' not in c:
+            elif t1 and not looks_success(t1) and '0' not in c:
                 ok = 0
             else:
                 ok = 1
