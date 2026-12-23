@@ -1,5 +1,4 @@
 """响应解析小工具（字段按 sc_role_info 的读取顺序解出来，语义未完全确认的用 fN 命名）。"""
-import struct
 
 from .serbuffer import Reader
 

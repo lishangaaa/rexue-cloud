@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """从 proto/proto_map.json 生成 proto/protocol_table.md（可读版协议总表）。"""
 import json
-import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent

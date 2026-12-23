@@ -198,11 +198,9 @@ def extract(addr, size):
             k = idx_of.get(tgt)
             if k is None:
                 continue
-            found = False
             for q in range(k, min(k + 24, len(ins))):
                 if ins[q][0] in msg_at:
                     out.setdefault(code_v, msg_at[ins[q][0]])
-                    found = True
                     break
                 mq = ins[q][1]
                 if mq == 'ret' or (mq == 'b'):

@@ -8,7 +8,7 @@
 说明：源 APK 的 META-INF 签名会被丢弃，必须用可用的 keystore 重新签名；
 换签名后设备上旧版要卸载才能装（数据会被清）。
 """
-import argparse, os, subprocess, sys, zipfile
+import argparse, os, subprocess, zipfile
 
 
 def repack(src, dst, assets_dir, dex_path=''):

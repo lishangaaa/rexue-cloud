@@ -17,25 +17,42 @@ MAP = {
 
 
 def spec_of(writes):
-    w = list(writes)
-    try:
-        i = w.index('WriteUINT16')
-        tail = w[i + 1:]
-    except ValueError:
-        tail = w
-    if tail and tail[-1] == 'WriteEnd':
-        tail = tail[:-1]
-    return [MAP.get(x, '?') for x in tail if x != 'WriteEnd']
+    """WriteBegin,WriteUINT8(包类型),WriteUINT16(proto),参数...,WriteEnd → 类型列表。
+    多块只取第一块；含非 Write 操作（静态归属打错的 Read*）→ None（参数未知）。"""
+    w = list(writes or [])
+    if 'WriteBegin' in w:
+        w = w[w.index('WriteBegin') + 1:]
+    for stop in ('WriteEnd', 'WriteBegin'):
+        if stop in w:
+            w = w[:w.index(stop)]
+    if len(w) >= 2 and w[0] == 'WriteUINT8' and w[1] == 'WriteUINT16':
+        w = w[2:]
+    out = []
+    for x in w:
+        if x not in MAP:
+            return None
+        out.append(MAP[x])
+    return out
 
 
 def main():
     data = json.load(open(SRC, encoding='utf-8'))
     rows = []
+    seen = set()
+    dup = 0
     for x in data:
         if not x.get('proto'):
             continue
-        rows.append((x['module'], x['name'], x['proto'], x['resp'], spec_of(x['writes']), x.get('args', '')))
+        key = (x['module'], x['name'])
+        if key in seen:          # 同名重复条目（同 proto 的不同重载），只留第一条
+            dup += 1
+            continue
+        seen.add(key)
+        sp = spec_of(x['writes'])
+        rows.append((x['module'], x['name'], x['proto'], x['resp'], sp or [], x.get('args', '')))
     rows.sort(key=lambda r: (r[0], r[2]))
+    if dup:
+        print('跳过同名重复条目', dup)
 
     # ---------- core/protocols.py ----------
     with open(os.path.join(ROOT, 'core', 'protocols.py'), 'w', encoding='utf-8') as f:
