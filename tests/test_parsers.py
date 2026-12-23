@@ -17,7 +17,8 @@ from core.parsers import (result_text, is_ok, parse_bag, parse_family_list,
                           parse_ancient_refresh, parse_soul_attrs,
                           parse_magic_time, parse_magic_short, parse_magic_info,
                           parse_galactica_info, parse_doublematch_roleinfo,
-                          parse_fishing_info, parse_fishing_creel, parse_shop_buy_num)
+                          parse_fishing_info, parse_fishing_creel, parse_shop_buy_num,
+                          parse_notice, parse_notice2)
 from core import autodec
 
 
@@ -165,6 +166,18 @@ def main():
           'parse_fishing_info 30 字节')
     fc = parse_fishing_creel(S_fishing_creel)
     check(fc['items'] == [] and fc['exp_add'] == 0 and fc['rest'] == '', 'parse_fishing_creel 6 字节')
+    t_ = '测试'.encode()
+    c_ = '好'.encode()
+    n2 = parse_notice2(b'\x00\x01' + b'\x00\x00\x00\x01' + len(t_).to_bytes(2, 'big') + t_
+                       + len(c_).to_bytes(2, 'big') + c_)
+    check(len(n2) == 1 and n2[0]['id'] == 1 and n2[0]['title'] == '测试' and n2[0]['content'] == '好',
+          'parse_notice2 1 条')
+    t2 = '概'.encode(); c2 = '告'.encode(); j = b'[]'
+    n1 = parse_notice(b'\x00\x01' + b'\x00\x00\x00\x02' + b'\x00\x01'
+                      + b'\x00\x00\x00\x01' + len(t2).to_bytes(2, 'big') + t2
+                      + len(c2).to_bytes(2, 'big') + c2 + len(j).to_bytes(2, 'big') + j)
+    check(n1['items'][0]['title'] == '概' and n1['items'][0]['content'] == '告'
+          and n1['json_text'] == '[]' and n1['rest'] == '', 'parse_notice 1 条 + 尾部 JSON')
     shop = parse_shop_buy_num(bytes.fromhex('0002' '1000270f0075ffff01' '1a0a18f60001000100'))
     check(len(shop) == 2 and shop[0] == {'shop': 4096, 'goods': 9999, 'bought': 117,
                                          'limit': 65535, 'flag': 1}

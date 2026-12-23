@@ -474,3 +474,20 @@ def parse_shop_buy_num(b):
         out.append({'shop': r.u16(), 'goods': r.u16(), 'bought': r.u16(),
                     'limit': r.u16(), 'flag': r.u8()})
     return out
+
+
+# ---------------------------------------------------------------- 公告 103xx
+def parse_notice(b):
+    """10303 cs_message_notice：u16 版本, u32 x, u16 条数, 条数×(u32 id, str 标题, str 内容),
+    str 尾部 JSON（多个 JSON 对象拼接，字段 title/desc/content/startTime/endTime）。"""
+    r = Reader(b)
+    ver, x, n = r.u16(), r.u32(), r.u16()
+    items = [{'id': r.u32(), 'title': r.str(), 'content': r.str()} for _ in range(n)]
+    tail = r.str() if not r.eof() else ''
+    return {'ver': ver, 'x': x, 'items': items, 'json_text': tail, 'rest': r.rest().hex()}
+
+
+def parse_notice2(b):
+    """10333 cs_message_notice2：u16 条数, 条数×(u32 id, str 标题, str 内容)。"""
+    r = Reader(b)
+    return [{'id': r.u32(), 'title': r.str(), 'content': r.str()} for _ in range(r.u16())]
