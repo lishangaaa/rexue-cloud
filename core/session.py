@@ -51,7 +51,7 @@ class Session:
         for x in getattr(self, 'servers', []):
             if x['id'] == sid:
                 return x['name']
-        return '' 
+        return ''
 
     def _args_login(self):
         c = self.cred
