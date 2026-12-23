@@ -6,7 +6,7 @@
   var CFG_KEYS = ['acc', 'pwd', 'devid', 'qdevid', 'host', 'httpPort', 'gamePort', 'serverId', 'uid'];
   var DEFAULTS = { host: '110.42.5.38', httpPort: '12380', gamePort: '9001', serverId: '1' };
 
-  var connected = false, busy = false, runCount = 0, logs = [], doneSet = {}, curCat = '通用';
+  var connected = false, busy = false, runCount = 0, logs = [], doneSet = {}, curCat = '通用', gestureGuardUntil = 0;
 
   function cfgGet(k) { try { return bridge.getCfg(k) || ''; } catch (e) { return ''; } }
   function cfgSet(k, v) { try { bridge.setCfg(k, v); } catch (e) {} }
@@ -91,9 +91,8 @@
       if (r.indexOf('OK:') !== 0) { showMsg(r.replace(/^ERR:/, '登录失败：'), 'err'); return; }
       showMsg('已连接', 'ok');
       setConnected(true, '已连接');
-      // 防止「点登录」的同一个点击落到刚渲染出来的功能卡片上
-      $('dash').style.pointerEvents = 'none';
-      setTimeout(function () { $('dash').style.pointerEvents = ''; }, 600);
+      // 防止「点登录」的同一个点击落到刚渲染出来的卡片上（用时间戳判断，不屏蔽整个面板）
+      gestureGuardUntil = Date.now() + 700;
       log('登录成功 ' + r.slice(3), 'sys');
       loadRole();
       autoPet();
@@ -112,6 +111,7 @@
     var r = call(10101);
     if (r.err || !r.b || r.b.length < 6) return;
     var b = r.b, rid = rU32(b, 0), nl = rU16(b, 4), name = '';
+    myRoleId = rid;
     try { name = new TextDecoder().decode(b.slice(6, 6 + nl)); } catch (e) {}
     $('stRole').textContent = name || ('#' + rid);
     log('角色：' + (name || '?') + ' (' + rid + ')', 'sys');
@@ -150,6 +150,7 @@
     }
   }
   function openPetPicker() {
+    if (Date.now() < gestureGuardUntil) return;
     var r = call(10450);
     if (r.err) { log('读取精灵列表失败：' + r.err, 'err'); return; }
     var pets = parsePetList(r.b);
@@ -175,6 +176,216 @@
     $('sheet').hidden = false; $('sheetMask').hidden = false;
     document.body.classList.add('locked');
     $('sheet').scrollTop = 0;
+  }
+
+  // ---------------- 卡洛斯自动飞机（148xx 推送解析 + 自动循环） ----------------
+  var myRoleId = 0;
+  var kb = { run: false, players: {}, mines: {}, self: null, lastAtk: 0, lastMov: 0, lastSelf: 0, nAtk: 0, nPush: 0 };
+
+  function Kb(b) { this.b = b; this.i = 0; }
+  Kb.prototype.u8 = function () { return this.b[this.i++]; };
+  Kb.prototype.u16 = function () { var v = (this.b[this.i] << 8) | this.b[this.i + 1]; this.i += 2; return v; };
+  Kb.prototype.u32 = function () { var b = this.b, i = this.i; this.i += 4; return ((b[i] << 24) | (b[i + 1] << 16) | (b[i + 2] << 8) | b[i + 3]) >>> 0; };
+  Kb.prototype.skip = function (n) { this.i += n; };
+  Kb.prototype.str = function () { var n = this.u16(); var s = ''; try { s = new TextDecoder().decode(this.b.slice(this.i, this.i + n)); } catch (e) {} this.i += n; return s; };
+
+  function kPart(r) {
+    var p = {};
+    p.start_x = r.u16(); p.start_y = r.u16(); p.end_x = r.u16(); p.end_y = r.u16();
+    p.fly = r.u8(); p.type = r.u8(); p.target = r.u8(); p.blood = r.u8();
+    p.reborn_sec = r.u32(); p.name = r.str(); p.start_sec = r.u32();
+    r.skip(16); p.level = r.u16(); p.speed = r.u16();
+    var n = r.u16(); for (var k = 0; k < n; k++) { r.u32(); r.u32(); }
+    return p;
+  }
+  function kPlayer(r) { var p = { role_id: r.u32(), server_id: r.u32() }; var q = kPart(r); for (var k in q) p[k] = q[k]; return p; }
+  function kMine(r, withTarg) {
+    var m = {};
+    if (withTarg) m.targ = r.u8();
+    m.owner = r.u8(); m.attacker = r.u8(); m.defender = r.u8();
+    m.gas = r.u32(); m.now_gas = r.u32(); m.a_gas = r.u32(); m.d_gas = r.u32(); m.own_sec = r.u32();
+    m.pos_x = r.u16(); m.pos_y = r.u16();
+    return m;
+  }
+  function kBomb(r) {
+    var b = {};
+    b.server_id = r.u32(); b.role_id = r.u32(); b.skill_pos = r.u8();
+    b.start_x = r.u16(); b.start_y = r.u16(); b.start_sec = r.u32(); b.end_sec = r.u32();
+    b.target_server = r.u32(); b.target_role = r.u32(); b.owner_type = r.u8();
+    return b;
+  }
+  function kWarUpdate(b) {
+    var r = new Kb(b), n = r.u16(), out = [];
+    for (var i = 0; i < n; i++) out.push(kPlayer(r));
+    return out;
+  }
+  function kMineList(b, start, m) {
+    var total = b.length - start, k = total - 28 * m;
+    if (k < 0 || k > m) return [];
+    for (var mask = 0; mask < (1 << m); mask++) {
+      var pc = 0; for (var q = 0; q < m; q++) if (mask & (1 << q)) pc++;
+      if (pc !== k) continue;
+      var r = new Kb(b.slice(start, start + total)), out = [], ok = true;
+      for (var i = 0; i < m; i++) {
+        var mm;
+        try {
+          var mid = r.u8();
+          var targ = ((mask >> i) & 1) ? r.u8() : null;
+          mm = { id: mid, targ: targ };
+          mm.owner = r.u8(); mm.attacker = r.u8(); mm.defender = r.u8();
+          mm.gas = r.u32(); mm.now_gas = r.u32(); mm.a_gas = r.u32(); mm.d_gas = r.u32(); mm.own_sec = r.u32();
+          mm.pos_x = r.u16(); mm.pos_y = r.u16();
+        } catch (e) { ok = false; break; }
+        if (mm.owner > 50 || mm.attacker > 50 || mm.defender > 50) { ok = false; break; }
+        out.push(mm);
+      }
+      if (ok && r.i === total) return out;
+    }
+    return [];
+  }
+  function kUpdate(b) {
+    var r = new Kb(b), n = r.u16(), ps = [];
+    for (var i = 0; i < n; i++) ps.push(kPlayer(r));
+    var m = r.u16(), mines = [];
+    if (m) mines = kMineList(b, r.i, m);
+    return { players: ps, mines: mines };
+  }
+  function kWarBase(b) {
+    var r = new Kb(b), code = r.u8();
+    var o = { code: code, mines: [], players: [], bombs: [] };
+    if (code !== 0 && code !== 1) return o;
+    try {
+      o.time = r.u32(); o.coords = [r.u16(), r.u16(), r.u16(), r.u16()];
+      var m = r.u16();
+      for (var i = 0; i < m; i++) { var mm = kMine(r, true); mm.id = mm.targ; o.mines.push(mm); }
+      var n = r.u16();
+      for (var j = 0; j < n; j++) o.players.push(kPlayer(r));
+      var nb = r.u16();
+      for (var t = 0; t < nb; t++) o.bombs.push(kBomb(r));
+    } catch (e) {}
+    return o;
+  }
+  function kSelf(b) {
+    var r = new Kb(b), me = kPlayer(r), n = r.u16();
+    me.skills = [];
+    for (var i = 0; i < n; i++) me.skills.push({ pos: r.u8(), skill_id: r.u16(), use_time: r.u32(), cd: r.u16() });
+    return me;
+  }
+  function kKey(p) { return p.role_id + ':' + p.server_id; }
+
+  function krOnPush(proto, b) {
+    try {
+      if (proto === 14817 || proto === 14828) {
+        var d = proto === 14817 ? { players: kWarUpdate(b), mines: [] } : kUpdate(b);
+        for (var i = 0; i < d.players.length; i++) {
+          var pl = d.players[i];
+          kb.players[kKey(pl)] = pl;
+          if (pl.role_id === myRoleId) kb.self = pl;
+        }
+        for (var j = 0; j < d.mines.length; j++) kb.mines[d.mines[j].id] = d.mines[j];
+        var desc = d.players.map(function (pp) {
+          return (pp.role_id === myRoleId ? '★' : '') + (pp.name || '?') + ' 血' + pp.blood +
+            ' 坐标(' + pp.start_x + ',' + pp.start_y + ') 型' + pp.type + ' 飞' + pp.fly;
+        }).join('｜');
+        log('战场更新：玩家 ' + d.players.length + ' 个' + (proto === 14828 ? '，矿点 ' + d.mines.length + ' 个' : '') +
+            (desc ? '：' + desc : ''));
+      } else if (proto === 14816) {
+        var w = kWarBase(b);
+        for (var a = 0; a < w.players.length; a++) { kb.players[kKey(w.players[a])] = w.players[a]; if (w.players[a].role_id === myRoleId) kb.self = w.players[a]; }
+        for (var c = 0; c < w.mines.length; c++) kb.mines[w.mines[c].id] = w.mines[c];
+        log('战场基础信息：矿点 ' + w.mines.length + ' 个，玩家 ' + w.players.length + ' 个，导弹 ' + w.bombs.length + ' 枚');
+      } else if (proto === 14821) {
+        var me = kSelf(b);
+        if (me.role_id === myRoleId) kb.self = me;
+      } else if (proto === 14810) {
+        var kn = new Kb(b);
+        log('战斗播报：' + kn.u32() + '(' + kn.u32() + ') ↔ ' + kn.u32() + '(' + kn.u32() + ') 结果 ' + kn.u8());
+      } else if (proto === 14823) {
+        log('移动结果：返回码 ' + (b.length ? b[0] : '?'));
+      } else if (proto === 14824 + 1) {
+        log('攻击结果：返回码 ' + (b.length ? b[0] : '?'));
+      }
+    } catch (e) { log('解析推送 ' + proto + ' 失败：' + e, 'err'); }
+  }
+
+  function krAct() {
+    var me = kb.self;
+    if (!me || me.blood <= 0) return;
+    var now = Date.now();
+    var mx = me.start_x, my = me.start_y, mt = me.type;
+    var cands = [];
+    for (var k in kb.players) {
+      var p = kb.players[k];
+      if (p.role_id === me.role_id && p.server_id === me.server_id) continue;
+      if (p.blood > 0 && p.start_x === mx && p.start_y === my && p.type !== mt) cands.push(p);
+    }
+    if (cands.length) {
+      var t = cands[0];
+      kb.lastAtk = now; kb.nAtk++;
+      var r = call(14824, H.u32(t.role_id) + H.u32(t.server_id) + H.u8(t.target || 0));
+      if (r.err) { log('攻击请求失败：' + r.err, 'err'); return; }
+      var code = r.b.length ? r.b[0] : -1;
+      log('攻击 ' + (t.name || '?') + '(' + t.role_id + ') → ' + (code === 1 ? '成功（击杀）' : '返回码 ' + code));
+      if (code === 1) t.blood = 0;
+      return;
+    }
+    if (now - kb.lastMov > 8000) {
+      var want = null;
+      for (var id in kb.mines) {
+        var m = kb.mines[id];
+        if (m.pos_x === mx && m.pos_y === my) continue;
+        if (!want) want = m;
+      }
+      if (want) {
+        kb.lastMov = now;
+        var r2 = call(14822, H.u8(want.id));
+        log('移动到 ' + want.id + ' 号矿点' + (r2.err ? '（' + r2.err + '）' : ''));
+      }
+    }
+  }
+
+  function krPoll(waitMs) {
+    var s = bridge.poll(waitMs);
+    if (s.indexOf('OK:') !== 0) return null;
+    var t = s.slice(3);
+    if (!t) return null;
+    var k = t.indexOf(':');
+    return { proto: parseInt(t.slice(0, k), 10), b: hexBytes(t.slice(k + 1)) };
+  }
+
+  function krLoop() {
+    if (!kb.run) return;
+    try {
+      var f = krPoll(100);
+      if (f) { kb.nPush++; krOnPush(f.proto, f.b); }
+      if (!kb.self && Date.now() - kb.lastSelf > 2000 && connected) {
+        kb.lastSelf = Date.now();
+        var r = call(14820);
+        if (!r.err) { var me = kSelf(r.b); if (me.role_id === myRoleId) kb.self = me; }
+      }
+      if (kb.self && Date.now() - kb.lastAtk > 900) krAct();
+      if (Date.now() - kb.lastBeat > 10000) {
+        kb.lastBeat = Date.now();
+        log('自动飞机运行中：推送 ' + kb.nPush + ' 条，攻击 ' + kb.nAtk + ' 次，' +
+            (kb.self ? (kb.self.blood > 0 ? '已在战场' : '已阵亡等待复活') : '等待匹配…'));
+      }
+    } catch (e) { log('自动飞机异常：' + e, 'err'); kb.run = false; }
+    if (kb.run) setTimeout(krLoop, 20);
+  }
+
+  function krStart() {
+    if (kb.run) { log('自动飞机已经在运行'); return; }
+    kb.run = true; kb.players = {}; kb.mines = {}; kb.self = null;
+    kb.lastAtk = 0; kb.lastMov = 0; kb.lastSelf = 0; kb.lastBeat = 0; kb.nAtk = 0; kb.nPush = 0;
+    log('自动飞机：开始 → 报名 14801', 'sys');
+    var r = call(14801);
+    if (!r.err) log('报名返回码 ' + (r.b.length ? r.b[0] : '?'));
+    krLoop();
+  }
+  function krStop() {
+    if (!kb.run) return;
+    kb.run = false;
+    log('自动飞机：已停止（收到推送 ' + kb.nPush + ' 条，攻击 ' + kb.nAtk + ' 次）', 'sys');
   }
 
   function tryRelogin() {
@@ -232,6 +443,14 @@
         { n: '报名参战', f: function () {
           var r = call(14801); if (r.err) return E(r.err);
           return kv([['返回码', r.b[0]]]) + note('0 = 已加入卡洛斯队列');
+        } },
+        { n: '开始自动', f: function () {
+          krStart();
+          return note('自动飞机已启动：报名 → 监听推送 → 同点位打敌人 / 没敌人就换岛。看「日志」页的实时输出；点「停止自动」结束。');
+        } },
+        { n: '停止自动', f: function () {
+          krStop();
+          return note('已停止自动飞机（推送 ' + kb.nPush + ' 条，攻击 ' + kb.nAtk + ' 次）');
         } }
       ]
     },
@@ -586,7 +805,7 @@
   ];
 
   // ---------------- 界面 ----------------
-  var curFeature = null, running = false;
+  var curFeature = null, running = false, sheetOpenedAt = 0;
 
   function renderGrid() {
     var g = $('featureGrid');
@@ -604,6 +823,7 @@
   }
 
   function openSheet(id) {
+    if (Date.now() < gestureGuardUntil) return;
     var f = null;
     for (var i = 0; i < FEATURES.length; i++) if (FEATURES[i].id === id) f = FEATURES[i];
     if (!f) return;
@@ -626,6 +846,7 @@
     $('sheet').hidden = false; $('sheetMask').hidden = false;
     document.body.classList.add('locked');
     $('sheet').scrollTop = 0;
+    sheetOpenedAt = Date.now();
   }
   function closeSheet() {
     $('sheet').hidden = true; $('sheetMask').hidden = true;
@@ -635,6 +856,7 @@
 
   function runAction(f, idx) {
     if (running) return;
+    if (Date.now() - sheetOpenedAt < 250) return;   // 防止打开面板的同一次点击直接触发按钮
     var a = f.actions[idx];
     var v = { uid: uidNum() };
     Array.prototype.forEach.call($('sheetFields').querySelectorAll('input[data-fk]'), function (el) {
@@ -677,6 +899,7 @@
     $('btnClearLog').onclick = function () { logs = []; renderLogs(); };
     Array.prototype.forEach.call($('tabs').querySelectorAll('button'), function (b) {
       b.onclick = function () {
+        if (Date.now() < gestureGuardUntil) return;
         curCat = b.getAttribute('data-cat');
         Array.prototype.forEach.call($('tabs').querySelectorAll('button'), function (x) { x.classList.toggle('on', x === b); });
         renderGrid();

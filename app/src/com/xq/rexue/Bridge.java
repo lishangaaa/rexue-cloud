@@ -67,6 +67,11 @@ public class Bridge {
     }
 
     @JavascriptInterface
+    public String poll(int waitMs) {
+        try { return "OK:" + pc.poll(waitMs); } catch (Throwable e) { return "ERR:" + e.getMessage(); }
+    }
+
+    @JavascriptInterface
     public String heartbeat() {
         try { pc.heartbeat(); return "OK"; } catch (Throwable e) { return "ERR:" + e.getMessage(); }
     }

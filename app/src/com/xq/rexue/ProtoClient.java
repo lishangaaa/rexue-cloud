@@ -239,6 +239,8 @@ public class ProtoClient {
         return f;
     }
 
+    private final java.util.ArrayList<Frame> inbox = new java.util.ArrayList<Frame>();
+
     private Frame waitFor(int proto, int timeoutMs) throws Exception {
         long deadline = System.currentTimeMillis() + timeoutMs;
         while (true) {
@@ -247,6 +249,25 @@ public class ProtoClient {
             sock.setSoTimeout((int) Math.max(1, rem));
             Frame f = readFrame();
             if (f.proto == proto) return f;
+            inbox.add(f);   // 不是我要的响应 —— 可能是推送，留给 poll()
+        }
+    }
+
+    /** 取一条服务端推送帧：返回 "proto:hex"，等不到返回 ""。 */
+    public String poll(int waitMs) throws Exception {
+        if (sock == null) throw new RuntimeException("未连接");
+        long deadline = System.currentTimeMillis() + Math.max(0, waitMs);
+        while (true) {
+            if (!inbox.isEmpty()) {
+                Frame f = inbox.remove(0);
+                return f.proto + ":" + hex(f.body);
+            }
+            if (sin != null && sin.available() > 0) {
+                Frame f = readFrame();
+                return f.proto + ":" + hex(f.body);
+            }
+            if (System.currentTimeMillis() >= deadline) return "";
+            Thread.sleep(15);
         }
     }
 
@@ -264,7 +285,7 @@ public class ProtoClient {
 
     public void close() {
         try { if (sock != null) sock.close(); } catch (Exception e) {}
-        sock = null; sin = null; sout = null; pending = new byte[0];
+        sock = null; sin = null; sout = null; pending = new byte[0]; inbox.clear();
     }
 
     // ---------- 小工具 ----------
