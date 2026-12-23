@@ -74,10 +74,11 @@
  "10174": {
   "code": {
    "2": "失败,没有获得对应的称号",
-   "3": "失败,已经佩戴相同的称号"
+   "3": "失败,已经佩戴相同的称号",
+   "other": "称号佩戴成功"
   },
   "name": "sc_role_newtitle_equip",
-  "ok": 1,
+  "ok": 0,
   "proto": 10174
  },
  "10182": {
@@ -123,6 +124,14 @@
   "name": "sc_battle_elite_refresh",
   "ok": 0,
   "proto": 10243
+ },
+ "10334": {
+  "code": {
+   "0": "%d_notice2Id"
+  },
+  "name": "sc_message_notice2_info",
+  "ok": 1,
+  "proto": 10334
  },
  "10407": {
   "code": {
@@ -299,17 +308,19 @@
  },
  "10622": {
   "code": {
-   "10": "当前装备已经满级，无法继续强化！",
-   "2": "金币不足",
-   "3": "请提升您的等级再来强化此装备",
-   "4": "该装备不存在",
-   "5": "未知错误",
-   "6": "该装备不能强化",
-   "9": "徽章不足"
+   "other": "消耗%s金币"
   },
   "name": "sc_item_max_reinforce",
-  "ok": 1,
+  "ok": 0,
   "proto": 10622
+ },
+ "10629": {
+  "code": {
+   "other": "未知错误"
+  },
+  "name": "sc_exclue_equip_levelup",
+  "ok": 0,
+  "proto": 10629
  },
  "10631": {
   "code": {
@@ -426,6 +437,14 @@
   "name": "sc_item_stone_uprank",
   "ok": 1,
   "proto": 10664
+ },
+ "10667": {
+  "code": {
+   "other": "消耗%s金币"
+  },
+  "name": "sc_item_auto_max_reinforce_for_ger",
+  "ok": 0,
+  "proto": 10667
  },
  "10670": {
   "code": {
@@ -757,7 +776,8 @@
    "1": "体力值已满",
    "2": "领取对象错误",
    "3": "没有可领取的体力",
-   "4": "领取体力次数达到上限"
+   "4": "领取体力次数达到上限",
+   "other": "获得1点体力并回赠好友1点体力"
   },
   "name": "sc_friend_give_energy",
   "ok": 0,
@@ -1094,6 +1114,14 @@
   "ok": 1,
   "proto": 13364
  },
+ "13404": {
+  "code": {
+   "1": "-----恭喜%s小组出线,进入决赛-----"
+  },
+  "name": "sc_race_history",
+  "ok": 0,
+  "proto": 13404
+ },
  "13406": {
   "code": {
    "2": "战报已过期"
@@ -1145,7 +1173,7 @@
    "other": "活动已结束"
   },
   "name": "sc_team_refresh",
-  "ok": 1,
+  "ok": 0,
   "proto": 13505
  },
  "13519": {
@@ -1312,6 +1340,15 @@
   "ok": 0,
   "proto": 14400
  },
+ "14504": {
+  "code": {
+   "2": "%dHORN_BIG_RECORD_TIME",
+   "other": "%dHORN_SMALL_RECORD_TIME"
+  },
+  "name": "sc_trumpet_recent_list",
+  "ok": 1,
+  "proto": 14504
+ },
  "14528": {
   "code": {
    "2": "红包已领完",
@@ -1450,15 +1487,26 @@
  },
  "15001": {
   "code": {
-   "15": "上一本宝典未收集满"
+   "15": "上一本宝典未收集满",
+   "other": "%d"
   },
   "name": "sc_magicbook_swallow_ger",
   "ok": 1,
   "proto": 15001
  },
+ "15006": {
+  "code": {
+   "other": "%d"
+  },
+  "name": "sc_magicbook_picture_reward",
+  "ok": 0,
+  "proto": 15006
+ },
  "15104": {
   "code": {
-   "0": "%d"
+   "0": "%d",
+   "1": "获得%s*%d ",
+   "other": "%d"
   },
   "name": "sc_tvcard_select",
   "ok": 1,
@@ -1572,7 +1620,8 @@
  "15524": {
   "code": {
    "5": "战斗报错",
-   "6": "当前玩家处于免战状态"
+   "6": "当前玩家处于免战状态",
+   "other": "%d"
   },
   "name": "sc_galatica_attack",
   "ok": 1,
@@ -2121,6 +2170,14 @@
   "ok": 1,
   "proto": 17007
  },
+ "17103": {
+  "code": {
+   "other": "%d"
+  },
+  "name": "sc_consumerank_list",
+  "ok": 0,
+  "proto": 17103
+ },
  "17207": {
   "code": {
    "3": "%d"
@@ -2340,6 +2397,7 @@
  "18505": {
   "code": {
    "0": "获得积分：%d",
+   "1": "获得积分：%d",
    "2": "所选资源不够"
   },
   "name": "sc_titleboss_donate",
@@ -2380,7 +2438,7 @@
    "other": "这是您最后的一只上阵精灵，不能将它下阵哦！"
   },
   "name": "sc_alphaGer_down_fight",
-  "ok": 1,
+  "ok": 0,
   "proto": 18611
  },
  "18617": {
@@ -3215,11 +3273,13 @@
  },
  "21501": {
   "code": {
+   "21": "%d",
    "22": "队伍中有成员处于挂机惩罚中",
-   "8": "%d"
+   "8": "%d",
+   "other": "%d"
   },
   "name": "sc_conquerisland_sign",
-  "ok": 1,
+  "ok": 0,
   "proto": 21501
  },
  "21514": {
@@ -3280,6 +3340,22 @@
   "ok": 1,
   "proto": 21608
  },
+ "21613": {
+  "code": {
+   "other": "%d"
+  },
+  "name": "sc_diamond_holygrail_sacrifice",
+  "ok": 1,
+  "proto": 21613
+ },
+ "21615": {
+  "code": {
+   "other": "%d"
+  },
+  "name": "sc_diamond_holygrail_uplevel",
+  "ok": 1,
+  "proto": 21615
+ },
  "21722": {
   "code": {
    "2": "需要的材料不足",
@@ -3289,6 +3365,14 @@
   "ok": 1,
   "proto": 21722
  },
+ "21803": {
+  "code": {
+   "other": "抛竿失败，错误%d"
+  },
+  "name": "sc_fishing_rod_open",
+  "ok": 0,
+  "proto": 21803
+ },
  "21805": {
   "code": {
    "2": "鱼篓已满"
@@ -3297,12 +3381,29 @@
   "ok": 1,
   "proto": 21805
  },
+ "21811": {
+  "code": {
+   "other": "升级失败，错误%d"
+  },
+  "name": "sc_fishing_upgrade_tool",
+  "ok": 0,
+  "proto": 21811
+ },
+ "21819": {
+  "code": {
+   "other": "切换鱼竿失败，错误%d"
+  },
+  "name": "sc_fishing_change_skin",
+  "ok": 0,
+  "proto": 21819
+ },
  "21905": {
   "code": {
-   "0": "投喂失败，错误%d"
+   "0": "投喂失败，错误%d",
+   "other": "投喂失败，错误%d"
   },
   "name": "sc_cooking_feed",
-  "ok": 1,
+  "ok": 0,
   "proto": 21905
  },
  "22017": {
@@ -3324,6 +3425,14 @@
   "name": "sc_practiceland_challenge_level",
   "ok": 1,
   "proto": 22207
+ },
+ "22313": {
+  "code": {
+   "4": "task%d"
+  },
+  "name": "sc_petRaise_upgrade_info",
+  "ok": 1,
+  "proto": 22313
  },
  "22403": {
   "code": {
@@ -3708,11 +3817,17 @@
   "ok": 1,
   "proto": 24004
  },
+ "24106": {
+  "code": {
+   "other": "此BOSS已经死亡"
+  },
+  "name": "sc_evilIrrupt_boss_info",
+  "ok": 0,
+  "proto": 24106
+ },
  "24112": {
   "code": {
-   "1": "Boss已经被其他玩家打死",
-   "2": "战斗CD中",
-   "3": "已经不在活动时间"
+   "other": "%d"
   },
   "name": "sc_evilIrrupt_fight",
   "ok": 0,
@@ -3750,13 +3865,10 @@
  },
  "24306": {
   "code": {
-   "3": "挑战次数不足",
-   "4": "不能挑战自己 ",
-   "5": "已经在联盟大赛阶段 无法挑战",
-   "6": "参数错误"
+   "1": "%d"
   },
   "name": "sc_halls_challenge",
-  "ok": 1,
+  "ok": 0,
   "proto": 24306
  },
  "24308": {

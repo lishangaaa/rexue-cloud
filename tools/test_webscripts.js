@@ -32,6 +32,7 @@ function codeResult(proto, code) {
     else if (!ok && m['other'] !== undefined) text = m['other'];
   }
   if (!text) text = ok ? '成功' : ('返回码 ' + code);
+  if (typeof text === 'string') text = text.replace(/%d|%s/g, String(code));
   return { ok, text };
 }
 

@@ -10,6 +10,7 @@
    "other": "服务器验证失败,请重试."
   },
   "name": "sc_account_login",
+  "ok": 1,
   "proto": 10001
  },
  "10003": {
@@ -17,6 +18,7 @@
    "6": "角色名称长度为1~8个汉字"
   },
   "name": "sc_account_create",
+  "ok": 1,
   "proto": 10003
  },
  "10016": {
@@ -27,6 +29,7 @@
    "5": "角色名称长度为1~8个汉字"
   },
   "name": "sc_rolename_check",
+  "ok": 1,
   "proto": 10016
  },
  "10105": {
@@ -34,6 +37,7 @@
    "other": "未知错误"
   },
   "name": "sc_role_buy_energy",
+  "ok": 1,
   "proto": 10105
  },
  "10138": {
@@ -44,6 +48,7 @@
    "other": "vip等级不够"
   },
   "name": "sc_role_multi_buy_energy",
+  "ok": 1,
   "proto": 10138
  },
  "10157": {
@@ -54,6 +59,7 @@
    "other": "未知错误"
   },
   "name": "sc_role_change_head",
+  "ok": 1,
   "proto": 10157
  },
  "10165": {
@@ -62,14 +68,17 @@
    "other": "不可转生"
   },
   "name": "sc_role_do_transmigration",
+  "ok": 1,
   "proto": 10165
  },
  "10174": {
   "code": {
    "2": "失败,没有获得对应的称号",
-   "3": "失败,已经佩戴相同的称号"
+   "3": "失败,已经佩戴相同的称号",
+   "other": "称号佩戴成功"
   },
   "name": "sc_role_newtitle_equip",
+  "ok": 0,
   "proto": 10174
  },
  "10182": {
@@ -79,6 +88,7 @@
    "4": "未知错误."
   },
   "name": "sc_role_select_ger",
+  "ok": 1,
   "proto": 10182
  },
  "10206": {
@@ -86,6 +96,7 @@
    "2": "此关卡已经达到今日的冒险上限"
   },
   "name": "sc_battle_challenge",
+  "ok": 1,
   "proto": 10206
  },
  "10208": {
@@ -94,6 +105,7 @@
    "3": "未完美通关"
   },
   "name": "sc_battlt_perfect_reward",
+  "ok": 1,
   "proto": 10208
  },
  "10235": {
@@ -102,6 +114,7 @@
    "2": "钻石不足"
   },
   "name": "sc_battle_dojang_buy",
+  "ok": 1,
   "proto": 10235
  },
  "10243": {
@@ -109,7 +122,16 @@
    "1": "钻石不足"
   },
   "name": "sc_battle_elite_refresh",
+  "ok": 0,
   "proto": 10243
+ },
+ "10334": {
+  "code": {
+   "0": "%d_notice2Id"
+  },
+  "name": "sc_message_notice2_info",
+  "ok": 1,
+  "proto": 10334
  },
  "10407": {
   "code": {
@@ -120,6 +142,7 @@
    "7": "上阵精灵数大于等级上限"
   },
   "name": "sc_ger_standup",
+  "ok": 1,
   "proto": 10407
  },
  "10422": {
@@ -134,6 +157,7 @@
    "other": "未知原因"
   },
   "name": "sc_ger_eat",
+  "ok": 1,
   "proto": 10422
  },
  "10424": {
@@ -142,6 +166,7 @@
    "14": "这只精灵还处于魔镜中，先去魔镜看一下吧!"
   },
   "name": "sc_ger_up_rank",
+  "ok": 1,
   "proto": 10424
  },
  "10475": {
@@ -153,6 +178,7 @@
    "5": "魔镜中的精灵不能退化"
   },
   "name": "sc_ger_down_rank",
+  "ok": 0,
   "proto": 10475
  },
  "10477": {
@@ -162,6 +188,7 @@
    "4": "这是您最后的一只上阵精灵，不能将它下阵哦！"
   },
   "name": "sc_ger_unload",
+  "ok": 1,
   "proto": 10477
  },
  "10483": {
@@ -169,6 +196,7 @@
    "3": "失败"
   },
   "name": "sc_ger_mirror_commit",
+  "ok": 1,
   "proto": 10483
  },
  "10488": {
@@ -176,6 +204,7 @@
    "other": "参数错误"
   },
   "name": "sc_ger_second_up_rank",
+  "ok": 1,
   "proto": 10488
  },
  "10490": {
@@ -183,6 +212,7 @@
    "other": "参数错误"
   },
   "name": "sc_ger_batch_uprank",
+  "ok": 1,
   "proto": 10490
  },
  "10494": {
@@ -197,6 +227,7 @@
    "9": "失败,两个精灵不是同类精灵"
   },
   "name": "sc_ger_transform_blink",
+  "ok": 1,
   "proto": 10494
  },
  "10496": {
@@ -213,6 +244,7 @@
    "9": "精灵不匹配"
   },
   "name": "sc_ger_up_intelligence",
+  "ok": 0,
   "proto": 10496
  },
  "10530": {
@@ -221,6 +253,7 @@
    "3": "不能再激活了"
   },
   "name": "sc_explore_free",
+  "ok": 1,
   "proto": 10530
  },
  "10611": {
@@ -238,6 +271,7 @@
    "9": "该精灵不能穿戴专属装备"
   },
   "name": "sc_item_up_equip",
+  "ok": 1,
   "proto": 10611
  },
  "10617": {
@@ -255,6 +289,7 @@
    "9": "同种药剂效果的有效次数超过上限"
   },
   "name": "sc_item_use",
+  "ok": 1,
   "proto": 10617
  },
  "10620": {
@@ -268,20 +303,24 @@
    "9": "徽章不足"
   },
   "name": "sc_item_reinforce",
+  "ok": 1,
   "proto": 10620
  },
  "10622": {
   "code": {
-   "10": "当前装备已经满级，无法继续强化！",
-   "2": "金币不足",
-   "3": "请提升您的等级再来强化此装备",
-   "4": "该装备不存在",
-   "5": "未知错误",
-   "6": "该装备不能强化",
-   "9": "徽章不足"
+   "other": "消耗%s金币"
   },
   "name": "sc_item_max_reinforce",
+  "ok": 0,
   "proto": 10622
+ },
+ "10629": {
+  "code": {
+   "other": "未知错误"
+  },
+  "name": "sc_exclue_equip_levelup",
+  "ok": 0,
+  "proto": 10629
  },
  "10631": {
   "code": {
@@ -289,6 +328,7 @@
    "other": "材料不足"
   },
   "name": "sc_item_compound",
+  "ok": 1,
   "proto": 10631
  },
  "10633": {
@@ -299,6 +339,7 @@
    "other": "精炼失败"
   },
   "name": "sc_item_eat",
+  "ok": 0,
   "proto": 10633
  },
  "10642": {
@@ -313,6 +354,7 @@
    "other": "吞噬失败"
   },
   "name": "sc_stone_eat",
+  "ok": 1,
   "proto": 10642
  },
  "10644": {
@@ -320,6 +362,7 @@
    "other": "分解失败！"
   },
   "name": "sc_item_decompose",
+  "ok": 1,
   "proto": 10644
  },
  "10649": {
@@ -328,6 +371,7 @@
    "other": "再次分解所需要的材料不足！"
   },
   "name": "sc_item_decompose_again",
+  "ok": 1,
   "proto": 10649
  },
  "10655": {
@@ -340,6 +384,7 @@
    "7": "等级不足"
   },
   "name": "sc_item_enchant",
+  "ok": 1,
   "proto": 10655
  },
  "10658": {
@@ -351,6 +396,7 @@
    "6": "消耗品升过品阶"
   },
   "name": "sc_item_x_get",
+  "ok": 1,
   "proto": 10658
  },
  "10660": {
@@ -361,6 +407,7 @@
    "5": "道具类型不符合"
   },
   "name": "sc_item_down_rank",
+  "ok": 1,
   "proto": 10660
  },
  "10662": {
@@ -374,6 +421,7 @@
    "8": "该道具已无法继续升品"
   },
   "name": "sc_item_pft_uprank",
+  "ok": 1,
   "proto": 10662
  },
  "10664": {
@@ -387,7 +435,16 @@
    "8": "失败，精炼的等级没有对应的消耗配置"
   },
   "name": "sc_item_stone_uprank",
+  "ok": 1,
   "proto": 10664
+ },
+ "10667": {
+  "code": {
+   "other": "消耗%s金币"
+  },
+  "name": "sc_item_auto_max_reinforce_for_ger",
+  "ok": 0,
+  "proto": 10667
  },
  "10670": {
   "code": {
@@ -399,6 +456,7 @@
    "6": "锻造材料不足"
   },
   "name": "sc_item_make_legend",
+  "ok": 1,
   "proto": 10670
  },
  "10674": {
@@ -411,6 +469,7 @@
    "6": "失败,消耗不足"
   },
   "name": "sc_item_stone_legend",
+  "ok": 1,
   "proto": 10674
  },
  "10676": {
@@ -419,6 +478,7 @@
    "2": "材料不足"
   },
   "name": "sc_item_composite",
+  "ok": 1,
   "proto": 10676
  },
  "10680": {
@@ -430,6 +490,7 @@
    "other": "失败"
   },
   "name": "sc_item_god_forge",
+  "ok": 1,
   "proto": 10680
  },
  "10685": {
@@ -438,6 +499,7 @@
    "3": "失败，对应道具不足"
   },
   "name": "sc_item_exchange",
+  "ok": 1,
   "proto": 10685
  },
  "10688": {
@@ -451,6 +513,7 @@
    "6": "金币不足"
   },
   "name": "sc_zequip_advance",
+  "ok": 1,
   "proto": 10688
  },
  "10690": {
@@ -461,6 +524,7 @@
    "4": "材料不足"
   },
   "name": "sc_zequip_refine_attr",
+  "ok": 0,
   "proto": 10690
  },
  "10693": {
@@ -469,6 +533,7 @@
    "2": "该物品没在洗练状态"
   },
   "name": "sc_zequip_confirm_attr",
+  "ok": 0,
   "proto": 10693
  },
  "10704": {
@@ -476,6 +541,7 @@
    "1": "购买成功"
   },
   "name": "sc_shop_buy",
+  "ok": 1,
   "proto": 10704
  },
  "10720": {
@@ -484,6 +550,7 @@
    "other": "未知错误"
   },
   "name": "sc_shop_refresh",
+  "ok": 1,
   "proto": 10720
  },
  "10724": {
@@ -495,6 +562,7 @@
    "6": "您不在公会中"
   },
   "name": "sc_shop_family_lilmit_buy",
+  "ok": 1,
   "proto": 10724
  },
  "10809": {
@@ -502,6 +570,7 @@
    "2": "战报已经过期"
   },
   "name": "sc_pvp_eight_replay",
+  "ok": 1,
   "proto": 10809
  },
  "10934": {
@@ -512,6 +581,7 @@
    "5": "合成失败，该类型碎片不能合成"
   },
   "name": "sc_plunder_compose",
+  "ok": 1,
   "proto": 10934
  },
  "10936": {
@@ -521,6 +591,7 @@
    "4": "自身一个碎片都没有"
   },
   "name": "sc_plunder_get_target",
+  "ok": 1,
   "proto": 10936
  },
  "10939": {
@@ -535,6 +606,7 @@
    "9": "攻击者没有这个碎片"
   },
   "name": "sc_plunder_fight",
+  "ok": 1,
   "proto": 10939
  },
  "10941": {
@@ -543,6 +615,7 @@
    "other": "启用失败"
   },
   "name": "sc_use_protect",
+  "ok": 1,
   "proto": 10941
  },
  "10943": {
@@ -551,6 +624,7 @@
    "19": "已达到购买上限"
   },
   "name": "sc_buy_attacktime",
+  "ok": 1,
   "proto": 10943
  },
  "10946": {
@@ -564,6 +638,7 @@
    "9": "攻击者没有这个碎片"
   },
   "name": "sc_plunder_fight_ten",
+  "ok": 1,
   "proto": 10946
  },
  "11205": {
@@ -571,6 +646,7 @@
    "1": "消耗的货币不足"
   },
   "name": "sc_hula_buff",
+  "ok": 0,
   "proto": 11205
  },
  "11241": {
@@ -579,6 +655,7 @@
    "3": "训练师，世界首领已经被击败了。"
   },
   "name": "sc_hula_reborn",
+  "ok": 1,
   "proto": 11241
  },
  "11321": {
@@ -590,6 +667,7 @@
    "6": "提示"
   },
   "name": "sc_hron_buy",
+  "ok": 1,
   "proto": 11321
  },
  "11331": {
@@ -601,6 +679,7 @@
    "7": "挑战失败"
   },
   "name": "sc_hron_fight",
+  "ok": 1,
   "proto": 11331
  },
  "11406": {
@@ -608,6 +687,7 @@
    "3": "同类型碎片太多了，先合成一下再来领取吧～"
   },
   "name": "sc_mail_draw_reward",
+  "ok": 1,
   "proto": 11406
  },
  "11410": {
@@ -616,6 +696,7 @@
    "7": "您今天对陌生人发送邮件的数量已耗尽！"
   },
   "name": "sc_mail_new",
+  "ok": 1,
   "proto": 11410
  },
  "11444": {
@@ -623,6 +704,7 @@
    "9": "公会战期间不能加入"
   },
   "name": "sc_mail_invite_operate",
+  "ok": 1,
   "proto": 11444
  },
  "11452": {
@@ -630,6 +712,7 @@
    "other": "提交失败"
   },
   "name": "sc_mail_do_select",
+  "ok": 1,
   "proto": 11452
  },
  "11520": {
@@ -637,6 +720,7 @@
    "other": "该战报已过期，需要刷新页面"
   },
   "name": "sc_hist_replay",
+  "ok": 1,
   "proto": 11520
  },
  "11611": {
@@ -646,6 +730,7 @@
    "4": "已经领取过"
   },
   "name": "sc_gather_manual_collect_draw",
+  "ok": 1,
   "proto": 11611
  },
  "11708": {
@@ -657,6 +742,7 @@
    "5": "已经发送过邀请了."
   },
   "name": "sc_friend_add",
+  "ok": 1,
   "proto": 11708
  },
  "11720": {
@@ -664,6 +750,7 @@
    "0": "没有找到对应的角色信息！"
   },
   "name": "sc_friend_explore",
+  "ok": 1,
   "proto": 11720
  },
  "11730": {
@@ -672,6 +759,7 @@
    "other": "删除失败,未知原因."
   },
   "name": "sc_friend_delete",
+  "ok": 1,
   "proto": 11730
  },
  "11741": {
@@ -680,6 +768,7 @@
    "3": "不可赠送"
   },
   "name": "sc_friend_send_energy",
+  "ok": 1,
   "proto": 11741
  },
  "11744": {
@@ -687,9 +776,11 @@
    "1": "体力值已满",
    "2": "领取对象错误",
    "3": "没有可领取的体力",
-   "4": "领取体力次数达到上限"
+   "4": "领取体力次数达到上限",
+   "other": "获得1点体力并回赠好友1点体力"
   },
   "name": "sc_friend_give_energy",
+  "ok": 0,
   "proto": 11744
  },
  "11749": {
@@ -698,6 +789,7 @@
    "1": "赠送成功"
   },
   "name": "sc_friend_send_all_energy",
+  "ok": 1,
   "proto": 11749
  },
  "11820": {
@@ -708,6 +800,7 @@
    "4": "邀请码验证成功"
   },
   "name": "sc_invite_input_invite_code",
+  "ok": 1,
   "proto": 11820
  },
  "11920": {
@@ -715,6 +808,7 @@
    "1": "训练师，兑换次数耗尽。"
   },
   "name": "sc_activity_draw",
+  "ok": 0,
   "proto": 11920
  },
  "11947": {
@@ -724,6 +818,7 @@
    "4": "未知错误"
   },
   "name": "sc_activity_sign_get_reward",
+  "ok": 1,
   "proto": 11947
  },
  "11949": {
@@ -733,6 +828,7 @@
    "4": "未知错误"
   },
   "name": "sc_activity_sign_up",
+  "ok": 1,
   "proto": 11949
  },
  "11955": {
@@ -741,6 +837,7 @@
    "other": "领取失败"
   },
   "name": "sc_activity_rebate_get_reward",
+  "ok": 0,
   "proto": 11955
  },
  "11968": {
@@ -750,6 +847,7 @@
    "4": "没有这个商品信息"
   },
   "name": "sc_activity_vip_shop_buy",
+  "ok": 1,
   "proto": 11968
  },
  "11983": {
@@ -760,6 +858,7 @@
    "5": "对应任务已经领取奖励"
   },
   "name": "sc_activity_first_pay_draw",
+  "ok": 1,
   "proto": 11983
  },
  "12001": {
@@ -768,6 +867,7 @@
    "other": "开启失败.!"
   },
   "name": "sc_box_item",
+  "ok": 1,
   "proto": 12001
  },
  "12003": {
@@ -778,6 +878,7 @@
    "5": "当日抽卡/探宝/开箱/祈祷/投币 次数已达上限(每日0点重置)!"
   },
   "name": "sc_box_shop",
+  "ok": 1,
   "proto": 12003
  },
  "12017": {
@@ -786,6 +887,7 @@
    "other": "未知错误"
   },
   "name": "sc_box_free_open",
+  "ok": 1,
   "proto": 12017
  },
  "12022": {
@@ -793,6 +895,7 @@
    "other": "您没有抽卡"
   },
   "name": "sc_box_shop_view",
+  "ok": 1,
   "proto": 12022
  },
  "12024": {
@@ -801,6 +904,7 @@
    "other": "您还不能抽卡"
   },
   "name": "sc_box_shop_refresh",
+  "ok": 1,
   "proto": 12024
  },
  "12026": {
@@ -809,6 +913,7 @@
    "3": "您的抽卡道具不足"
   },
   "name": "sc_box_shop_get",
+  "ok": 1,
   "proto": 12026
  },
  "12028": {
@@ -817,6 +922,7 @@
    "3": "失败，需要刷新"
   },
   "name": "sc_box_free_get",
+  "ok": 1,
   "proto": 12028
  },
  "12030": {
@@ -824,6 +930,7 @@
    "2": "您的点券不足"
   },
   "name": "sc_box_ticket_shop",
+  "ok": 1,
   "proto": 12030
  },
  "12201": {
@@ -839,6 +946,7 @@
    "other": "检查网络"
   },
   "name": "sc_gift_request",
+  "ok": 1,
   "proto": 12201
  },
  "12405": {
@@ -846,6 +954,7 @@
    "1": "消耗的货币不足"
   },
   "name": "sc_nanm_buff",
+  "ok": 0,
   "proto": 12405
  },
  "12441": {
@@ -854,6 +963,7 @@
    "3": "训练师，疯狂的世界首领已经被击败了"
   },
   "name": "sc_nanm_reborn",
+  "ok": 1,
   "proto": 12441
  },
  "12601": {
@@ -865,6 +975,7 @@
    "6": "您被禁言了"
   },
   "name": "sc_talk_world",
+  "ok": 1,
   "proto": 12601
  },
  "12610": {
@@ -872,6 +983,7 @@
    "2": "发送失败!"
   },
   "name": "sc_talk_send_whisper",
+  "ok": 1,
   "proto": 12610
  },
  "13006": {
@@ -882,6 +994,7 @@
    "other": "所需货币不足！"
   },
   "name": "sc_treaHouse_explore_one",
+  "ok": 1,
   "proto": 13006
  },
  "13009": {
@@ -893,6 +1006,7 @@
    "other": "所需货币不足！"
   },
   "name": "sc_treaHouse_explore_ten",
+  "ok": 1,
   "proto": 13009
  },
  "13011": {
@@ -902,6 +1016,7 @@
    "4": "不是活动时间"
   },
   "name": "sc_treaHouse_refresh",
+  "ok": 1,
   "proto": 13011
  },
  "13013": {
@@ -910,6 +1025,7 @@
    "3": "不满足打开下一个箱子的条件"
   },
   "name": "sc_treaHouse_open_base_box",
+  "ok": 1,
   "proto": 13013
  },
  "13018": {
@@ -920,6 +1036,7 @@
    "5": "奖励已领取"
   },
   "name": "sc_treaHouse_get_rank_Reward",
+  "ok": 1,
   "proto": 13018
  },
  "13106": {
@@ -928,6 +1045,7 @@
    "4": "祈祷类型错误"
   },
   "name": "sc_firecracker_setoff",
+  "ok": 1,
   "proto": 13106
  },
  "13111": {
@@ -938,6 +1056,7 @@
    "5": "失败，未知原因"
   },
   "name": "sc_firecracker_get_reward",
+  "ok": 1,
   "proto": 13111
  },
  "13201": {
@@ -951,6 +1070,7 @@
    "6": "金币不足"
   },
   "name": "sc_formationequip_levelup",
+  "ok": 1,
   "proto": 13201
  },
  "13214": {
@@ -958,6 +1078,7 @@
    "other": "远古涅槃失败！"
   },
   "name": "sc_combine_decompose_birds",
+  "ok": 1,
   "proto": 13214
  },
  "13313": {
@@ -966,6 +1087,7 @@
    "2": "%d"
   },
   "name": "sc_family_agree_join",
+  "ok": 1,
   "proto": 13313
  },
  "13319": {
@@ -973,6 +1095,7 @@
    "4": "你被踢出了公会"
   },
   "name": "sc_family_kick",
+  "ok": 1,
   "proto": 13319
  },
  "13357": {
@@ -980,6 +1103,7 @@
    "other": "您没有加入公会"
   },
   "name": "sc_family_storage_info",
+  "ok": 1,
   "proto": 13357
  },
  "13364": {
@@ -987,13 +1111,23 @@
    "1": "弹劾成功，恭喜您成为新的公会会长！"
   },
   "name": "sc_family_owner_impeach",
+  "ok": 1,
   "proto": 13364
+ },
+ "13404": {
+  "code": {
+   "1": "-----恭喜%s小组出线,进入决赛-----"
+  },
+  "name": "sc_race_history",
+  "ok": 0,
+  "proto": 13404
  },
  "13406": {
   "code": {
    "2": "战报已过期"
   },
   "name": "sc_race_replay",
+  "ok": 1,
   "proto": 13406
  },
  "13443": {
@@ -1003,6 +1137,7 @@
    "3": "报名时间已经结束"
   },
   "name": "sc_race2_sign",
+  "ok": 1,
   "proto": 13443
  },
  "13455": {
@@ -1016,6 +1151,7 @@
    "7": "请稍后再试"
   },
   "name": "sc_race2_do_gamble",
+  "ok": 1,
   "proto": 13455
  },
  "13464": {
@@ -1026,6 +1162,7 @@
    "4": "不在报名时间"
   },
   "name": "sc_race2_cancel_sign",
+  "ok": 1,
   "proto": 13464
  },
  "13505": {
@@ -1036,6 +1173,7 @@
    "other": "活动已结束"
   },
   "name": "sc_team_refresh",
+  "ok": 0,
   "proto": 13505
  },
  "13519": {
@@ -1044,6 +1182,7 @@
    "other": "不可移动"
   },
   "name": "sc_team_move",
+  "ok": 0,
   "proto": 13519
  },
  "13523": {
@@ -1051,6 +1190,7 @@
    "2": "查询的战报不存在"
   },
   "name": "sc_team_fight_replay",
+  "ok": 1,
   "proto": 13523
  },
  "13525": {
@@ -1058,6 +1198,7 @@
    "2": "查询的战报不存在"
   },
   "name": "sc_team_self_fight_replay",
+  "ok": 1,
   "proto": 13525
  },
  "13619": {
@@ -1065,6 +1206,7 @@
    "15": "%d"
   },
   "name": "sc_alien_fight",
+  "ok": 1,
   "proto": 13619
  },
  "13647": {
@@ -1072,6 +1214,7 @@
    "0": "战斗没有结束或者战报已经删除"
   },
   "name": "sc_alien_finals_records",
+  "ok": 1,
   "proto": 13647
  },
  "13701": {
@@ -1081,6 +1224,7 @@
    "4": "正在同步数据请稍后"
   },
   "name": "sc_family_fight_info",
+  "ok": 1,
   "proto": 13701
  },
  "13708": {
@@ -1091,6 +1235,7 @@
    "5": "抱歉，您的公会未能成功匹配此次公会战"
   },
   "name": "sc_family_fighter_info",
+  "ok": 1,
   "proto": 13708
  },
  "13712": {
@@ -1098,6 +1243,7 @@
    "6": "排名正在计算中请稍等"
   },
   "name": "sc_family_fight_result",
+  "ok": 1,
   "proto": 13712
  },
  "13734": {
@@ -1109,6 +1255,7 @@
    "6": "副本未开启"
   },
   "name": "sc_familyfight_attack_boss",
+  "ok": 1,
   "proto": 13734
  },
  "13736": {
@@ -1119,6 +1266,7 @@
    "4": "失败，未加入公会"
   },
   "name": "sc_familyfight_select_instance",
+  "ok": 1,
   "proto": 13736
  },
  "13740": {
@@ -1130,6 +1278,7 @@
    "6": "您已经领过了"
   },
   "name": "sc_familyfight_instance_get_reward",
+  "ok": 1,
   "proto": 13740
  },
  "13743": {
@@ -1139,6 +1288,7 @@
    "4": "购买次数达到上限"
   },
   "name": "sc_familyfight_bug_attack_time",
+  "ok": 1,
   "proto": 13743
  },
  "13748": {
@@ -1148,6 +1298,7 @@
    "3": "选定队员不足20人"
   },
   "name": "sc_familyfight_select_fighter",
+  "ok": 1,
   "proto": 13748
  },
  "13801": {
@@ -1155,6 +1306,7 @@
    "other": "参数错误"
   },
   "name": "sc_pinkger_up_rank",
+  "ok": 1,
   "proto": 13801
  },
  "13813": {
@@ -1162,6 +1314,7 @@
    "other": "操作失败"
   },
   "name": "sc_ger_infinite_rankup",
+  "ok": 1,
   "proto": 13813
  },
  "13821": {
@@ -1169,6 +1322,7 @@
    "other": "未知错误"
   },
   "name": "sc_pinkger_branch_up_rank",
+  "ok": 1,
   "proto": 13821
  },
  "14400": {
@@ -1183,7 +1337,17 @@
    "other": "公会名已经使用"
   },
   "name": "sc_role_chg_name",
+  "ok": 0,
   "proto": 14400
+ },
+ "14504": {
+  "code": {
+   "2": "%dHORN_BIG_RECORD_TIME",
+   "other": "%dHORN_SMALL_RECORD_TIME"
+  },
+  "name": "sc_trumpet_recent_list",
+  "ok": 1,
+  "proto": 14504
  },
  "14528": {
   "code": {
@@ -1192,6 +1356,7 @@
    "other": "本期红包活动已结束"
   },
   "name": "sc_trumpet_redpacket_get_reward",
+  "ok": 1,
   "proto": 14528
  },
  "14604": {
@@ -1201,6 +1366,7 @@
    "6": "神奇果实不足，前往分解炉可获得更多果实！"
   },
   "name": "sc_talnet_study",
+  "ok": 1,
   "proto": 14604
  },
  "14706": {
@@ -1208,6 +1374,7 @@
    "5": "钻石不足"
   },
   "name": "sc_monthVip_buy",
+  "ok": 1,
   "proto": 14706
  },
  "14801": {
@@ -1221,6 +1388,7 @@
    "7": "队伍中有人等级不够"
   },
   "name": "sc_carlos_sign",
+  "ok": 1,
   "proto": 14801
  },
  "14805": {
@@ -1229,6 +1397,7 @@
    "other": "购买次数已达上限"
   },
   "name": "sc_carlos_buy",
+  "ok": 0,
   "proto": 14805
  },
  "14822": {
@@ -1236,6 +1405,7 @@
    "3": "飞机被禁锢,不能移动"
   },
   "name": "sc_carlos_move",
+  "ok": 1,
   "proto": 14822
  },
  "14831": {
@@ -1243,6 +1413,7 @@
    "2": "战报已经过期"
   },
   "name": "sc_carlos_replay",
+  "ok": 1,
   "proto": 14831
  },
  "14845": {
@@ -1250,6 +1421,7 @@
    "other": "钻石不足"
   },
   "name": "sc_carlos_reborn",
+  "ok": 1,
   "proto": 14845
  },
  "14856": {
@@ -1268,6 +1440,7 @@
    "other": "对方在岛屿内无法使用传送"
   },
   "name": "sc_carlos_use_plane_skill",
+  "ok": 0,
   "proto": 14856
  },
  "14861": {
@@ -1287,6 +1460,7 @@
    "9": "队伍中有成员不满足进入该难度的条件!"
   },
   "name": "sc_carlos_relic_sign",
+  "ok": 0,
   "proto": 14861
  },
  "14874": {
@@ -1299,6 +1473,7 @@
    "6": "您的属性和该岛屿不一致，请选择相同属性的岛屿激活"
   },
   "name": "sc_carlos_relic_active",
+  "ok": 1,
   "proto": 14874
  },
  "14879": {
@@ -1307,20 +1482,34 @@
    "other": "购买次数已达上限"
   },
   "name": "sc_carlos_relic_buy",
+  "ok": 0,
   "proto": 14879
  },
  "15001": {
   "code": {
-   "15": "上一本宝典未收集满"
+   "15": "上一本宝典未收集满",
+   "other": "%d"
   },
   "name": "sc_magicbook_swallow_ger",
+  "ok": 1,
   "proto": 15001
+ },
+ "15006": {
+  "code": {
+   "other": "%d"
+  },
+  "name": "sc_magicbook_picture_reward",
+  "ok": 0,
+  "proto": 15006
  },
  "15104": {
   "code": {
-   "0": "%d"
+   "0": "%d",
+   "1": "获得%s*%d ",
+   "other": "%d"
   },
   "name": "sc_tvcard_select",
+  "ok": 1,
   "proto": 15104
  },
  "15205": {
@@ -1329,6 +1518,7 @@
    "3": "没有属性"
   },
   "name": "sc_trSpecial_clear",
+  "ok": 1,
   "proto": 15205
  },
  "15306": {
@@ -1338,6 +1528,7 @@
    "4": "没有挑战次数了"
   },
   "name": "sc_bounty_changllenge",
+  "ok": 1,
   "proto": 15306
  },
  "15308": {
@@ -1347,6 +1538,7 @@
    "3": "购买次数已用尽"
   },
   "name": "sc_bounty_buy_times",
+  "ok": 1,
   "proto": 15308
  },
  "15310": {
@@ -1356,6 +1548,7 @@
    "4": "没有关卡信息"
   },
   "name": "sc_bounty_buy_get_reward",
+  "ok": 1,
   "proto": 15310
  },
  "15403": {
@@ -1376,6 +1569,7 @@
    "other": "队伍中有成员处于挂机惩罚中"
   },
   "name": "sc_twins_sign",
+  "ok": 1,
   "proto": 15403
  },
  "15405": {
@@ -1384,6 +1578,7 @@
    "other": "购买次数已达上限"
   },
   "name": "sc_twins_buy",
+  "ok": 0,
   "proto": 15405
  },
  "15503": {
@@ -1401,6 +1596,7 @@
    "other": "您的网络异常，请稍后"
   },
   "name": "sc_galatica_sign",
+  "ok": 1,
   "proto": 15503
  },
  "15505": {
@@ -1409,6 +1605,7 @@
    "other": "达到了购买上限"
   },
   "name": "sc_galatica_buy",
+  "ok": 0,
   "proto": 15505
  },
  "15522": {
@@ -1417,14 +1614,17 @@
    "4": "飞机被禁锢,不能移动"
   },
   "name": "sc_galatica_mov",
+  "ok": 1,
   "proto": 15522
  },
  "15524": {
   "code": {
    "5": "战斗报错",
-   "6": "当前玩家处于免战状态"
+   "6": "当前玩家处于免战状态",
+   "other": "%d"
   },
   "name": "sc_galatica_attack",
+  "ok": 1,
   "proto": 15524
  },
  "15531": {
@@ -1432,6 +1632,7 @@
    "2": "战报已经过期"
   },
   "name": "sc_galatica_replay",
+  "ok": 1,
   "proto": 15531
  },
  "15545": {
@@ -1439,6 +1640,7 @@
    "other": "钻石不足"
   },
   "name": "sc_galatica_reborn",
+  "ok": 1,
   "proto": 15545
  },
  "15547": {
@@ -1446,6 +1648,7 @@
    "0": "您退出了卡拉狄加的队列！"
   },
   "name": "sc_galatica_unrequest",
+  "ok": 1,
   "proto": 15547
  },
  "15549": {
@@ -1453,6 +1656,7 @@
    "other": "没有空位，或者您不在公共点"
   },
   "name": "sc_galatica_mov_in",
+  "ok": 1,
   "proto": 15549
  },
  "15551": {
@@ -1471,6 +1675,7 @@
    "other": "对方在岛屿内无法使用传送"
   },
   "name": "sc_galactica_use_plane_skill",
+  "ok": 0,
   "proto": 15551
  },
  "15705": {
@@ -1479,6 +1684,7 @@
    "3": "没有次数了"
   },
   "name": "sc_homeboss_attack",
+  "ok": 1,
   "proto": 15705
  },
  "15709": {
@@ -1487,6 +1693,7 @@
    "3": "购买次数到达上限"
   },
   "name": "sc_homeboss_buy_times",
+  "ok": 1,
   "proto": 15709
  },
  "15711": {
@@ -1494,6 +1701,7 @@
    "0": "获得%s*%d"
   },
   "name": "sc_home_boss_get_reward",
+  "ok": 1,
   "proto": 15711
  },
  "15808": {
@@ -1503,6 +1711,7 @@
    "4": "对应阶段未开启"
   },
   "name": "sc_payGuid_seven_period_info",
+  "ok": 1,
   "proto": 15808
  },
  "15811": {
@@ -1514,6 +1723,7 @@
    "6": "钻石不足"
   },
   "name": "sc_payGuide_seven_draw",
+  "ok": 1,
   "proto": 15811
  },
  "15901": {
@@ -1522,6 +1732,7 @@
    "4": "数据同步中"
   },
   "name": "sc_familycross_info",
+  "ok": 1,
   "proto": 15901
  },
  "15903": {
@@ -1534,6 +1745,7 @@
    "6": "不在报名时间内"
   },
   "name": "sc_familycross_sign",
+  "ok": 1,
   "proto": 15903
  },
  "15907": {
@@ -1545,6 +1757,7 @@
    "6": "权限不足"
   },
   "name": "sc_familycross_display",
+  "ok": 1,
   "proto": 15907
  },
  "15933": {
@@ -1552,6 +1765,7 @@
    "0": "阿努比斯之门开启了，请尽快参战"
   },
   "name": "sc_familycross_self_info",
+  "ok": 1,
   "proto": 15933
  },
  "15935": {
@@ -1562,6 +1776,7 @@
    "5": "未达到目的地"
   },
   "name": "sc_familycross_drive_car",
+  "ok": 1,
   "proto": 15935
  },
  "15937": {
@@ -1572,6 +1787,7 @@
    "6": "飞机被禁锢,不能移动"
   },
   "name": "sc_familycross_move",
+  "ok": 1,
   "proto": 15937
  },
  "15941": {
@@ -1579,6 +1795,7 @@
    "0": "同一个传送门只能进入我方一艘航母"
   },
   "name": "sc_familycross_city_dtl",
+  "ok": 1,
   "proto": 15941
  },
  "15951": {
@@ -1588,6 +1805,7 @@
    "4": "没在这个岛屿"
   },
   "name": "sc_familycross_ne_driver",
+  "ok": 1,
   "proto": 15951
  },
  "15954": {
@@ -1598,6 +1816,7 @@
    "5": "没在这个岛屿"
   },
   "name": "sc_familycross_drive_car_stop",
+  "ok": 1,
   "proto": 15954
  },
  "15956": {
@@ -1607,6 +1826,7 @@
    "4": "已到达目的地"
   },
   "name": "sc_familycross_mov_stop",
+  "ok": 1,
   "proto": 15956
  },
  "15958": {
@@ -1617,6 +1837,7 @@
    "6": "飞机被禁锢,不能移动"
   },
   "name": "sc_familycross_mov_back",
+  "ok": 1,
   "proto": 15958
  },
  "15960": {
@@ -1625,6 +1846,7 @@
    "3": "钻石不足"
   },
   "name": "sc_familycross_reborn",
+  "ok": 1,
   "proto": 15960
  },
  "15983": {
@@ -1636,6 +1858,7 @@
    "6": "已是驾驶员"
   },
   "name": "sc_familycross_be_driver2",
+  "ok": 1,
   "proto": 15983
  },
  "15987": {
@@ -1654,6 +1877,7 @@
    "other": "对方在岛屿内无法使用传送"
   },
   "name": "sc_familycross_use_plane_skill",
+  "ok": 0,
   "proto": 15987
  },
  "16143": {
@@ -1663,6 +1887,7 @@
    "4": "该训练师已在别的队伍"
   },
   "name": "sc_tasklink_invite",
+  "ok": 1,
   "proto": 16143
  },
  "16146": {
@@ -1672,6 +1897,7 @@
    "4": "队伍已满"
   },
   "name": "sc_tasklink_accept_invite",
+  "ok": 1,
   "proto": 16146
  },
  "16303": {
@@ -1679,6 +1905,7 @@
    "1": "体力不足"
   },
   "name": "sc_xbattle_challenge",
+  "ok": 0,
   "proto": 16303
  },
  "16305": {
@@ -1688,6 +1915,7 @@
    "other": "错误"
   },
   "name": "sc_xbattle_raid",
+  "ok": 1,
   "proto": 16305
  },
  "16312": {
@@ -1697,6 +1925,7 @@
    "4": "次数不足"
   },
   "name": "sc_xbattle_buy_quick",
+  "ok": 1,
   "proto": 16312
  },
  "16314": {
@@ -1704,6 +1933,7 @@
    "other": "未完成所有目标"
   },
   "name": "sc_xbattle_get_pass_reward",
+  "ok": 1,
   "proto": 16314
  },
  "16324": {
@@ -1714,6 +1944,7 @@
    "6": "体力不足"
   },
   "name": "sc_xbattle_challenge_boss",
+  "ok": 1,
   "proto": 16324
  },
  "16403": {
@@ -1725,6 +1956,7 @@
    "6": "钻石不足"
   },
   "name": "sc_maintask_draw",
+  "ok": 1,
   "proto": 16403
  },
  "16508": {
@@ -1734,6 +1966,7 @@
    "3": "失败，不在领取时间段内！"
   },
   "name": "sc_treasurebowl_draw",
+  "ok": 1,
   "proto": 16508
  },
  "16604": {
@@ -1744,6 +1977,7 @@
    "5": "不存在的训练师职业"
   },
   "name": "sc_trainerprof_uplevel",
+  "ok": 1,
   "proto": 16604
  },
  "16654": {
@@ -1754,6 +1988,7 @@
    "4": "满级"
   },
   "name": "sc_trainerProf_battle_uplevel",
+  "ok": 1,
   "proto": 16654
  },
  "16705": {
@@ -1761,6 +1996,7 @@
    "2": "钻石不足"
   },
   "name": "sc_dojangrank_buy",
+  "ok": 1,
   "proto": 16705
  },
  "16712": {
@@ -1768,6 +2004,7 @@
    "3": "排行榜已更新，请重新选择"
   },
   "name": "sc_dojangrank_fight",
+  "ok": 1,
   "proto": 16712
  },
  "16716": {
@@ -1775,6 +2012,7 @@
    "2": "战报已经过期"
   },
   "name": "sc_dojangrank_replay_detail",
+  "ok": 1,
   "proto": 16716
  },
  "16745": {
@@ -1783,6 +2021,7 @@
    "2": "钻石不足"
   },
   "name": "sc_dojangrank_world_buy",
+  "ok": 1,
   "proto": 16745
  },
  "16748": {
@@ -1790,6 +2029,7 @@
    "2": "钻石不足"
   },
   "name": "sc_dojangrank_world_refresh_enemy",
+  "ok": 1,
   "proto": 16748
  },
  "16752": {
@@ -1798,6 +2038,7 @@
    "5": "发起挑战失败，挑战次数不足"
   },
   "name": "sc_dojangrank_world_fight",
+  "ok": 1,
   "proto": 16752
  },
  "16756": {
@@ -1805,6 +2046,7 @@
    "2": "战报已经过期"
   },
   "name": "sc_dojangrank_world_replay_detail",
+  "ok": 1,
   "proto": 16756
  },
  "16803": {
@@ -1812,6 +2054,7 @@
    "other": "获取培育信息失败"
   },
   "name": "sc_trainerRear_info",
+  "ok": 1,
   "proto": 16803
  },
  "16806": {
@@ -1819,6 +2062,7 @@
    "other": "培育器放入材料失败：error %d"
   },
   "name": "sc_trainerRear_insert",
+  "ok": 1,
   "proto": 16806
  },
  "16808": {
@@ -1826,6 +2070,7 @@
    "other": "收取失败：error %d"
   },
   "name": "sc_trainerRear_mature",
+  "ok": 1,
   "proto": 16808
  },
  "16810": {
@@ -1833,6 +2078,7 @@
    "other": "加速失败：error %d"
   },
   "name": "sc_trainerRear_accelerate",
+  "ok": 1,
   "proto": 16810
  },
  "16904": {
@@ -1840,6 +2086,7 @@
    "other": "已经签到过"
   },
   "name": "sc_dSign_sign",
+  "ok": 1,
   "proto": 16904
  },
  "16906": {
@@ -1848,6 +2095,7 @@
    "3": "已经补签过"
   },
   "name": "sc_dSign_reSign",
+  "ok": 1,
   "proto": 16906
  },
  "16910": {
@@ -1857,6 +2105,7 @@
    "4": "签到天数不足最低奖励"
   },
   "name": "sc_dSign_get_monReward",
+  "ok": 1,
   "proto": 16910
  },
  "16912": {
@@ -1864,6 +2113,7 @@
    "2": "已经签到过"
   },
   "name": "sc_dSign_mark_mon",
+  "ok": 1,
   "proto": 16912
  },
  "16914": {
@@ -1871,6 +2121,7 @@
    "other": "次数不足"
   },
   "name": "sc_dSign_draw",
+  "ok": 1,
   "proto": 16914
  },
  "17001": {
@@ -1883,6 +2134,7 @@
    "6": "未知错误"
   },
   "name": "sc_buddy_partner_insert",
+  "ok": 1,
   "proto": 17001
  },
  "17003": {
@@ -1896,6 +2148,7 @@
    "7": "已存在同类型精灵"
   },
   "name": "sc_buddy_partner_insert_batch",
+  "ok": 1,
   "proto": 17003
  },
  "17005": {
@@ -1905,6 +2158,7 @@
    "3": "取出的宠物不存在"
   },
   "name": "sc_buddy_partner_remove",
+  "ok": 1,
   "proto": 17005
  },
  "17007": {
@@ -1913,13 +2167,23 @@
    "3": "没有可放入的精灵"
   },
   "name": "sc_buddy_partner_opt",
+  "ok": 1,
   "proto": 17007
+ },
+ "17103": {
+  "code": {
+   "other": "%d"
+  },
+  "name": "sc_consumerank_list",
+  "ok": 0,
+  "proto": 17103
  },
  "17207": {
   "code": {
    "3": "%d"
   },
   "name": "sc_mbattle_do",
+  "ok": 1,
   "proto": 17207
  },
  "17307": {
@@ -1929,6 +2193,7 @@
    "3": "任务未完成"
   },
   "name": "sc_springfestival_recharge_task_draw",
+  "ok": 1,
   "proto": 17307
  },
  "17407": {
@@ -1940,6 +2205,7 @@
    "7": "不能挑战同一工会的资源点"
   },
   "name": "sc_mineisland_attack",
+  "ok": 1,
   "proto": 17407
  },
  "17504": {
@@ -1951,6 +2217,7 @@
    "6": "失败，材料不足"
   },
   "name": "sc_gercultivate_eat",
+  "ok": 1,
   "proto": 17504
  },
  "17804": {
@@ -1967,6 +2234,7 @@
    "9": "失败，系别技能书与精灵系别不符"
   },
   "name": "sc_gerfeature_select",
+  "ok": 1,
   "proto": 17804
  },
  "17906": {
@@ -1976,6 +2244,7 @@
    "3": "失败，不在领取时间段内！"
   },
   "name": "sc_treasurebowl2_draw",
+  "ok": 1,
   "proto": 17906
  },
  "18003": {
@@ -1987,6 +2256,7 @@
    "7": "上阵精灵已达到可上阵上限"
   },
   "name": "sc_largefight_ger_stand_up",
+  "ok": 1,
   "proto": 18003
  },
  "18005": {
@@ -1996,6 +2266,7 @@
    "4": "这是您最后的一只上阵精灵，不能将它下阵哦！"
   },
   "name": "sc_largefight_ger_unload",
+  "ok": 1,
   "proto": 18005
  },
  "18007": {
@@ -2007,6 +2278,7 @@
    "7": "上阵精灵已达到可上阵上限"
   },
   "name": "sc_largefight_ger_move_pos",
+  "ok": 1,
   "proto": 18007
  },
  "18012": {
@@ -2022,6 +2294,7 @@
    "9": "该精灵不能穿戴专属装备"
   },
   "name": "sc_largefight_item_up_equip",
+  "ok": 1,
   "proto": 18012
  },
  "18016": {
@@ -2033,6 +2306,7 @@
    "6": "专属宝石不能被穿戴"
   },
   "name": "sc_largefight_diamond_equip",
+  "ok": 1,
   "proto": 18016
  },
  "18019": {
@@ -2043,6 +2317,7 @@
    "5": "已经穿戴了相同类型的宝石"
   },
   "name": "sc_largefight_diamond_down_equip",
+  "ok": 1,
   "proto": 18019
  },
  "18023": {
@@ -2050,6 +2325,7 @@
    "1": "购买成功"
   },
   "name": "sc_largefight_buy_times",
+  "ok": 1,
   "proto": 18023
  },
  "18027": {
@@ -2058,6 +2334,7 @@
    "4": "对手已刷新"
   },
   "name": "sc_largefight_fight",
+  "ok": 1,
   "proto": 18027
  },
  "18031": {
@@ -2065,6 +2342,7 @@
    "other": "战报已经过期"
   },
   "name": "sc_largefight_record_detail",
+  "ok": 1,
   "proto": 18031
  },
  "18103": {
@@ -2075,6 +2353,7 @@
    "5": "材料不足"
   },
   "name": "sc_formationequip_refine_attr",
+  "ok": 1,
   "proto": 18103
  },
  "18106": {
@@ -2083,6 +2362,7 @@
    "3": "该物品没在洗练状态"
   },
   "name": "sc_formationequip_confirm_attr",
+  "ok": 1,
   "proto": 18106
  },
  "18203": {
@@ -2092,6 +2372,7 @@
    "4": "次数已消耗完"
   },
   "name": "sc_recyclebox_recycle",
+  "ok": 1,
   "proto": 18203
  },
  "18401": {
@@ -2102,6 +2383,7 @@
    "other": "未知错误"
   },
   "name": "sc_ger2_unlimitlevel_up",
+  "ok": 1,
   "proto": 18401
  },
  "18405": {
@@ -2109,14 +2391,17 @@
    "3": "未找到所指定的道具"
   },
   "name": "sc_ger2_gerexpmachine_operate",
+  "ok": 1,
   "proto": 18405
  },
  "18505": {
   "code": {
    "0": "获得积分：%d",
+   "1": "获得积分：%d",
    "2": "所选资源不够"
   },
   "name": "sc_titleboss_donate",
+  "ok": 1,
   "proto": 18505
  },
  "18507": {
@@ -2125,6 +2410,7 @@
    "other": "失败"
   },
   "name": "sc_titleboss_qte",
+  "ok": 0,
   "proto": 18507
  },
  "18509": {
@@ -2132,6 +2418,7 @@
    "1": "成功"
   },
   "name": "sc_titleboss_reward",
+  "ok": 1,
   "proto": 18509
  },
  "18583": {
@@ -2141,6 +2428,7 @@
    "4": "已有激活中折扣卷"
   },
   "name": "sc_titleboss_discount_ticket_active",
+  "ok": 1,
   "proto": 18583
  },
  "18611": {
@@ -2150,6 +2438,7 @@
    "other": "这是您最后的一只上阵精灵，不能将它下阵哦！"
   },
   "name": "sc_alphaGer_down_fight",
+  "ok": 0,
   "proto": 18611
  },
  "18617": {
@@ -2157,6 +2446,7 @@
    "1": "突破成功"
   },
   "name": "sc_alphaGer_break",
+  "ok": 1,
   "proto": 18617
  },
  "18707": {
@@ -2165,6 +2455,7 @@
    "2": "没有该装备"
   },
   "name": "sc_alphaEquip_inlay_diamond",
+  "ok": 0,
   "proto": 18707
  },
  "18709": {
@@ -2177,6 +2468,7 @@
    "6": "同名迷你伙伴不可重复上阵，请重新选择"
   },
   "name": "sc_alphaEquip_up_equip",
+  "ok": 0,
   "proto": 18709
  },
  "18715": {
@@ -2188,6 +2480,7 @@
    "other": "失败"
   },
   "name": "sc_alphaEquip_reinforce_diamond",
+  "ok": 1,
   "proto": 18715
  },
  "18803": {
@@ -2198,6 +2491,7 @@
    "4": "已经报名"
   },
   "name": "sc_idolking_sign",
+  "ok": 1,
   "proto": 18803
  },
  "18811": {
@@ -2208,6 +2502,7 @@
    "4": "需等级达100或VIP等级达2级，方可领取"
   },
   "name": "sc_idolking_get_luckybag",
+  "ok": 1,
   "proto": 18811
  },
  "18813": {
@@ -2219,6 +2514,7 @@
    "5": "失败,不能给未上榜的玩家赠送"
   },
   "name": "sc_idolking_send_luckybag",
+  "ok": 1,
   "proto": 18813
  },
  "18815": {
@@ -2229,6 +2525,7 @@
    "5": "消息发送过于频繁"
   },
   "name": "sc_idolking_notice",
+  "ok": 1,
   "proto": 18815
  },
  "18819": {
@@ -2236,6 +2533,7 @@
    "0": "没有搜索到玩家"
   },
   "name": "sc_idolking_research",
+  "ok": 1,
   "proto": 18819
  },
  "18829": {
@@ -2243,6 +2541,7 @@
    "other": "玩家未报名，无参赛信息"
   },
   "name": "sc_idolking_detail",
+  "ok": 1,
   "proto": 18829
  },
  "18908": {
@@ -2250,6 +2549,7 @@
    "0": "没有找到你搜索的团队"
   },
   "name": "sc_pdd_search_team",
+  "ok": 1,
   "proto": 18908
  },
  "19015": {
@@ -2260,6 +2560,7 @@
    "4": "资源不足"
   },
   "name": "sc_farmerBattle_area_do",
+  "ok": 1,
   "proto": 19015
  },
  "19023": {
@@ -2268,6 +2569,7 @@
    "2": "没有阵营"
   },
   "name": "sc_farmerBattle_steal",
+  "ok": 0,
   "proto": 19023
  },
  "19025": {
@@ -2277,6 +2579,7 @@
    "3": "钻石不足"
   },
   "name": "sc_farmerBattle_buy_energy",
+  "ok": 1,
   "proto": 19025
  },
  "19117": {
@@ -2285,6 +2588,7 @@
    "other": "熔炼失败！"
   },
   "name": "sc_magicFurnace_do",
+  "ok": 1,
   "proto": 19117
  },
  "19119": {
@@ -2292,6 +2596,7 @@
    "2": "次数不足！"
   },
   "name": "sc_magicFurnace_box",
+  "ok": 1,
   "proto": 19119
  },
  "19205": {
@@ -2300,6 +2605,7 @@
    "3": "不在活动时间"
   },
   "name": "sc_foodie_start",
+  "ok": 1,
   "proto": 19205
  },
  "19207": {
@@ -2307,6 +2613,7 @@
    "other": "不在游戏时间内"
   },
   "name": "sc_foodie_eat",
+  "ok": 1,
   "proto": 19207
  },
  "19214": {
@@ -2314,6 +2621,7 @@
    "other": "任务还没有完成"
   },
   "name": "sc_foodie_commit_task",
+  "ok": 1,
   "proto": 19214
  },
  "19216": {
@@ -2323,6 +2631,7 @@
    "3": "钻石不足"
   },
   "name": "sc_foodie_buy_count",
+  "ok": 1,
   "proto": 19216
  },
  "19305": {
@@ -2332,6 +2641,7 @@
    "other": "兑换失败！"
   },
   "name": "sc_goldenminer_exchange",
+  "ok": 1,
   "proto": 19305
  },
  "19307": {
@@ -2342,6 +2652,7 @@
    "other": "匹配失败!"
   },
   "name": "sc_goldenminer_startmatch",
+  "ok": 1,
   "proto": 19307
  },
  "19323": {
@@ -2350,6 +2661,7 @@
    "2": "任务未完成!"
   },
   "name": "sc_goldenminer_commit_task",
+  "ok": 1,
   "proto": 19323
  },
  "19406": {
@@ -2360,6 +2672,7 @@
    "4": "房间满员"
   },
   "name": "sc_chat_enter",
+  "ok": 1,
   "proto": 19406
  },
  "19420": {
@@ -2368,6 +2681,7 @@
    "other": "失败"
   },
   "name": "sc_chat_common",
+  "ok": 1,
   "proto": 19420
  },
  "19421": {
@@ -2375,6 +2689,7 @@
    "1": "成功"
   },
   "name": "sc_chat_common_click",
+  "ok": 1,
   "proto": 19421
  },
  "19508": {
@@ -2386,6 +2701,7 @@
    "6": "等级或VIP不足"
   },
   "name": "sc_luckyPoints_startMatch",
+  "ok": 1,
   "proto": 19508
  },
  "19510": {
@@ -2394,6 +2710,7 @@
    "2": "匹配超时"
   },
   "name": "sc_luckyPoints_cancelMatch",
+  "ok": 1,
   "proto": 19510
  },
  "19516": {
@@ -2404,6 +2721,7 @@
    "4": "已达到最大上限"
   },
   "name": "sc_luckyPoints_exchange",
+  "ok": 1,
   "proto": 19516
  },
  "19522": {
@@ -2411,6 +2729,7 @@
    "2": "任务还未完成"
   },
   "name": "sc_luckyPoints_commit_task",
+  "ok": 1,
   "proto": 19522
  },
  "19533": {
@@ -2424,6 +2743,7 @@
    "8": "对方消息列表已满"
   },
   "name": "sc_luckyPoints_invite",
+  "ok": 1,
   "proto": 19533
  },
  "19535": {
@@ -2431,6 +2751,7 @@
    "2": "服务器繁忙，稍后再试"
   },
   "name": "sc_luckyPoints_gaming_team",
+  "ok": 1,
   "proto": 19535
  },
  "19538": {
@@ -2439,6 +2760,7 @@
    "3": "入场券不足"
   },
   "name": "sc_luckyPoints_join",
+  "ok": 1,
   "proto": 19538
  },
  "19540": {
@@ -2452,6 +2774,7 @@
    "9": "对方已经在战斗中"
   },
   "name": "sc_luckyPoints_answer",
+  "ok": 1,
   "proto": 19540
  },
  "19542": {
@@ -2461,6 +2784,7 @@
    "4": "格子不相邻"
   },
   "name": "sc_luckyPoints_roll",
+  "ok": 1,
   "proto": 19542
  },
  "19603": {
@@ -2468,6 +2792,7 @@
    "other": "活动时间已过！"
   },
   "name": "sc_comeback_info",
+  "ok": 1,
   "proto": 19603
  },
  "19613": {
@@ -2475,6 +2800,7 @@
    "other": "活动时间已过！"
   },
   "name": "sc_comeback_checknode_info",
+  "ok": 1,
   "proto": 19613
  },
  "19707": {
@@ -2483,6 +2809,7 @@
    "other": "领取失败"
   },
   "name": "sc_candy_gain",
+  "ok": 1,
   "proto": 19707
  },
  "19712": {
@@ -2491,6 +2818,7 @@
    "other": "领取失败"
   },
   "name": "sc_candy_gainrich",
+  "ok": 1,
   "proto": 19712
  },
  "19717": {
@@ -2499,6 +2827,7 @@
    "other": "兑换失败！"
   },
   "name": "sc_candy_exchange",
+  "ok": 1,
   "proto": 19717
  },
  "19723": {
@@ -2507,6 +2836,7 @@
    "other": "发放失败"
   },
   "name": "sc_candy_sendrich",
+  "ok": 1,
   "proto": 19723
  },
  "19816": {
@@ -2517,6 +2847,7 @@
    "4": "没有这个精灵"
   },
   "name": "sc_medal_wear",
+  "ok": 0,
   "proto": 19816
  },
  "19818": {
@@ -2525,6 +2856,7 @@
    "2": "该徽章不能转换"
   },
   "name": "sc_medal_trans",
+  "ok": 0,
   "proto": 19818
  },
  "19920": {
@@ -2534,6 +2866,7 @@
    "2": "道具不足!"
   },
   "name": "sc_mirageRank_buyTimes",
+  "ok": 1,
   "proto": 19920
  },
  "19922": {
@@ -2542,6 +2875,7 @@
    "1": "点击过快，请稍后再试"
   },
   "name": "sc_mirageRank_refresh",
+  "ok": 1,
   "proto": 19922
  },
  "19924": {
@@ -2552,6 +2886,7 @@
    "4": "不能挑战自己！"
   },
   "name": "sc_mirageRank_fight",
+  "ok": 0,
   "proto": 19924
  },
  "19929": {
@@ -2560,6 +2895,7 @@
    "1": "领取失败！"
   },
   "name": "sc_mirageRank_drawTask",
+  "ok": 1,
   "proto": 19929
  },
  "20105": {
@@ -2567,6 +2903,7 @@
    "0": "获得%s*%lld "
   },
   "name": "sc_task_operate",
+  "ok": 1,
   "proto": 20105
  },
  "20233": {
@@ -2575,6 +2912,7 @@
    "2": "未知异常"
   },
   "name": "sc_homestead_compose",
+  "ok": 0,
   "proto": 20233
  },
  "20310": {
@@ -2583,6 +2921,7 @@
    "other": "兑换失败！"
   },
   "name": "sc_discount_exchange",
+  "ok": 1,
   "proto": 20310
  },
  "20315": {
@@ -2591,6 +2930,7 @@
    "other": "兑换失败！"
   },
   "name": "sc_discount_pay_activity",
+  "ok": 1,
   "proto": 20315
  },
  "20404": {
@@ -2598,6 +2938,7 @@
    "4": "抢购活动已经结束"
   },
   "name": "sc_panicbuy_once",
+  "ok": 1,
   "proto": 20404
  },
  "20501": {
@@ -2607,6 +2948,7 @@
    "4": "玩家已经组队"
   },
   "name": "sc_generalteam_create",
+  "ok": 1,
   "proto": 20501
  },
  "20503": {
@@ -2618,6 +2960,7 @@
    "5": "被邀请玩家已经存在组队"
   },
   "name": "sc_generalteam_invite",
+  "ok": 0,
   "proto": 20503
  },
  "20506": {
@@ -2628,6 +2971,7 @@
    "7": "邀请人没有权限"
   },
   "name": "sc_generalteam_invite_response",
+  "ok": 1,
   "proto": 20506
  },
  "20511": {
@@ -2636,6 +2980,7 @@
    "3": "没有离开的权限"
   },
   "name": "sc_generalteam_leaveteam",
+  "ok": 1,
   "proto": 20511
  },
  "20513": {
@@ -2645,6 +2990,7 @@
    "3": "玩家没有解散队伍权限"
   },
   "name": "sc_generalteam_disbandteam",
+  "ok": 1,
   "proto": 20513
  },
  "20515": {
@@ -2656,6 +3002,7 @@
    "6": "操作间隔"
   },
   "name": "sc_generalteam_kick",
+  "ok": 1,
   "proto": 20515
  },
  "20517": {
@@ -2669,6 +3016,7 @@
    "8": "当前阶段不能够更改权限"
   },
   "name": "sc_generalteam_change_authority",
+  "ok": 1,
   "proto": 20517
  },
  "20519": {
@@ -2679,6 +3027,7 @@
    "5": "消息发送过于频繁"
   },
   "name": "sc_generalteam_talk",
+  "ok": 1,
   "proto": 20519
  },
  "20524": {
@@ -2690,6 +3039,7 @@
    "7": "新旧队伍类型一致"
   },
   "name": "sc_generalteam_change_teamtype",
+  "ok": 1,
   "proto": 20524
  },
  "20601": {
@@ -2701,6 +3051,7 @@
    "6": "觉醒材料不足"
   },
   "name": "sc_awake_ger",
+  "ok": 1,
   "proto": 20601
  },
  "20603": {
@@ -2710,6 +3061,7 @@
    "4": "重置材料不足"
   },
   "name": "sc_awake_recast_ger",
+  "ok": 1,
   "proto": 20603
  },
  "20605": {
@@ -2720,6 +3072,7 @@
    "5": "系统异常"
   },
   "name": "sc_awake_exchange_skill",
+  "ok": 1,
   "proto": 20605
  },
  "20608": {
@@ -2730,6 +3083,7 @@
    "5": "系统异常"
   },
   "name": "sc_awake_cancel_skill",
+  "ok": 1,
   "proto": 20608
  },
  "20803": {
@@ -2739,6 +3093,7 @@
    "other": "未知错误"
   },
   "name": "sc_home_build",
+  "ok": 1,
   "proto": 20803
  },
  "20805": {
@@ -2746,6 +3101,7 @@
    "other": "升级失败"
   },
   "name": "sc_home_up_stage",
+  "ok": 1,
   "proto": 20805
  },
  "20825": {
@@ -2754,6 +3110,7 @@
    "other": "兑换失败"
   },
   "name": "sc_home_exchange",
+  "ok": 1,
   "proto": 20825
  },
  "20901": {
@@ -2764,6 +3121,7 @@
    "4": "性别不同"
   },
   "name": "sc_skin_compose",
+  "ok": 0,
   "proto": 20901
  },
  "20903": {
@@ -2776,6 +3134,7 @@
    "6": "没有该属性"
   },
   "name": "sc_skin_activate",
+  "ok": 0,
   "proto": 20903
  },
  "20905": {
@@ -2785,6 +3144,7 @@
    "2": "错误"
   },
   "name": "sc_skin_equip",
+  "ok": 1,
   "proto": 20905
  },
  "20907": {
@@ -2793,6 +3153,7 @@
    "1": "您没有装备该皮肤"
   },
   "name": "sc_skin_equip_down",
+  "ok": 1,
   "proto": 20907
  },
  "20920": {
@@ -2803,6 +3164,7 @@
    "4": "已经使用了永久解锁"
   },
   "name": "sc_skin_damage_skin_active",
+  "ok": 0,
   "proto": 20920
  },
  "21011": {
@@ -2814,6 +3176,7 @@
    "other": "您退出了双子的匹配队列"
   },
   "name": "sc_match_room_exit",
+  "ok": 1,
   "proto": 21011
  },
  "21203": {
@@ -2821,6 +3184,7 @@
    "2": "获取排位赛布阵信息失败"
   },
   "name": "sc_doublematch_lineup",
+  "ok": 1,
   "proto": 21203
  },
  "21208": {
@@ -2830,6 +3194,7 @@
    "4": "提交布阵数据不合法"
   },
   "name": "sc_doublematch_update_lineup",
+  "ok": 1,
   "proto": 21208
  },
  "21211": {
@@ -2842,6 +3207,7 @@
    "8": "您的队伍人数不满足排位赛要求"
   },
   "name": "sc_doublematch_sign",
+  "ok": 1,
   "proto": 21211
  },
  "21213": {
@@ -2851,6 +3217,7 @@
    "3": "没有权限"
   },
   "name": "sc_doublematch_cancel",
+  "ok": 0,
   "proto": 21213
  },
  "21215": {
@@ -2861,6 +3228,7 @@
    "other": "已达到购买上限"
   },
   "name": "sc_doublematch_times_buy",
+  "ok": 1,
   "proto": 21215
  },
  "21223": {
@@ -2868,6 +3236,7 @@
    "other": "暂无战报"
   },
   "name": "sc_doublematch_record_list",
+  "ok": 1,
   "proto": 21223
  },
  "21225": {
@@ -2876,6 +3245,7 @@
    "other": "请求失败"
   },
   "name": "sc_doublematch_replay",
+  "ok": 1,
   "proto": 21225
  },
  "21301": {
@@ -2886,6 +3256,7 @@
    "5": "填充的对应经验需要消耗的材料不足"
   },
   "name": "sc_crystal_uplevel",
+  "ok": 1,
   "proto": 21301
  },
  "21303": {
@@ -2897,14 +3268,18 @@
    "6": "填充的对应升品经验需要的材料不足"
   },
   "name": "sc_crystal_uprank",
+  "ok": 1,
   "proto": 21303
  },
  "21501": {
   "code": {
+   "21": "%d",
    "22": "队伍中有成员处于挂机惩罚中",
-   "8": "%d"
+   "8": "%d",
+   "other": "%d"
   },
   "name": "sc_conquerisland_sign",
+  "ok": 0,
   "proto": 21501
  },
  "21514": {
@@ -2912,6 +3287,7 @@
    "6": "飞机被禁锢,不能移动"
   },
   "name": "sc_conquerisland_move",
+  "ok": 1,
   "proto": 21514
  },
  "21544": {
@@ -2930,6 +3306,7 @@
    "other": "对方在岛屿内无法使用传送"
   },
   "name": "sc_conquerisland_use_plane_skill",
+  "ok": 0,
   "proto": 21544
  },
  "21604": {
@@ -2941,6 +3318,7 @@
    "6": "专属宝石不能被穿戴"
   },
   "name": "sc_diamond_equip",
+  "ok": 1,
   "proto": 21604
  },
  "21606": {
@@ -2951,6 +3329,7 @@
    "5": "已经穿戴了相同类型的宝石"
   },
   "name": "sc_diamond_demount",
+  "ok": 1,
   "proto": 21606
  },
  "21608": {
@@ -2958,7 +3337,24 @@
    "other": "不存在对应技能宝石"
   },
   "name": "sc_diamond_demount_multi",
+  "ok": 1,
   "proto": 21608
+ },
+ "21613": {
+  "code": {
+   "other": "%d"
+  },
+  "name": "sc_diamond_holygrail_sacrifice",
+  "ok": 1,
+  "proto": 21613
+ },
+ "21615": {
+  "code": {
+   "other": "%d"
+  },
+  "name": "sc_diamond_holygrail_uplevel",
+  "ok": 1,
+  "proto": 21615
  },
  "21722": {
   "code": {
@@ -2966,20 +3362,48 @@
    "3": "该部位已经训练到了最高状态"
   },
   "name": "sc_balancetrainer_levelup",
+  "ok": 1,
   "proto": 21722
+ },
+ "21803": {
+  "code": {
+   "other": "抛竿失败，错误%d"
+  },
+  "name": "sc_fishing_rod_open",
+  "ok": 0,
+  "proto": 21803
  },
  "21805": {
   "code": {
    "2": "鱼篓已满"
   },
   "name": "sc_fishing_rod_close",
+  "ok": 1,
   "proto": 21805
+ },
+ "21811": {
+  "code": {
+   "other": "升级失败，错误%d"
+  },
+  "name": "sc_fishing_upgrade_tool",
+  "ok": 0,
+  "proto": 21811
+ },
+ "21819": {
+  "code": {
+   "other": "切换鱼竿失败，错误%d"
+  },
+  "name": "sc_fishing_change_skin",
+  "ok": 0,
+  "proto": 21819
  },
  "21905": {
   "code": {
-   "0": "投喂失败，错误%d"
+   "0": "投喂失败，错误%d",
+   "other": "投喂失败，错误%d"
   },
   "name": "sc_cooking_feed",
+  "ok": 0,
   "proto": 21905
  },
  "22017": {
@@ -2991,6 +3415,7 @@
    "5": "活动已结束"
   },
   "name": "sc_anniversary4_shop_buy",
+  "ok": 1,
   "proto": 22017
  },
  "22207": {
@@ -2998,7 +3423,16 @@
    "2": "战力未达到该层的开启条件"
   },
   "name": "sc_practiceland_challenge_level",
+  "ok": 1,
   "proto": 22207
+ },
+ "22313": {
+  "code": {
+   "4": "task%d"
+  },
+  "name": "sc_petRaise_upgrade_info",
+  "ok": 1,
+  "proto": 22313
  },
  "22403": {
   "code": {
@@ -3007,6 +3441,7 @@
    "4": "当日抽卡/探宝/开箱/祈祷/投币 次数已达上限(每日0点重置)!"
   },
   "name": "sc_festival2019_draw",
+  "ok": 0,
   "proto": 22403
  },
  "22405": {
@@ -3015,6 +3450,7 @@
    "2": "需要的材料不足"
   },
   "name": "sc_festival2019_exchange",
+  "ok": 0,
   "proto": 22405
  },
  "22509": {
@@ -3023,6 +3459,7 @@
    "2": "钻石不足！"
   },
   "name": "sc_extremeFight_buyCount",
+  "ok": 0,
   "proto": 22509
  },
  "22517": {
@@ -3031,6 +3468,7 @@
    "1": "未到可刷新时间！"
   },
   "name": "sc_extremeFight_refreshMirror",
+  "ok": 1,
   "proto": 22517
  },
  "22603": {
@@ -3038,6 +3476,7 @@
    "3": "当日抽卡/探宝/开箱/祈祷/投币 次数已达上限(每日0点重置)!"
   },
   "name": "sc_vendingMachine_buy",
+  "ok": 1,
   "proto": 22603
  },
  "22714": {
@@ -3051,6 +3490,7 @@
    "other": "申请入团失败"
   },
   "name": "sc_friendshipCompetition_join",
+  "ok": 0,
   "proto": 22714
  },
  "22737": {
@@ -3059,6 +3499,7 @@
    "other": "法阵已经开启"
   },
   "name": "sc_friendshipCompetition_boss_open",
+  "ok": 0,
   "proto": 22737
  },
  "22741": {
@@ -3068,6 +3509,7 @@
    "3": "操作失败，稍后再试！"
   },
   "name": "sc_friendshipCompetition_boss_fight",
+  "ok": 0,
   "proto": 22741
  },
  "22743": {
@@ -3076,6 +3518,7 @@
    "2": "操作失败，稍后再试！"
   },
   "name": "sc_friendshipCompetition_boss_box",
+  "ok": 0,
   "proto": 22743
  },
  "22759": {
@@ -3085,6 +3528,7 @@
    "2": "条件未达成"
   },
   "name": "sc_friendshipCompetition_camp_unlock",
+  "ok": 1,
   "proto": 22759
  },
  "22761": {
@@ -3095,6 +3539,7 @@
    "3": "条件未达成"
   },
   "name": "sc_friendshipCompetition_plant_buy",
+  "ok": 1,
   "proto": 22761
  },
  "22763": {
@@ -3104,6 +3549,7 @@
    "2": "条件未达成"
   },
   "name": "sc_friendshipCompetition_camp_plant_manure",
+  "ok": 1,
   "proto": 22763
  },
  "22765": {
@@ -3112,6 +3558,7 @@
    "1": "没有虫"
   },
   "name": "sc_friendshipCompetition_camp_plant_worm",
+  "ok": 1,
   "proto": 22765
  },
  "22767": {
@@ -3120,6 +3567,7 @@
    "1": "还未成熟"
   },
   "name": "sc_friendshipCompetition_camp_plant_gain",
+  "ok": 1,
   "proto": 22767
  },
  "22769": {
@@ -3129,6 +3577,7 @@
    "2": "条件未达成"
   },
   "name": "sc_friendshipCompetition_camp_animal_buy",
+  "ok": 1,
   "proto": 22769
  },
  "22774": {
@@ -3138,6 +3587,7 @@
    "2": "未解锁"
   },
   "name": "sc_friendshipCompetition_camp_animal_go",
+  "ok": 1,
   "proto": 22774
  },
  "22776": {
@@ -3146,6 +3596,7 @@
    "1": "探险未结束"
   },
   "name": "sc_friendshipCompetition_camp_animal_gain",
+  "ok": 1,
   "proto": 22776
  },
  "22778": {
@@ -3155,6 +3606,7 @@
    "2": "条件未达成"
   },
   "name": "sc_friendshipCompetition_camp_update",
+  "ok": 1,
   "proto": 22778
  },
  "22782": {
@@ -3164,6 +3616,7 @@
    "2": "没有该帐篷"
   },
   "name": "sc_friendshipCompetition_camp_change_skin",
+  "ok": 1,
   "proto": 22782
  },
  "22787": {
@@ -3174,6 +3627,7 @@
    "3": "没有物品可偷取"
   },
   "name": "sc_friendshipCompetition_camp_steal",
+  "ok": 1,
   "proto": 22787
  },
  "22789": {
@@ -3181,6 +3635,7 @@
    "0": "成功"
   },
   "name": "sc_friendshipCompetition_camp_player_random",
+  "ok": 1,
   "proto": 22789
  },
  "22805": {
@@ -3191,6 +3646,7 @@
    "4": "不满足领取条件"
   },
   "name": "sc_totalDaysPay_get",
+  "ok": 0,
   "proto": 22805
  },
  "22808": {
@@ -3198,6 +3654,7 @@
    "0": "没有可领取的奖励"
   },
   "name": "sc_totalDaysPay_get_all",
+  "ok": 1,
   "proto": 22808
  },
  "23011": {
@@ -3206,6 +3663,7 @@
    "other": "购买失败"
   },
   "name": "sc_puzzle_buy_count",
+  "ok": 0,
   "proto": 23011
  },
  "23210": {
@@ -3214,6 +3672,7 @@
    "2": "不满足条件"
   },
   "name": "sc_gerBook_commitTask",
+  "ok": 0,
   "proto": 23210
  },
  "23301": {
@@ -3223,6 +3682,7 @@
    "4": "未解锁的飞机不能穿戴装备"
   },
   "name": "sc_plane_equip",
+  "ok": 0,
   "proto": 23301
  },
  "23309": {
@@ -3232,6 +3692,7 @@
    "4": "该装备不能参与合成或当前未穿戴"
   },
   "name": "sc_plane_equip_compose_batch",
+  "ok": 1,
   "proto": 23309
  },
  "23311": {
@@ -3239,6 +3700,7 @@
    "4": "道具不足"
   },
   "name": "sc_item_up_star",
+  "ok": 1,
   "proto": 23311
  },
  "23503": {
@@ -3246,6 +3708,7 @@
    "2": "钻石不足"
   },
   "name": "sc_special_training_refresh",
+  "ok": 1,
   "proto": 23503
  },
  "23507": {
@@ -3256,6 +3719,7 @@
    "5": "等级已满，无法进行特训"
   },
   "name": "sc_special_training_study",
+  "ok": 1,
   "proto": 23507
  },
  "23509": {
@@ -3264,6 +3728,7 @@
    "2": "钻石不足"
   },
   "name": "sc_special_training_retrieve",
+  "ok": 0,
   "proto": 23509
  },
  "23618": {
@@ -3274,6 +3739,7 @@
    "other": "购买失败"
   },
   "name": "sc_rushTower_buyFightCount",
+  "ok": 1,
   "proto": 23618
  },
  "23809": {
@@ -3284,6 +3750,7 @@
    "other": "购买失败"
   },
   "name": "sc_punch_buyCount",
+  "ok": 1,
   "proto": 23809
  },
  "23811": {
@@ -3293,6 +3760,7 @@
    "other": "测试失败"
   },
   "name": "sc_punch_punch",
+  "ok": 0,
   "proto": 23811
  },
  "23907": {
@@ -3301,6 +3769,7 @@
    "2": "挑战失败"
   },
   "name": "sc_DimensionSpace_fight",
+  "ok": 0,
   "proto": 23907
  },
  "23912": {
@@ -3308,6 +3777,7 @@
    "1": "操作失败"
   },
   "name": "sc_DimensionSpace_add_attr",
+  "ok": 0,
   "proto": 23912
  },
  "23917": {
@@ -3315,6 +3785,7 @@
    "1": "钻石不足"
   },
   "name": "sc_DimensionSpace_refresh_reward",
+  "ok": 0,
   "proto": 23917
  },
  "23919": {
@@ -3322,6 +3793,7 @@
    "1": "次数不足"
   },
   "name": "sc_DimensionSpace_roll",
+  "ok": 0,
   "proto": 23919
  },
  "24002": {
@@ -3331,6 +3803,7 @@
    "other": "升星失败"
   },
   "name": "sc_gerBless_up_ger",
+  "ok": 0,
   "proto": 24002
  },
  "24004": {
@@ -3341,15 +3814,23 @@
    "other": "升级失败"
   },
   "name": "sc_gerBless_up_totem",
+  "ok": 1,
   "proto": 24004
+ },
+ "24106": {
+  "code": {
+   "other": "此BOSS已经死亡"
+  },
+  "name": "sc_evilIrrupt_boss_info",
+  "ok": 0,
+  "proto": 24106
  },
  "24112": {
   "code": {
-   "1": "Boss已经被其他玩家打死",
-   "2": "战斗CD中",
-   "3": "已经不在活动时间"
+   "other": "%d"
   },
   "name": "sc_evilIrrupt_fight",
+  "ok": 0,
   "proto": 24112
  },
  "24114": {
@@ -3359,6 +3840,7 @@
    "2": "勾魂眼已经死亡"
   },
   "name": "sc_evilIrrupt_evilEye",
+  "ok": 1,
   "proto": 24114
  },
  "24210": {
@@ -3368,6 +3850,7 @@
    "other": "刷新失败"
   },
   "name": "sc_leagueContest_score_refresh",
+  "ok": 0,
   "proto": 24210
  },
  "24212": {
@@ -3377,16 +3860,15 @@
    "other": "测试失败"
   },
   "name": "sc_leagueContest_score_clear",
+  "ok": 0,
   "proto": 24212
  },
  "24306": {
   "code": {
-   "3": "挑战次数不足",
-   "4": "不能挑战自己 ",
-   "5": "已经在联盟大赛阶段 无法挑战",
-   "6": "参数错误"
+   "1": "%d"
   },
   "name": "sc_halls_challenge",
+  "ok": 0,
   "proto": 24306
  },
  "24308": {
@@ -3400,6 +3882,7 @@
    "other": "参数错误"
   },
   "name": "sc_halls_apprentice",
+  "ok": 1,
   "proto": 24308
  },
  "24505": {
@@ -3409,6 +3892,7 @@
    "3": "没在开启时间，活动已经消失"
   },
   "name": "sc_spriteShop_shopBuy",
+  "ok": 0,
   "proto": 24505
  },
  "24507": {
@@ -3418,6 +3902,7 @@
    "3": "已经有更低的折扣"
   },
   "name": "sc_spriteShop_discount",
+  "ok": 0,
   "proto": 24507
  },
  "24509": {
@@ -3428,6 +3913,7 @@
    "3": "特权商店还存在"
   },
   "name": "sc_spriteShop_specialShop",
+  "ok": 1,
   "proto": 24509
  },
  "25003": {
@@ -3435,6 +3921,7 @@
    "1": "挑战券不足"
   },
   "name": "sc_maze_floor",
+  "ok": 0,
   "proto": 25003
  },
  "25011": {
@@ -3442,6 +3929,7 @@
    "989": "%d"
   },
   "name": "sc_maze_activate",
+  "ok": 1,
   "proto": 25011
  },
  "25017": {
@@ -3449,6 +3937,7 @@
    "2": "未找到战斗目标"
   },
   "name": "sc_maze_battle",
+  "ok": 1,
   "proto": 25017
  },
  "9803": {
@@ -3458,6 +3947,7 @@
    "4": "等级不足"
   },
   "name": "sc_get_questionnaire",
+  "ok": 1,
   "proto": 9803
  },
  "9810": {
@@ -3469,6 +3959,7 @@
    "5": "失败"
   },
   "name": "sc_role_newtitle_activate",
+  "ok": 1,
   "proto": 9810
  },
  "9812": {
@@ -3478,6 +3969,7 @@
    "3": "失败"
   },
   "name": "sc_role_newtitle_inactivate",
+  "ok": 1,
   "proto": 9812
  },
  "9826": {
@@ -3485,6 +3977,7 @@
    "0": "获得%s*%lld"
   },
   "name": "sc_seemoon_talk_exchange",
+  "ok": 1,
   "proto": 9826
  },
  "9908": {
@@ -3492,6 +3985,7 @@
    "2": "钻石不足"
   },
   "name": "sc_templeReplica_refresh",
+  "ok": 1,
   "proto": 9908
  }
 }

@@ -93,6 +93,13 @@ def is_ok(proto, code):
     return code == 1
 
 
+def _fmt_text(t, code):
+    """文案里带 %d/%s 的（CCString::createWithFormat 格式化串）把码值填进去。"""
+    if isinstance(t, str) and ('%d' in t or '%s' in t):
+        return t.replace('%d', str(code)).replace('%s', str(code))
+    return t
+
+
 def result_text(proto, code):
     """把返回码翻译成客户端显示的中文文案（手工表 > 自动提取表 > 成功/返回码）。"""
     m = RESULT_TEXT.get(proto, {})
@@ -102,9 +109,9 @@ def result_text(proto, code):
         return '成功'
     am = auto_text().get(proto, {})
     if code in am:
-        return am[code]
+        return _fmt_text(am[code], code)
     if 'other' in am:
-        return am['other']
+        return _fmt_text(am['other'], code)
     return '返回码 %d' % code
 
 def parse_bag(b):

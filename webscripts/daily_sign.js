@@ -8,7 +8,8 @@ const result = api.result || ((id, c) => {
   const ok = okc.indexOf(c) >= 0;
   let t = (CT[id] || {})[String(c)];
   if (!t && !ok) t = (CT[id] || {}).other;
-  return { ok: ok, text: t || (ok ? '成功' : ('返回码 ' + c)) };
+  if (!t) t = ok ? '成功' : ('返回码 ' + c);
+  return { ok: ok, text: String(t).replace(/%d|%s/g, String(c)) };
 });
 const id = api.proto('PM_NewDailyRewardDataManager::cs_dSign_sign') || 16904;
 const r = api.call(id, '', 8000);

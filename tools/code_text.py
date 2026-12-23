@@ -138,7 +138,30 @@ def extract(addr, size):
                 s = read_cstr(v) if v else None
                 if s:
                     msg_at[a] = s
+            elif 'createWithFormat' in tgt:
+                # 格式化文案：TK_Message::showMessage(CCString::createWithFormat("...%d", code))
+                v = regs.get('x0')
+                s = read_cstr(v) if v else None
+                if s:
+                    msg_at[a] = s
     out = {}
+    nonzero_fail = False
+    # cbnz wX, #target：非 0 码 → 错误提示（说明 0 码是成功路径）
+    for i, (a, m, o) in enumerate(ins):
+        if m == 'cbnz':
+            mb = re.search(r'#?(0x[0-9a-f]+)', o)
+            if not mb:
+                continue
+            k = idx_of.get(int(mb.group(1), 16))
+            if k is None:
+                continue
+            for q in range(k, min(k + 20, len(ins))):
+                if ins[q][0] in msg_at:
+                    out.setdefault('other', msg_at[ins[q][0]])
+                    nonzero_fail = True
+                    break
+                if ins[q][1] in ('ret', 'b'):
+                    break
     # cbz wX, #target 等价于 cmp wX,#0; b.eq target
     for i, (a, m, o) in enumerate(ins):
         if m == 'cbz':
@@ -195,6 +218,7 @@ def extract(addr, size):
                     if mq == 'ret' or mq == 'b':
                         break
             break
+    out['_nonzero_fail'] = nonzero_fail
     return out
 
 
@@ -262,15 +286,24 @@ def main():
                 continue
             c = extract(addr, size)
             if c:
-                res[str(proto)] = {'name': fn, 'proto': proto,
+                nz = c.pop('_nonzero_fail', False)
+                if not c:
+                    continue
+                res[str(proto)] = {'name': fn, 'proto': proto, 'nz': bool(nz),
                                    'code': {str(k): v for k, v in c.items()}}
         resolve_lang(res)
         # 推断成功码：默认 1；只有当「码 1 有文案且不是成功文案、码 0 没文案」时才判 0
         # （例：sc_DimensionSpace_fight 码1='没有挑战次数'，码0 走正常读数据分支）
         for v in res.values():
             c = v.get('code', {})
+            nz = v.pop('nz', False)
             t1 = c.get('1')
-            ok = 0 if (t1 and '成功' not in t1 and '0' not in c) else 1
+            if nz:
+                ok = 0
+            elif t1 and '成功' not in t1 and '0' not in c:
+                ok = 0
+            else:
+                ok = 1
             v['ok'] = ok
         json.dump(res, open(a.json, 'w', encoding='utf-8'), ensure_ascii=False, indent=1, sort_keys=True)
         print('提取 %d 个函数的文案 -> %s' % (len(res), a.json))
@@ -279,7 +312,7 @@ def main():
     print('匹配 %d' % len(hits))
     for addr, size, name in hits[:5]:
         print('0x%08x %s' % (addr, name))
-        for k, v in sorted(extract(addr, size).items()):
+        for k, v in sorted((x, y) for x, y in extract(addr, size).items() if not str(x).startswith('_')):
             print('   %d -> %s' % (k, v))
 
 
