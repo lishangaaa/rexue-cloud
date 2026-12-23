@@ -64,6 +64,14 @@
    "icon": "💪",
    "category": "好友",
    "file": "friend_energy.js"
+  },
+  {
+   "id": "fishing_info",
+   "name": "钓鱼信息",
+   "desc": "钓鱼状态 21801 + 鱼篓 21809",
+   "icon": "🎣",
+   "category": "查询",
+   "file": "fishing_info.js"
   }
  ]
 }

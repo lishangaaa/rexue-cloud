@@ -157,35 +157,31 @@ def reads(proto, module=''):
     return seq
 
 
+SIZES = {'u8': 1, 'u16': 2, 'u32': 4, 'u64': 8, 'u128': 16}
+
+
 def decode(body, seq):
-    """按 seq 解出 [(type, value)] 和已用字节数；不够读就停下。"""
+    """按 seq 解出 [(type, value)] 和已用字节数；不够读就停下（不越界读）。"""
+    n = len(body)
     i = 0
     out = []
     for t in seq:
-        try:
-            if t == 'u8':
-                v = body[i]
-                i += 1
-            elif t == 'u16':
-                v = int.from_bytes(body[i:i + 2], 'big')
-                i += 2
-            elif t == 'u32':
-                v = int.from_bytes(body[i:i + 4], 'big')
-                i += 4
-            elif t == 'u64':
-                v = int.from_bytes(body[i:i + 8], 'big')
-                i += 8
-            elif t == 'u128':
-                v = int.from_bytes(body[i:i + 16], 'big')
-                i += 16
-            elif t == 's':
-                n = int.from_bytes(body[i:i + 2], 'big')
-                i += 2
-                v = body[i:i + n].decode('utf-8', 'replace')
-                i += n
-            else:
+        if t in SIZES:
+            sz = SIZES[t]
+            if i + sz > n:
                 break
-        except Exception:
+            v = int.from_bytes(body[i:i + sz], 'big')
+            i += sz
+        elif t == 's':
+            if i + 2 > n:
+                break
+            ln = int.from_bytes(body[i:i + 2], 'big')
+            i += 2
+            if i + ln > n:
+                break
+            v = body[i:i + ln].decode('utf-8', 'replace')
+            i += ln
+        else:
             break
         out.append((t, v))
     return out, i
