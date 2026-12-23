@@ -126,6 +126,7 @@ tools/
   decode_resp.py   按 sc_xxx 的 Read* 序列自动解码某个协议的响应
   dis_proto.py     反汇编 sc_xxx，打印 Read/Write 调用序列
   make_report.py   把 probe_results/merged.json 生成 docs/全量探测结果.md
+  finish.py        一键收尾：pyflakes + 单测 + 3 个文档重生成 + commit + push（~10s；--check-only 只校验）
   test_webscripts.js  webscripts 离线冒烟测试（node，用真实探测响应 mock）
 tests/test_game_socket.py  半帧+超时不脱同步的回归测试
 proto/
