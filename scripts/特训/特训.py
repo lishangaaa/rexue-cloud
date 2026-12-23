@@ -25,6 +25,7 @@ if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
 from core.fmt import code_line
+from core.parsers import parse_special_training_info
 from core.serbuffer import Writer
 from core.session import Session, load_cred, default_cred_path
 
@@ -39,8 +40,15 @@ def main():
     try:
         uid = int(av[0], 0)
         if cmd == 'info':
-            r = s.request(23501, Writer().u64(uid).build(), 8)
-            print('特训信息: %d 字节（房间数据未逐项解析）' % len(r))
+            d = parse_special_training_info(s.request(23501, Writer().u64(uid).build(), 8))
+            print('特训信息: 精灵 uid=%d | %d 个训练营' % (d['uid'], len(d['rooms'])))
+            for room in d['rooms']:
+                m = room['masters']
+                got = sum(1 for x in m if x['flag'])
+                print('  训练营 %d: %d 条（已练 %d）' % (room['camp'], len(m), got))
+                for x in m[:2]:
+                    print('    条目 %d · 精灵 %d · 等级 %d · 标记 %d · 材料 %d 种'
+                          % (x['id'], x['ger_id'], x['level'], x['flag'], len(x['materials'])))
         elif cmd == 'refresh':
             r = s.request(23503, Writer().u64(uid).u8(int(av[1])).build(), 8)
             print('特训刷新: %d 字节' % len(r))

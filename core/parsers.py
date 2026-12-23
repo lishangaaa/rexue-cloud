@@ -751,3 +751,42 @@ def parse_box_shop_draw(b):
             out['items'].append({'kind': kind, 'id': v >> 16, 'count': v & 0xffff})
     out['rest'] = r.rest().hex()
     return out
+
+
+# ---------------------------------------------------------------- 暗金特训 235xx（SpecialTraining）
+def _st_rtv(r):
+    t = r.u8()
+    v = r.u32()
+    return {'type': t, 'id': v >> 16, 'count': v & 0xffff}
+
+def parse_special_training_info(b):
+    """23502 cs_special_training_info 响应（暗金特训）：u64 精灵uid + u16 房间数 + 房间列表 + 3×u32。
+
+    房间（PM_SpecialTrainingRoom::Read）= u8 训练营(11/12/21/31/32/41/42) + u16 条数 +
+      条数 × PM_SpecialTrainingMaster::Read + u16 buff数 + buff数 × (u32, u32) + u32 + u32 + u8
+    Master::Read = u32 + u32 + u8 + u16 n1 + n1×(u8 type + u32 物品id<<16|数量) + u16 n2 + n2×同 + u8
+    实测 708B 完全解完：7 个训练营（11,12,21,31,32,41,42）× 6 条 Master，tail=[0, 0, 0x6b2bad90]。
+    """
+    r = Reader(b)
+    uid = r.u64()
+    n = r.u16()
+    rooms = []
+    for _ in range(n):
+        camp = r.u8()
+        nm = r.u16()
+        masters = []
+        for _ in range(nm):
+            a = r.u32(); gid = r.u32(); c = r.u8()
+            n1 = r.u16()
+            l1 = [_st_rtv(r) for _ in range(n1)]
+            n2 = r.u16()
+            l2 = [_st_rtv(r) for _ in range(n2)]
+            d = r.u8()
+            masters.append({'id': a, 'ger_id': gid, 'level': c,
+                            'materials': l1, 'rewards': l2, 'flag': d})
+        nb = r.u16()
+        buffs = [(r.u32(), r.u32()) for _ in range(nb)]
+        x = r.u32(); y = r.u32(); z = r.u8()
+        rooms.append({'camp': camp, 'masters': masters, 'buffs': buffs, 'x': x, 'y': y, 'z': z})
+    tail = [r.u32(), r.u32(), r.u32()]
+    return {'uid': uid, 'rooms': rooms, 'tail': tail, 'rest': r.rest().hex()}

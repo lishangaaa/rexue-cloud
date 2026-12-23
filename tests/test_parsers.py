@@ -18,7 +18,7 @@ from core.parsers import (result_text, is_ok, parse_bag, parse_family_list,
                           parse_tower_time, parse_tower_rank_reward, parse_tower_shop, parse_fishing_match_info,
                           parse_gerbook_ger, parse_gerbook_timelimit, parse_gerbook_limit_reward,
                           parse_crystal_info, parse_intelligence_preview, parse_infinite_info, parse_infinite_preview,
-                          parse_talent_info, parse_balance_trainer_info, parse_box_shop_draw,
+                          parse_talent_info, parse_balance_trainer_info, parse_box_shop_draw, parse_special_training_info,
                           parse_dimension_info, parse_dimension_main, parse_temple_info,
                           parse_temple_slots, parse_camp_tents, parse_camp_lands,
                           parse_ancient_refresh, parse_soul_attrs,
@@ -317,6 +317,15 @@ def main():
     d = parse_box_shop_draw(Writer().u8(1).u16(2).u8(7).u32((4090 << 16) | 1).u8(7).u32((5030 << 16) | 2).build())
     check(d['code'] == 1 and len(d['items']) == 2 and d['items'][0] == {'kind': 7, 'id': 4090, 'count': 1}
           and d['items'][1]['count'] == 2 and d['rest'] == '', 'parse_box_shop_draw 12004')
+
+    # ---- 暗金特训 23502（自造 1 房间 1 条）----
+    w = Writer().u64(0x1234567).u16(1).u8(11).u16(1)
+    w = w.u32(1103).u32(7130).u8(10).u16(1).u8(7).u32((4090 << 16) | 2).u16(0).u8(1)
+    w = w.u16(0).u32(0).u32(1).u8(0).u32(0).u32(0).u32(0)
+    d = parse_special_training_info(w.build())
+    check(d['uid'] == 0x1234567 and len(d['rooms']) == 1 and d['rooms'][0]['camp'] == 11
+          and d['rooms'][0]['masters'][0]['id'] == 1103 and d['rooms'][0]['masters'][0]['materials'][0] == {'type': 7, 'id': 4090, 'count': 2}
+          and d['tail'] == [0, 0, 0] and d['rest'] == '', 'parse_special_training_info 23502')
 
     print('\nOK 全部通过' if ok else '\n有失败')
     return 0 if ok else 1
