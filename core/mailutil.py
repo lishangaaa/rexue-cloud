@@ -56,3 +56,32 @@ def parse_mails(b):
             break
         i = nxt
     return out
+
+def parse_mail_entries(b):
+    """解析邮件列表为 [{id, title, body}]（结构同 parse_mails，额外取标题/正文）。"""
+    out = []
+    if len(b) < 5:
+        return out
+    cnt = struct.unpack_from('>H', b, 3)[0]
+    i = 5
+    for _ in range(cnt):
+        r = try_record(b, i)
+        if not r:
+            break
+        mid, end = r
+        tl = struct.unpack_from('>H', b, i + 13)[0]
+        title = b[i + 15:i + 15 + tl].decode('utf-8', 'replace')
+        cl = struct.unpack_from('>H', b, i + 15 + tl)[0]
+        body = b[i + 17 + tl:i + 17 + tl + cl].decode('utf-8', 'replace')
+        out.append({'id': mid, 'title': title, 'body': body})
+        j = end
+        nxt = None
+        while j < end + 200 and j < len(b):
+            if try_record(b, j):
+                nxt = j
+                break
+            j += 1
+        if nxt is None:
+            break
+        i = nxt
+    return out

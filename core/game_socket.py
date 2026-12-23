@@ -34,28 +34,38 @@ class GameSocket:
         self.sock.sendall(frame)
 
     # ---------- 接收（按帧读） ----------
+    def _fill(self):
+        c = self.sock.recv(65536)
+        if not c:
+            raise EOFError('连接已断开')
+        self.buf += c
+
     def _read_exact(self, n):
-        # 用持久缓冲：超时/半包不会丢数据，流不会脱同步
+        """从持久缓冲取 n 字节（不预消费）。超时不丢已收到的数据。"""
         while len(self.buf) < n:
-            c = self.sock.recv(65536)
-            if not c:
-                raise EOFError('连接已断开')
-            self.buf += c
-        out, self.buf = self.buf[:n], self.buf[n:]
-        return out
+            self._fill()
+        return self.buf[:n]
 
     def recv_frame(self):
-        hdr = self._read_exact(4)
-        total = struct.unpack('>I', hdr)[0]
+        # 注意：必须「凑齐整帧再从缓冲里摘掉」——先把 4 字节头读走、再等 payload 的话，
+        # payload 超时会把半帧留在缓冲里，下一帧的头就对不上（脱同步）。实测踩过。
+        while len(self.buf) < 4:
+            self._fill()
+        total = struct.unpack('>I', self.buf[:4])[0]
         if total < 6 or total > 4 * 1024 * 1024:
             raise ValueError('异常帧长度 %d' % total)
-        payload = self._read_exact(total - 4)
+        while len(self.buf) < total:
+            self._fill()
+        payload = self.buf[4:total]
+        self.buf = self.buf[total:]
         if payload[0] != 1:
             raise ValueError('未知压缩标志 %d' % payload[0])
         ulen = struct.unpack('>I', payload[1:5])[0]
         data = zlib.decompress(payload[5:])
         if len(data) < 2:
             raise ValueError('空响应')
+        if ulen != len(data):
+            raise ValueError('解压长度不符 %d/%d（疑似脱同步）' % (ulen, len(data)))
         proto = struct.unpack('>H', data[:2])[0]
         return proto, data[2:]
 

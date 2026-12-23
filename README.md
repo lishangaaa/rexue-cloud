@@ -62,8 +62,12 @@ scripts/           按玩法分类的可运行脚本（文件名 = 它做的事�
   日常/每日一键.py        全部每日动作串一遍（含邮件领取）
   日常/签到扩展.py        16908 七天奖励 / 16912 月签到标记 / 16914 签到抽奖
   好友/一键送体力.py      11749（0=赠送失败 / 1=赠送成功）
+  公会/公会信息.py        13317（字段自动编号）
+  钓鱼/钓鱼信息.py        21801 / 21809（字段自动编号）
+  系统/协议单发.py        发任意协议：返回码文案 + 自动解码字段（--u8/--u16/--u32/--str/--raw）
   core/mailutil.py        邮件列表解析（parse_mails）
   core/fmt.py             返回码 → 客户端文案（code_line / ok_of）
+  core/autodec.py         按 sc_ 的 Read* 顺序自动解码任意协议响应（协议单发用）
   抽卡/免费宝箱开启.py    12017（已实测：u8=1/2 返回 01 成功）
   好友/好友列表.py        11701
   活动/活动列表.py        11901
@@ -88,6 +92,7 @@ tools/
   dis_proto.py     反汇编 sc_xxx，打印 Read/Write 调用序列
   make_report.py   把 probe_results/merged.json 生成 docs/全量探测结果.md
   test_webscripts.js  webscripts 离线冒烟测试（node，用真实探测响应 mock）
+tests/test_game_socket.py  半帧+超时不脱同步的回归测试
 proto/
   code_text.json   382 个协议的 返回码 → 文案（tools/code_text.py 生成）
   lang/language_zh.ini  客户端语言表（数字文案键用）

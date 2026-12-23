@@ -18,7 +18,6 @@ if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 from core.session import Session, load_cred, default_cred_path
 from core import protocols
-from core.fmt import code_line
 
 
 def cmd_modules():
@@ -56,7 +55,14 @@ def cmd_call(argv):
     s.login()
     try:
         b = protocols.call(s, name, *args)
-        print('%s -> %d 字节  %s' % (name, len(b), code_line(proto, b)))
+        if not b:
+            head = '空响应'
+        else:
+            from core.parsers import result_text
+            txt = result_text(proto, b[0])
+            head = ('返回码 %02x → %s' % (b[0], txt)) if not txt.startswith('返回码 ') \
+                else ('首字节 %02x（没查到文案）' % b[0])
+        print('%s -> %d 字节  %s' % (name, len(b), head))
         print('  hex: %s%s' % (b[:120].hex(), '...' if len(b) > 120 else ''))
         return b
     finally:

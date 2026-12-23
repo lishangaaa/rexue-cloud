@@ -1,0 +1,185 @@
+"""按 libgame.so 里 sc_xxx(SerBuffer*) 的读取顺序，自动把响应解成字段列表。
+
+用途：给「协议单发」这类通用脚本用 —— 不逐个手写解码器也能把响应说成人话。
+依赖本机有 libgame.so（路径可用环境变量 LIBGAME_SO 覆盖）。
+找不到 so / 找不到符号时返回空序列，调用方退回 hex。
+"""
+import os
+import re
+import subprocess
+
+DEFAULT_SO = '/var/minis/mounts/minisapk/work/libgame.so'
+READ_TYPES = {
+    'ReadUINT8': 'u8', 'ReadUINT16': 'u16', 'ReadUINT32': 'u32',
+    'ReadUINT64': 'u64', 'ReadUINT128': 'u128', 'ReadString': 's',
+}
+
+_sym_cache = {}
+_read_cache = {}
+
+
+def so_path():
+    return os.environ.get('LIBGAME_SO', DEFAULT_SO)
+
+
+def _syms():
+    """{addr: name} + [(addr, size, name)]，来自动态符号表（demangle 后）。"""
+    p = so_path()
+    if p in _sym_cache:
+        return _sym_cache[p]
+    if not os.path.exists(p):
+        _sym_cache[p] = ({}, [])
+        return _sym_cache[p]
+    out = subprocess.check_output(['readelf', '-sW', '-D', p], text=True, errors='replace')
+    raw = []
+    for line in out.splitlines():
+        m = re.match(r'\s*\d+:\s+([0-9a-f]+)\s+(\d+)\s+FUNC\s+\w+\s+\w+\s+\w+\s+(.+)$', line)
+        if m:
+            raw.append((int(m.group(1), 16), int(m.group(2)), m.group(3).strip()))
+    dem = subprocess.run(['c++filt'], input='\n'.join(x[2] for x in raw),
+                         text=True, capture_output=True).stdout.splitlines()
+    by_addr = {}
+    funcs = []
+    for i, (a, s, n) in enumerate(raw):
+        name = dem[i].strip() if i < len(dem) and dem[i].strip() else n
+        by_addr.setdefault(a, name)
+        funcs.append((a, s, name))
+    _sym_cache[p] = (by_addr, funcs)
+    return _sym_cache[p]
+
+
+_bytes_cache = {}
+
+
+def _elf_bytes():
+    p = so_path()
+    if p not in _bytes_cache:
+        with open(p, 'rb') as f:
+            _bytes_cache[p] = f.read()
+    return _bytes_cache[p]
+
+
+_sec_cache = {}
+
+
+def _sections():
+    p = so_path()
+    if p in _sec_cache:
+        return _sec_cache[p]
+    out = subprocess.check_output(['readelf', '-SW', p], text=True, errors='replace')
+    secs = []
+    for line in out.splitlines():
+        m = re.match(r'\s*\[\s*\d+\]\s+(\S+)\s+\S+\s+([0-9a-f]+)\s+([0-9a-f]+)\s+([0-9a-f]+)', line)
+        if m:
+            secs.append((m.group(1), int(m.group(2), 16), int(m.group(3), 16), int(m.group(4), 16)))
+    _sec_cache[p] = secs
+    return secs
+
+
+def _vaddr_to_off(addr):
+    for _n, vaddr, off, size in _sections():
+        if vaddr <= addr < vaddr + size:
+            return off + (addr - vaddr)
+    return None
+
+
+def find_sc(proto, module=''):
+    """按 proto 号找 sc_ 函数：优先 module 匹配，否则取第一个同名。"""
+    import json
+    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    pm = json.load(open(os.path.join(here, 'proto', 'proto_map.json'), encoding='utf-8'))
+    cands = [e for e in pm if e.get('proto') == int(proto)]
+    if not cands:
+        return None
+    _by_addr, funcs = _syms()
+    for e in cands:
+        sc = 'sc_' + e['name'][3:]
+        hits = [f for f in funcs if re.search(r'::%s\(' % re.escape(sc), f[2])]
+        if not hits:
+            continue
+        if module:
+            for f in hits:
+                if f[2].split('::')[0].endswith(module):
+                    return f
+        return hits[0]
+    return None
+
+
+def reads(proto, module=''):
+    """返回该协议的响应读取类型序列，如 ['u8', 'u16', 's']；找不到返回 []。"""
+    key = (int(proto), module)
+    if key in _read_cache:
+        return _read_cache[key]
+    hit = find_sc(proto, module)
+    if not hit:
+        _read_cache[key] = []
+        return []
+    addr, size, _name = hit
+    off = _vaddr_to_off(addr)
+    if off is None:
+        _read_cache[key] = []
+        return []
+    try:
+        from capstone import Cs, CS_ARCH_ARM64, CS_MODE_LITTLE_ENDIAN
+    except ImportError:
+        _read_cache[key] = []
+        return []
+    code = _elf_bytes()[off:off + size]
+    md = Cs(CS_ARCH_ARM64, CS_MODE_LITTLE_ENDIAN)
+    by_addr, _ = _syms()
+    seq = []
+    for ins in md.disasm(code, addr):
+        if ins.mnemonic == 'ret':
+            break
+        if ins.mnemonic == 'bl':
+            m = re.search(r'#?(0x[0-9a-f]+)', ins.op_str)
+            if not m:
+                continue
+            nm = by_addr.get(int(m.group(1), 16), '')
+            for k, t in READ_TYPES.items():
+                if 'SerBuffer' in nm and k in nm:
+                    seq.append(t)
+                    break
+    _read_cache[key] = seq
+    return seq
+
+
+def decode(body, seq):
+    """按 seq 解出 [(type, value)] 和已用字节数；不够读就停下。"""
+    i = 0
+    out = []
+    for t in seq:
+        try:
+            if t == 'u8':
+                v = body[i]
+                i += 1
+            elif t == 'u16':
+                v = int.from_bytes(body[i:i + 2], 'big')
+                i += 2
+            elif t == 'u32':
+                v = int.from_bytes(body[i:i + 4], 'big')
+                i += 4
+            elif t == 'u64':
+                v = int.from_bytes(body[i:i + 8], 'big')
+                i += 8
+            elif t == 'u128':
+                v = int.from_bytes(body[i:i + 16], 'big')
+                i += 16
+            elif t == 's':
+                n = int.from_bytes(body[i:i + 2], 'big')
+                i += 2
+                v = body[i:i + n].decode('utf-8', 'replace')
+                i += n
+            else:
+                break
+        except Exception:
+            break
+        out.append((t, v))
+    return out, i
+
+
+def decode_proto(proto, body, module=''):
+    """一步到位：返回 (fields, used, rest_hex)。"""
+    seq = reads(proto, module)
+    fields, used = decode(body, seq)
+    return fields, used, body[used:].hex()
