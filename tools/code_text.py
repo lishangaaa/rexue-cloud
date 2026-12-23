@@ -216,6 +216,37 @@ def extract(addr, size):
                     if mq == 'ret' or mq == 'b':
                         break
             break
+    # ---- 另一类：错误文案查语言表（sprintf('%d', base+code) → TK_TextMgr::getText）----
+    # mov wN, #lo ; movk wN, #hi, lsl #16 → 文本 id 基址（2000xxxx 段）；code 1.. 对应 base+code
+    conc = {}
+    text_base = None
+    for i, (a, m, o) in enumerate(ins):
+        if m not in ('mov', 'movk'):
+            continue
+        mm = re.match(r'(w\d+), #?(0x[0-9a-f]+|\d+)(?:, lsl #(\d+))?', o)
+        if not mm:
+            continue
+        reg, v = mm.group(1), int(mm.group(2), 0)
+        if m == 'mov' and 0 < v < 0x10000:
+            conc[reg] = v
+        elif m == 'movk':
+            shift = int(mm.group(3)) if mm.group(3) else 16
+            if reg in conc and v == 0x131 and shift == 16:
+                cand = (v << 16) | conc[reg]
+                if 0x1310000 <= cand <= 0x1313fff:
+                    text_base = cand
+                    break
+    if text_base:
+        L = lang()
+        found = False
+        for c in range(1, 40):
+            t = L.get(str(text_base + c))
+            if t and not any(ord(ch) < 9 for ch in t):
+                out.setdefault(c, t)
+                found = True
+        if found:
+            nonzero_fail = True
+
     out['_nonzero_fail'] = nonzero_fail
     return out
 
