@@ -45,7 +45,7 @@ def main():
             msg = a
     t0 = time.time()
     # 1) 静态检查 + 单测
-    run(['python3', '-m', 'pyflakes', 'core', 'tools', 'scripts', 'tests', 'bot.py'])
+    run(['python3', '-m', 'pyflakes', 'core', 'tools', 'scripts', 'tests'])
     run(['python3', 'tests/test_parsers.py'], quiet=True)
     run(['python3', 'tests/test_game_socket.py'], quiet=True)
     run(['node', 'tools/test_webscripts.js'], quiet=True)

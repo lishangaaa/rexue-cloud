@@ -10,10 +10,9 @@ from core import protocols
 
 
 def script_cover():
-    """proto -> [脚本路径...]；扫 scripts/**/*.py、core/daily.py、webscripts/*.js"""
+    """proto -> [脚本路径...]；扫 scripts/**/*.py、webscripts/*.js"""
     cov = collections.defaultdict(list)
     files = glob.glob(os.path.join(ROOT, 'scripts', '**', '*.py'), recursive=True)
-    files += [os.path.join(ROOT, 'core', 'daily.py')]
     files += glob.glob(os.path.join(ROOT, 'webscripts', '*.js'))
     for p in files:
         s = open(p, encoding='utf-8').read()

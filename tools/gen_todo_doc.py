@@ -29,7 +29,6 @@ from core import autodec, protocols  # noqa: E402
 def script_cover():
     cov = collections.defaultdict(list)
     files = glob.glob(os.path.join(ROOT, 'scripts', '**', '*.py'), recursive=True)
-    files += [os.path.join(ROOT, 'core', 'daily.py')]
     files += glob.glob(os.path.join(ROOT, 'webscripts', '*.js'))
     all_protos = {v[0] for v in protocols.PROTOCOLS.values()}
     for p in files:
