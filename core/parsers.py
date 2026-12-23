@@ -98,3 +98,47 @@ def result_text(proto, code):
     if 'other' in am:
         return am['other']
     return '返回码 %d' % code
+
+def parse_bag(b):
+    """解析 10601（cs_item_bag 响应）→ {'total': u16, 'items': [...]}。
+
+    结构（实测 + 反汇编 sc_item_bag / sc_item_new / ItemData::ReadFromItemSteam 确认，
+    整包 1728 字节刚好解完 27 条）：
+        u16 total | u16 1(表类型) | u16 条数
+        每条: u64 uid |
+              u16 id(ItemData+40) | u16 f42 | u8 f44 | u32 count(+48) | u32 f76 | u32 f92 |
+              u8 f96 | u8 f97 | u8 f98 | u16 f100 |
+              u16 属性数 n → n×(u8,u8,u32) |
+              u16 命格数 m → m×(u16,u64) |
+              u16 f106 | u16 f108 | u64 f112
+    """
+    r = Reader(b)
+    out = {'total': 0, 'items': []}
+    try:
+        out['total'] = r.u16()
+        out['table'] = r.u16()
+        n = r.u16()
+    except Exception:
+        return out
+    for _ in range(n):
+        try:
+            uid = r.u64()
+            it = {'uid': uid, 'id': r.u16(), 'f42': r.u16(), 'f44': r.u8(),
+                  'count': r.u32(), 'f76': r.u32(), 'f92': r.u32(),
+                  'f96': r.u8(), 'f97': r.u8(), 'f98': r.u8(), 'f100': r.u16()}
+            na = r.u16()
+            it['attrs'] = []
+            for _a in range(na):
+                it['attrs'].append((r.u8(), r.u8(), r.u32()))
+            nd = r.u16()
+            it['destiny'] = []
+            for _d in range(nd):
+                it['destiny'].append((r.u16(), r.u64()))
+            it['f106'] = r.u16()
+            it['f108'] = r.u16()
+            it['f112'] = r.u64()
+        except Exception:
+            out['truncated'] = True
+            break
+        out['items'].append(it)
+    return out

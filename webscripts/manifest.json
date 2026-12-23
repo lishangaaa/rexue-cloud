@@ -10,6 +10,14 @@
    "file": "role_info.js"
   },
   {
+   "id": "backpack",
+   "name": "背包清单",
+   "desc": "物品 id × 数量 + 种类统计 10601",
+   "icon": "🎒",
+   "category": "查询",
+   "file": "backpack.js"
+  },
+  {
    "id": "daily_sign",
    "name": "每日签到",
    "desc": "cs_dSign_sign 16904",

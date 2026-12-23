@@ -38,7 +38,7 @@
 bot.py            常驻机器人：--once 跑一次每日；不加参数=心跳保活+跨天自动每日+断线重登
 core/
   protocols.py     全量协议表（1339 个）+ 参数编码/调用/搜索（自动生成）
-  parsers.py       响应解析（parse_role_info）
+  parsers.py       响应解析（parse_role_info / parse_bag）
   serbuffer.py     SerBuffer 读写（u8/16/32/64/bytes/str）
   game_socket.py   游戏服 TCP 帧收发（含 zlib 解压）
   http_api.py      HTTP 登录 / 选服
@@ -48,7 +48,7 @@ scripts/           按玩法分类的可运行脚本（文件名 = 它做的事�
   账号/服务器公告.py      10302
   账号/引导状态.py        10153
   账号/角色信息_可读.py   10101 + core/parsers.parse_role_info
-  背包/背包列表.py        10601
+  背包/背包列表.py        10601 → core/parsers.parse_bag（物品 id/数量/属性；-d 展开每条）
   道具/道具用途信息.py    10637
   宝石/宝石信息.py        10901
   邮件/邮件未读数.py      11420
