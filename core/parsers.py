@@ -64,6 +64,9 @@ OK_CODES = {
     9919: (0,),         # 选 tag（实测 (0,2) → 00，group 从 1 起）
     # 维度空间
     23903: (0,),        # 选星级（实测 star=1 → 00）
+    # 卡拉狄加：报名(15503 码0=您加入了卡拉狄加的队列) / 退队(15547 码0=退出队列)
+    15503: (0,),
+    15547: (0,),
 }
 
 # 13323 退会：code 2/6 走专用文案（分支里 mov w2,#0x2d39 / #0x2dd3），不是 base+code 的通用表
@@ -378,3 +381,39 @@ def parse_ancient_refresh(b):
     r = Reader(b)
     rows = [{'id': r.u16(), 'v': r.u8()} for _ in range(r.u16())]
     return {'rows': rows, 'tail': r.u8(), 'rest': r.rest().hex()}
+
+
+# ---------------------------------------------------------------- 魔法熔炉 191xx
+def parse_magic_time(b):
+    """19102 cs_magicFurnace_time：u32 startTime, u32 endTime, u32 showTime（getter 偏移 0x240/0x244/0x248）。"""
+    r = Reader(b)
+    return {'start_time': r.u32(), 'end_time': r.u32(), 'show_time': r.u32()}
+
+
+def parse_magic_short(b):
+    """19109 cs_magicFurnace_short_info：u64 progressCur, u64 progressMax, u16 boxCount。"""
+    r = Reader(b)
+    return {'progress_cur': r.u64(), 'progress_max': r.u64(), 'box_count': r.u16()}
+
+
+def parse_magic_info(b):
+    """19115 cs_magicFurnace_info：u8 boxLevel, u32 boxCurExp, u32 boxMaxExp, u16 boxCount,
+    u64 progressCur, u64 progressMax（实测 27 字节刚好解完）。"""
+    r = Reader(b)
+    return {'box_level': r.u8(), 'box_cur_exp': r.u32(), 'box_max_exp': r.u32(),
+            'box_count': r.u16(), 'progress_cur': r.u64(), 'progress_max': r.u64()}
+
+
+# ---------------------------------------------------------------- 卡拉狄加 155xx
+def parse_galactica_info(b):
+    """15502 cs_galatica_info（sc_galatiac_info，客户端拼写如此）：
+    u16 times, u16 curTimes, u16 buyLeft, u16 planeLevel, u16 列表数量 + n×u32,
+    u32 winGas, u8 punishState, u32 punishTime（实测 31 字节刚好解完）。"""
+    r = Reader(b)
+    out = {'times': r.u16(), 'cur_times': r.u16(), 'buy_left': r.u16(), 'plane_level': r.u16()}
+    out['list'] = [r.u32() for _ in range(r.u16())]
+    out['win_gas'] = r.u32()
+    out['punish_state'] = r.u8()
+    out['punish_time'] = r.u32()
+    out['rest'] = r.rest().hex()
+    return out

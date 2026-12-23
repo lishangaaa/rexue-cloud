@@ -99,7 +99,8 @@ def _proto_map():
 
 
 def find_sc(proto, module=''):
-    """按 proto 号找 sc_ 函数：优先 module 匹配，否则取第一个同名。"""
+    """按 proto 号找 sc_ 函数：优先 module 匹配，否则取第一个同名；找不到时按类名做模糊匹配
+    （客户端有拼写不一致，例如 cs_galatica_info ↔ sc_galatiac_info）。"""
     pm = _proto_map()
     cands = [e for e in pm if e.get('proto') == int(proto)]
     if not cands:
@@ -107,9 +108,17 @@ def find_sc(proto, module=''):
     _by_addr, funcs = _syms()
     for e in cands:
         sc = 'sc_' + e['name'][3:]
+        cls = module or (e.get('module') or '').split('(')[0]
         hits = [f for f in funcs if re.search(r'::%s\(' % re.escape(sc), f[2])]
         if not hits:
-            continue
+            import difflib
+            pool = [f for f in funcs if '::sc_' in f[2] and
+                    (not cls or f[2].split('::')[0].endswith(cls))]
+            names = {f[2].split('::')[-1].split('(')[0]: f for f in pool}
+            got = difflib.get_close_matches(sc, list(names), n=1, cutoff=0.8)
+            if not got:
+                continue
+            return names[got[0]]
         if module:
             for f in hits:
                 if f[2].split('::')[0].endswith(module):
@@ -144,17 +153,32 @@ def reads(proto, module=''):
     for ins in md.disasm(code, addr):
         if ins.mnemonic == 'ret':
             break
-        if ins.mnemonic == 'bl':
+        if ins.mnemonic in ('bl', 'b'):
             m = re.search(r'#?(0x[0-9a-f]+)', ins.op_str)
             if not m:
                 continue
             nm = by_addr.get(int(m.group(1), 16), '')
+            hit = None
             for k, t in READ_TYPES.items():
                 if 'SerBuffer' in nm and k in nm:
-                    seq.append(t)
+                    hit = t
+                    break
+            if hit:
+                seq.append(hit)
+                if ins.mnemonic == 'b':   # 尾调用（b ReadXxx）读完就返回
                     break
     _read_cache[key] = seq
     return seq
+
+
+def is_data_proto(proto, module=''):
+    """该协议的响应是不是「数据型」（没有首字节返回码）。
+
+    判据：sc_xxx(SerBuffer*) 的第一个 Read* 不是 u8（例如 15501 先读 u16、19810 先读 u16）。
+    这类协议的 is_ok/result_text 不适用，返回码那套输出要换成数据协议提示。
+    """
+    seq = reads(proto, module)
+    return bool(seq) and seq[0] != 'u8'
 
 
 SIZES = {'u8': 1, 'u16': 2, 'u32': 4, 'u64': 8, 'u128': 16}
@@ -200,11 +224,14 @@ def describe(proto, body, module='', max_fields=24):
     lines = []
     if not body:
         return '（空响应）'
-    txt = result_text(proto, body[0])
-    if txt.startswith('返回码 '):
-        lines.append('首字节 %02x（没查到该码文案，可能不是返回码）' % body[0])
+    if is_data_proto(proto, module):
+        lines.append('数据协议（无返回码，%d 字节）' % len(body))
     else:
-        lines.append('返回码 %02x → %s' % (body[0], txt))
+        txt = result_text(proto, body[0])
+        if txt.startswith('返回码 '):
+            lines.append('首字节 %02x（没查到该码文案，可能不是返回码）' % body[0])
+        else:
+            lines.append('返回码 %02x → %s' % (body[0], txt))
     fields, used, rest = decode_proto(proto, body, module)
     if not fields:
         hx = body[:300].hex()

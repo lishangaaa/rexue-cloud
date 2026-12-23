@@ -14,7 +14,9 @@ sys.path.insert(0, ROOT)
 from core.parsers import (result_text, is_ok, parse_bag, parse_family_list,
                           parse_dimension_info, parse_dimension_main, parse_temple_info,
                           parse_temple_slots, parse_camp_tents, parse_camp_lands,
-                          parse_ancient_refresh, parse_soul_attrs)
+                          parse_ancient_refresh, parse_soul_attrs,
+                          parse_magic_time, parse_magic_short, parse_magic_info,
+                          parse_galactica_info)
 from core import autodec
 
 
@@ -128,6 +130,25 @@ def main():
     sa = parse_soul_attrs(S_soul_attrs, has_uid=True)
     check(sa['code'] == 1 and len(sa['attrs']) == 24 and sa['rest'] == '',
           'parse_soul_attrs 155 字节解完')
+
+    S_magic_time = bytes.fromhex('6955b9007ffea06f7ffff1ef')
+    S_magic_short = bytes.fromhex('000000000000409200000000000249f00000')
+    S_magic_info = bytes.fromhex('0100000000000027100000000000000000409200000000000249f0')
+    S_galactica_info = bytes.fromhex('000700020001001400030000003200000064000000c8000001f40000000000')
+
+    # ---- 魔法熔炉 / 卡拉狄加（2026-12-23 真机采样）----
+    mt = parse_magic_time(S_magic_time)
+    check(mt['start_time'] == 1767225600 and mt['end_time'] == 0x7ffea06f, 'parse_magic_time 12 字节')
+    ms = parse_magic_short(S_magic_short)
+    check(ms['progress_cur'] == 16530 and ms['progress_max'] == 150000
+          and ms['box_count'] == 0, 'parse_magic_short 18 字节')
+    mi = parse_magic_info(S_magic_info)
+    check(mi['box_level'] == 1 and mi['box_max_exp'] == 10000 and mi['progress_cur'] == 16530
+          and mi['progress_max'] == 150000, 'parse_magic_info 27 字节')
+    gi = parse_galactica_info(S_galactica_info)
+    check(gi['times'] == 7 and gi['cur_times'] == 2 and gi['buy_left'] == 1
+          and gi['plane_level'] == 20 and gi['list'] == [50, 100, 200]
+          and gi['win_gas'] == 500 and gi['rest'] == '', 'parse_galactica_info 31 字节')
 
     print('\nOK 全部通过' if ok else '\n有失败')
     return 0 if ok else 1

@@ -1,5 +1,6 @@
 """脚本输出用的格式化小工具：把响应返回码翻译成客户端提示文案（人话）。"""
 from .parsers import result_text, is_ok
+from . import autodec
 
 
 def code_of(body):
@@ -8,10 +9,12 @@ def code_of(body):
 
 
 def code_line(proto, body):
-    """'返回码 01 → 成功' 这样的一行。"""
-    c = code_of(body)
-    if c < 0:
+    """'返回码 01 → 成功' 这样的一行；数据型协议（没有返回码）给出字节数提示。"""
+    if body is None or len(body) == 0:
         return '空响应'
+    if autodec.is_data_proto(proto):
+        return '数据协议（无返回码，%d 字节）' % len(body)
+    c = code_of(body)
     return '返回码 %02x → %s' % (c, result_text(proto, c))
 
 
