@@ -40,12 +40,6 @@ class GameSocket:
             raise EOFError('连接已断开')
         self.buf += c
 
-    def _read_exact(self, n):
-        """从持久缓冲取 n 字节（不预消费）。超时不丢已收到的数据。"""
-        while len(self.buf) < n:
-            self._fill()
-        return self.buf[:n]
-
     def recv_frame(self):
         # 注意：必须「凑齐整帧再从缓冲里摘掉」——先把 4 字节头读走、再等 payload 的话，
         # payload 超时会把半帧留在缓冲里，下一帧的头就对不上（脱同步）。实测踩过。

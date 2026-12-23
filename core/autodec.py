@@ -1,5 +1,8 @@
 """按 libgame.so 里 sc_xxx(SerBuffer*) 的读取顺序，自动把响应解成字段列表。
 
+限制：只线性扫到第一个 ret；函数里提前 return 的分支（如 sc_item_decompose）会让序列偏少，
+循环结构（u16 数量 + N 条）只解第一层 —— 这些场景要手写解析器（如 parsers.parse_bag）。
+
 用途：给「协议单发」这类通用脚本用 —— 不逐个手写解码器也能把响应说成人话。
 依赖本机有 libgame.so（路径可用环境变量 LIBGAME_SO 覆盖）。
 找不到 so / 找不到符号时返回空序列，调用方退回 hex。
@@ -83,11 +86,21 @@ def _vaddr_to_off(addr):
     return None
 
 
+_pm_cache = None
+
+
+def _proto_map():
+    global _pm_cache
+    if _pm_cache is None:
+        import json
+        here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        _pm_cache = json.load(open(os.path.join(here, 'proto', 'proto_map.json'), encoding='utf-8'))
+    return _pm_cache
+
+
 def find_sc(proto, module=''):
     """按 proto 号找 sc_ 函数：优先 module 匹配，否则取第一个同名。"""
-    import json
-    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    pm = json.load(open(os.path.join(here, 'proto', 'proto_map.json'), encoding='utf-8'))
+    pm = _proto_map()
     cands = [e for e in pm if e.get('proto') == int(proto)]
     if not cands:
         return None

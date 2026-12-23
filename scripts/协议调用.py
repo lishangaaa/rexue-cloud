@@ -48,6 +48,10 @@ def cmd_call(argv):
             return
     proto, _resp, spec = protocols.PROTOCOLS[name]
     types = spec.split(',') if spec else []
+    if len(argv) - 1 < len(types):
+        print('参数不够: %s 需要 %d 个 (%s)，给了 %d 个'
+              % (name, len(types), spec or '-', len(argv) - 1))
+        return
     args = []
     for t, v in zip(types, argv[1:]):
         args.append(v if t == 's' else int(v, 0))
