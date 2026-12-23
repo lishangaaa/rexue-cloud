@@ -107,9 +107,13 @@ def main():
         if not no_sign:
             r = s.request(14801, b'', 8)
             print('报名: %s' % code_line(14801, r))
-            if r and r[0] != 0:
-                print('报名没成功（%s），退出' % code_line(14801, r))
-                return 1
+            # 码 0=加入队列；4=重复报名（已经在队列里）也继续等；1=10秒内只能匹配一次 → 等一下再继续
+            if r and r[0] not in (0, 4):
+                if r[0] == 1:
+                    print('10 秒内只能匹配一次，继续等待战场推送…')
+                else:
+                    print('报名没成功（%s），退出' % code_line(14801, r))
+                    return 1
 
         players = {}
         self_player = None
