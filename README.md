@@ -59,7 +59,7 @@ scripts/           每项对应 UU 助手的一个功能
   征服之岛/          海洋占点 215xx —— info / sign / move / attack / occupy / skill …
   无尽塔/            一键闯关 236xx —— time / rank-reward / shop / fight / buy-fight / shop-buy
   精灵图鉴/          精灵殿堂 232xx —— ger / timelimit / limit-reward / commit
-  召唤商店/          批量扭蛋 120xx + 12003 draw（卡池 24001 / 24002 / 24100）
+  召唤商店/          批量扭蛋 120xx + 12003 draw / gacha（卡池 24001 精灵 / 24002 装备 / 24100 神装）
   晶体/              一键晶体 213xx —— info / uplevel / uprank
   资质/              资质升级 104xx —— preview / up
   无限进化/          无限进化 138xx —— info / preview / rankup

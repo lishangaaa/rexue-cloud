@@ -95,6 +95,31 @@ def main():
                     print('    类型 %d · 物品 %d × %d' % (it['kind'], it['id'], it['count']))
             if d['rest']:
                 print('  剩余未解析 %d 字节' % (len(d['rest']) // 2))
+        elif cmd == 'gacha':
+            # 自动扭蛋（照 UU gacha.js）：3 个卡池按顺序各抽 N 次「钻石购买10次」(12003 draw_type=2)
+            # 用法: gacha <精灵池次数> <装备池次数> <神装池次数>；0 跳过该池；失败即停
+            if len(av) < 3:
+                print('用法: gacha <精灵池次数> <装备池次数> <神装池次数>（0=跳过）')
+                return 1
+            pools = [(24001, '精灵'), (24002, '装备'), (24100, '神装')]
+            total_ok = 0
+            for (pool, name), cnt in zip(pools, av[:3]):
+                n = int(cnt, 0)
+                if n <= 0:
+                    continue
+                done = 0
+                for i in range(n):
+                    d = parse_box_shop_draw(s.request(12003, Writer().u32(pool).u8(2).build(), 8))
+                    if d['code'] == 1:
+                        done += 1
+                        total_ok += 1
+                        got = ' '.join('%d×%d' % (it['id'], it['count']) for it in d['items'])
+                        print('  %s池 第%d次 成功: %s' % (name, i + 1, got[:120]))
+                    else:
+                        print('  %s池 第%d次 失败: %s → 停止该池' % (name, i + 1, code_line(12003, bytes([d['code']]))))
+                        break
+                print('%s池: 成功 %d / 计划 %d' % (name, done, n))
+            print('自动扭蛋完成: 共成功 %d 次' % total_ok)
         elif cmd == 'free-get':
             if len(av) < 3:
                 print('参数：<商店 u32> <槽位 i8> <次数 u32>')
