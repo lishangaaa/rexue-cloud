@@ -280,6 +280,7 @@
         return makeApi().call(id, argsHex, timeout);
       },
       bytes: bytesFromHex,
+      uid: () => { const t = (cfgGet('uid') || '').trim(); if (!t) return 0; try { return t.toLowerCase().startsWith('0x') ? parseInt(t, 16) : parseInt(t, 10) || 0; } catch (e) { return 0; } },
       result: (proto, code) => codeResult(proto, code),
       codeOf: (hex) => { const b = bytesFromHex(hex || ''); return b.length ? b[0] : -1; }
     };

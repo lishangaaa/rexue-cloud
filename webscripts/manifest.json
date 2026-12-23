@@ -1,93 +1,165 @@
 {
- "name": "热血精灵王 脚本",
+ "name": "热血精灵王 · UU 20 项",
  "scripts": [
   {
-   "id": "role_info",
-   "name": "角色信息",
-   "desc": "查询当前角色 ID / 名字",
-   "icon": "👤",
-   "category": "查询",
-   "file": "role_info.js"
+   "id": "carlos",
+   "name": "自动飞机",
+   "desc": "卡洛斯信息 14807",
+   "icon": "✈️",
+   "category": "通用",
+   "file": "carlos.js"
   },
   {
-   "id": "backpack",
-   "name": "背包清单",
-   "desc": "物品 id × 数量 + 种类统计 10601",
-   "icon": "🎒",
-   "category": "查询",
-   "file": "backpack.js"
+   "id": "miwen",
+   "name": "秘闻升级",
+   "desc": "秘闻信息 24001",
+   "icon": "📖",
+   "category": "通用",
+   "file": "miwen.js"
   },
   {
-   "id": "daily_sign",
-   "name": "每日签到",
-   "desc": "cs_dSign_sign 16904",
-   "icon": "📅",
-   "category": "日常",
-   "file": "daily_sign.js"
+   "id": "mini",
+   "name": "迷你伙伴进阶",
+   "desc": "迷你伙伴信息 23316",
+   "icon": "🤝",
+   "category": "通用",
+   "file": "mini.js"
   },
   {
-   "id": "free_box",
-   "name": "免费宝箱",
-   "desc": "开 1 / 2 号免费宝箱 12017",
-   "icon": "🎁",
-   "category": "抽卡",
-   "file": "free_box.js"
+   "id": "conquest",
+   "name": "海洋占点",
+   "desc": "征服之岛信息 21505",
+   "icon": "🏝️",
+   "category": "通用",
+   "file": "conquest.js"
   },
   {
-   "id": "mail_unread",
-   "name": "邮件未读数",
-   "desc": "查询未读邮件数 11420",
-   "icon": "📬",
-   "category": "邮件",
-   "file": "mail_unread.js"
+   "id": "tower",
+   "name": "一键闯关",
+   "desc": "无尽塔时间 23602",
+   "icon": "🗼",
+   "category": "通用",
+   "file": "tower.js"
   },
   {
-   "id": "daily_all",
-   "name": "每日一键",
-   "desc": "签到 · 领奖 · 活动 · 宝箱 全套",
-   "icon": "⚡",
-   "category": "日常",
-   "file": "daily_all.js"
-  },
-  {
-   "id": "qian_dao_ext",
-   "name": "签到扩展",
-   "desc": "七天签到奖励 · 月签到标记 · 签到抽奖",
-   "icon": "📆",
-   "category": "日常",
-   "file": "qian_dao_ext.js"
-  },
-  {
-   "id": "friend_energy",
-   "name": "一键送体力",
-   "desc": "给全部好友送体力 11749",
-   "icon": "💪",
-   "category": "好友",
-   "file": "friend_energy.js"
-  },
-  {
-   "id": "fishing_info",
-   "name": "钓鱼信息",
-   "desc": "钓鱼状态 21801 + 鱼篓 21809",
-   "icon": "🎣",
-   "category": "查询",
-   "file": "fishing_info.js"
-  },
-  {
-   "id": "dimension",
-   "name": "维度空间",
-   "desc": "维度空间状态 + 当前进度 23901/23905",
-   "icon": "🌌",
-   "category": "查询",
-   "file": "dimension.js"
-  },
-  {
-   "id": "temple",
-   "name": "神庙副本",
-   "desc": "神庙副本槽位/奖励/标签 9901",
+   "id": "gerbook",
+   "name": "精灵殿堂",
+   "desc": "精灵图鉴 23213",
    "icon": "🏛️",
-   "category": "查询",
-   "file": "temple.js"
+   "category": "通用",
+   "file": "gerbook.js"
+  },
+  {
+   "id": "gacha",
+   "name": "批量扭蛋",
+   "desc": "召唤商店 12020 / 卡池 24001·24002·24100",
+   "icon": "🎰",
+   "category": "通用",
+   "file": "gacha.js"
+  },
+  {
+   "id": "dynamax",
+   "name": "神宠极巨化",
+   "desc": "神宠属性 18605",
+   "icon": "💥",
+   "category": "神宠",
+   "file": "dynamax.js"
+  },
+  {
+   "id": "crystal",
+   "name": "一键晶体",
+   "desc": "晶体信息 21306",
+   "icon": "💎",
+   "category": "粉宠",
+   "file": "crystal.js"
+  },
+  {
+   "id": "qualification",
+   "name": "资质升级",
+   "desc": "资质预览 10498",
+   "icon": "📊",
+   "category": "粉宠",
+   "file": "qualification.js"
+  },
+  {
+   "id": "infinite",
+   "name": "无限进化",
+   "desc": "无限进化 13811",
+   "icon": "♾️",
+   "category": "粉宠",
+   "file": "infinite.js"
+  },
+  {
+   "id": "awake",
+   "name": "刷觉醒",
+   "desc": "觉醒 20601",
+   "icon": "✨",
+   "category": "粉宠",
+   "file": "awake.js"
+  },
+  {
+   "id": "soul",
+   "name": "神装洗灵",
+   "desc": "神装洗灵 18725",
+   "icon": "🔮",
+   "category": "神宠",
+   "file": "soul.js"
+  },
+  {
+   "id": "zcrystal",
+   "name": "纯晶洗练",
+   "desc": "纯晶洗练 10690",
+   "icon": "🔷",
+   "category": "粉宠",
+   "file": "zcrystal.js"
+  },
+  {
+   "id": "talent",
+   "name": "一键天赋",
+   "desc": "天赋信息 14601",
+   "icon": "🧠",
+   "category": "粉宠",
+   "file": "talent.js"
+  },
+  {
+   "id": "training",
+   "name": "暗金特训",
+   "desc": "暗金特训 23501",
+   "icon": "🏋️",
+   "category": "粉宠",
+   "file": "training.js"
+  },
+  {
+   "id": "coord",
+   "name": "协调训练",
+   "desc": "协调训练 21720",
+   "icon": "🎯",
+   "category": "粉宠",
+   "file": "coord.js"
+  },
+  {
+   "id": "pink",
+   "name": "粉宠装备",
+   "desc": "粉宠装备 10678",
+   "icon": "🛡️",
+   "category": "粉宠",
+   "file": "pink.js"
+  },
+  {
+   "id": "sweep",
+   "name": "一键扫荡",
+   "desc": "一键扫荡 16312",
+   "icon": "⚔️",
+   "category": "通用",
+   "file": "sweep.js"
+  },
+  {
+   "id": "ditto",
+   "name": "百变怪转换",
+   "desc": "百变怪转换 18407",
+   "icon": "🔄",
+   "category": "通用",
+   "file": "ditto.js"
   }
  ]
 }

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""一键收尾：静态检查 → 单测 → 重生成文档 → git 提交 → push。
+"""一键收尾：静态检查 → 单测 → git 提交 → push。
 
 以前一轮要手动敲 5~6 条命令，其中 gen_todo_doc.py 因为 autodec.find_sc 每次全量扫符号表要 4 分钟（已修，现在 ~3s）。
 现在一条命令搞定，全部步骤合计 ~8 秒：
@@ -12,7 +12,6 @@
 参数：
   --no-push     不 push
   --check-only  只跑检查，不重生成文档、不提交
-  --no-docs     不重生成文档（跳过 gen_*）
 """
 import os
 import subprocess
@@ -39,7 +38,6 @@ def main():
     msg = ''
     no_push = '--no-push' in args
     check_only = '--check-only' in args
-    no_docs = '--no-docs' in args
     for a in args:
         if not a.startswith('--'):
             msg = a
@@ -53,12 +51,7 @@ def main():
     if check_only:
         print('check-only 完成 %.1fs' % (time.time() - t0))
         return 0
-    # 2) 重生成文档
-    if not no_docs:
-        run(['python3', 'tools/gen_feature_list.py'])
-        run(['python3', 'tools/gen_todo_doc.py'])
-        run(['python3', 'tools/gen_code_doc.py'])
-    # 3) 提交
+    # 2) 提交
     st = subprocess.run(['git', 'status', '--porcelain'], cwd=ROOT, capture_output=True, text=True).stdout
     if not st.strip():
         print('没有改动，无需提交（%.1fs）' % (time.time() - t0))

@@ -50,6 +50,7 @@ async function runOne(s) {
       return { ok: true, hex };
     },
     bytes: bytesFromHex,
+    uid: () => 0x1234567,
     result: (proto, code) => codeResult(proto, code),
     codeOf: (hex) => { const b = bytesFromHex(hex || ''); return b.length ? b[0] : -1; }
   };
