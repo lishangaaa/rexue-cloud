@@ -628,3 +628,55 @@ def parse_gerbook_limit_reward(b):
     for _ in range(r.u16()):
         out.append({'a': r.u16(), 'b': r.u16(), 'reward': read_reward(r)})
     return {'items': out, 'rest': r.rest().hex()}
+
+
+# ---------------------------------------------------------------- 晶体 213xx
+def parse_crystal_info(b):
+    """21306 cs_crystal_info 响应：u8 返回码, u64 精灵uid, u8 ?, u16 条数, 每条：
+    u8 crystaltype(+24) / u8 crystalrank(+25) / u16 level(+26) / u64 level_exp(+32) / u64 rank_exp(+40)
+    （偏移来自 PM_CrystalUnitData 的 getter；实测 132 字节 = 6 条 × 20B 刚好解完）。"""
+    r = Reader(b)
+    out = {'code': r.u8(), 'uid': r.u64(), 'flag': r.u8()}
+    n = r.u16()
+    items = []
+    for _ in range(n):
+        items.append({'crystal_type': r.u8(), 'rank': r.u8(), 'level': r.u16(),
+                      'level_exp': r.u64(), 'rank_exp': r.u64()})
+    out['items'] = items
+    out['rest'] = r.rest().hex()
+    return out
+
+
+# ---------------------------------------------------------------- 资质 104xx（intelligence）
+def parse_intelligence_preview(b):
+    """10498 cs_ger_intelligence_up_preview 响应：u64 精灵uid + u16 数值（实测 10B）。"""
+    r = Reader(b)
+    return {'uid': r.u64(), 'value': r.u16(), 'rest': r.rest().hex()}
+
+
+# ---------------------------------------------------------------- 无限进化 138xx
+def _read_infinite_items(r):
+    n = r.u16()
+    items = []
+    for _ in range(n):
+        items.append({'attr': r.u8(), 'a': r.u64(), 'value': r.u64()})
+    return items
+
+def parse_infinite_info(b):
+    """13812 sc_ger_infinite_info 响应：u64 精灵uid + u16 条数 + 每条 (u8 属性id, u64, u64 数值)。
+
+    实测 180 字节 = 8 + 2 + 10×17：属性 2/3/14/15/16/16/12/20/61/62，数值 15000000/150000000/...。
+    """
+    r = Reader(b)
+    uid = r.u64()
+    items = _read_infinite_items(r)
+    return {'uid': uid, 'items': items, 'rest': r.rest().hex()}
+
+def parse_infinite_preview(b):
+    """13816/13817 sc_ger_infinite_rankup_preview 响应：u64 精灵uid + u8 code + u16 条数 + 同 info 的条目。
+    实测 181 字节（比 info 多 1 个 code 字节）。"""
+    r = Reader(b)
+    uid = r.u64()
+    code = r.u8()
+    items = _read_infinite_items(r)
+    return {'uid': uid, 'code': code, 'items': items, 'rest': r.rest().hex()}

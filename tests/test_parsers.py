@@ -17,6 +17,7 @@ from core.parsers import (result_text, is_ok, parse_bag, parse_family_list,
                           parse_bless_info, parse_bless_up, parse_mini_info, parse_box_shop_dtl,
                           parse_tower_time, parse_tower_rank_reward, parse_tower_shop, parse_fishing_match_info,
                           parse_gerbook_ger, parse_gerbook_timelimit, parse_gerbook_limit_reward,
+                          parse_crystal_info, parse_intelligence_preview, parse_infinite_info, parse_infinite_preview,
                           parse_dimension_info, parse_dimension_main, parse_temple_info,
                           parse_temple_slots, parse_camp_tents, parse_camp_lands,
                           parse_ancient_refresh, parse_soul_attrs,
@@ -282,6 +283,21 @@ def main():
     check(d['a'] == 0 and d['b'] == 0 and d['text'] == '' and d['rest'] == '', 'parse_gerbook_timelimit 23222')
     d = parse_gerbook_limit_reward(bytes.fromhex('0000'))
     check(d['items'] == [] and d['rest'] == '', 'parse_gerbook_limit_reward 23229')
+
+    # ---- 晶体 / 资质 / 无限进化（2026-12-23 真机采样）----
+    d = parse_crystal_info(bytes.fromhex('010000000001234567020006010100010000000000000000000000000000000002010001000000000000000000000000000000000301000100000000000000000000000000000000040100010000000000000000000000000000000005010001000000000000000000000000000000000601000100000000000000000000000000000000'))
+    check(d['code'] == 1 and d['uid'] == 0x1234567 and len(d['items']) == 6
+          and d['items'][0]['crystal_type'] == 1 and d['items'][5]['crystal_type'] == 6
+          and d['items'][0]['level'] == 1 and d['rest'] == '', 'parse_crystal_info 21307（6 条）')
+    d = parse_intelligence_preview(bytes.fromhex('00000000012345670000'))
+    check(d['uid'] == 0x1234567 and d['value'] == 0 and d['rest'] == '', 'parse_intelligence_preview 10499')
+    # 13812 info（180B）与 13817 preview（181B）
+    d = parse_infinite_info(bytes.fromhex('0000000001234567000a0200000000000000000000000000e4e1c00300000000000000000000000008f0d1800e000000000000000000000000000493e00f000000000000000000000000000493e010000000000000000000000000000493e011000000000000000000000000000493e01c000000000000000000000000000075301400000000000000000000000000e4e1c03d000000000000000000000000000027103e00000000000000000000000000002710'))
+    check(d['uid'] == 0x1234567 and len(d['items']) == 10 and d['items'][0] == {'attr': 2, 'a': 0, 'value': 15000000}
+          and d['items'][9]['attr'] == 62 and d['rest'] == '', 'parse_infinite_info 13812')
+    d = parse_infinite_preview(bytes.fromhex('000000000123456700000a0200000000000000000000000000e4e1c00300000000000000000000000008f0d1800e000000000000000000000000000493e00f000000000000000000000000000493e010000000000000000000000000000493e011000000000000000000000000000493e01c000000000000000000000000000075301400000000000000000000000000e4e1c03d000000000000000000000000000027103e00000000000000000000000000002710'))
+    check(d['uid'] == 0x1234567 and d['code'] == 0 and len(d['items']) == 10 and d['rest'] == '',
+          'parse_infinite_preview 13817')
 
     print('\nOK 全部通过' if ok else '\n有失败')
     return 0 if ok else 1
