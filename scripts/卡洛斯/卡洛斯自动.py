@@ -252,9 +252,12 @@ def main():
             #    不同点位打人回 06，打不动）
             me = (self_player['role_id'], self_player['server_id'])
             my_x, my_y = self_player.get('start_x', -1), self_player.get('start_y', -1)
+            my_type = self_player.get('type', -1)
             cands = [pl for k, pl in players.items()
                      if k != me and pl.get('blood', 0) > 0
-                     and pl.get('start_x') == my_x and pl.get('start_y') == my_y]
+                     and pl.get('start_x') == my_x and pl.get('start_y') == my_y
+                     # type = 阵营（1/2，每场随机分配）；打同阵营(=队友)会回 06
+                     and pl.get('type') != my_type]
             if not cands:
                 # 3) 当前点位没人可打 → 换岛：挑一个有活人（或至少是矿点）的矿点发 14822 mov(矿点号)
                 if now - last_mov > 8.0 and mines:
