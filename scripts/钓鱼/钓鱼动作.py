@@ -62,7 +62,13 @@ def main():
     s = Session(load_cred(default_cred_path()))
     s.login()
     try:
-        r = s.request(proto, args, 8)
+        try:
+            r = s.request(proto, args, 8)
+        except TimeoutError:
+            # 实测：没开竿时收竿（21805）服务端不回包
+            print("%s %d 参数=%s: 无响应（超时；可能不在对应状态，如没开竿就收竿）"
+                  % (name, proto, args.hex() or '-'))
+            return None
         print("%s %d 参数=%s: %s" % (name, proto, args.hex() or '-', code_line(proto, r)))
         if proto == 21803 and len(r) > 4:
             print("  返回数据: %s" % r.hex())
