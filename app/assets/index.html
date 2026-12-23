@@ -53,7 +53,7 @@
         <label>HTTP 端口<input id="httpPort" type="number" inputmode="numeric" placeholder="12380"></label>
         <label>游戏端口<input id="gamePort" type="number" inputmode="numeric" placeholder="9001"></label>
         <label>区服 ID<input id="serverId" type="number" inputmode="numeric" placeholder="1"></label>
-        <label class="span2">精灵 UID<input id="uid" placeholder="0x1234567（十六进制或十进制）"></label>
+        <label class="span2">精灵 UID（可手填；登录后用「选择精灵」自动获取）<input id="uid" placeholder="0x1234567"></label>
       </div>
     </details>
     <div class="row">
@@ -71,7 +71,11 @@
       <div class="stat"><b id="stRun">0</b><span>已执行</span></div>
     </div>
 
-    <p class="guide">① 选分类 → ② 点功能卡片 → ③ 在弹出的面板里点按钮执行；结果和日志会实时显示。</p>
+    <div class="card petbar">
+      <div class="petinfo"><span>当前精灵（UID）</span><b id="curPet">未选择</b></div>
+      <button id="btnPickPet" class="btn mini" type="button">选择精灵</button>
+    </div>
+    <p class="guide">① 点「选择精灵」自动拉取你的精灵列表并选一只 → ② 选分类点功能卡片 → ③ 在面板里点按钮执行。</p>
     <nav class="tabs" id="tabs">
       <button data-cat="通用" class="on">通用</button>
       <button data-cat="粉宠">粉宠</button>

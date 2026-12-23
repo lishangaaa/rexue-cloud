@@ -137,3 +137,13 @@ body.locked{overflow:hidden}
 .intro ol{margin:0;padding-left:18px;font-size:12.5px;line-height:1.9;color:#c3cfec}
 .intro p{margin:8px 0 0;font-size:12px;color:var(--sub)}
 .intro code{background:rgba(255,255,255,.08);padding:1px 5px;border-radius:6px}
+
+/* ---------- v7: 精灵选择 ---------- */
+.petbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;margin-bottom:10px}
+.petbar .petinfo span{font-size:11px;color:var(--sub)}
+.petbar .petinfo b{display:block;font-size:14px;letter-spacing:.2px}
+.petlist{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow:auto}
+.petitem{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;
+  border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--txt);font-size:13px}
+.petitem b{font-size:13px}
+.petitem span{font-size:11px;color:var(--sub)}

@@ -70,7 +70,7 @@
     $('introCard').hidden = ok;
     $('dash').hidden = !ok;
     $('btnLogout').hidden = !ok;
-    $('stUid').textContent = uidNum() ? ('0x' + uidNum().toString(16)) : '未设置';
+    updatePetLabel();
   }
   function showMsg(t, k) { $('loginMsg').textContent = t; $('loginMsg').className = 'msg ' + (k || ''); }
 
@@ -91,8 +91,12 @@
       if (r.indexOf('OK:') !== 0) { showMsg(r.replace(/^ERR:/, '登录失败：'), 'err'); return; }
       showMsg('已连接', 'ok');
       setConnected(true, '已连接');
+      // 防止「点登录」的同一个点击落到刚渲染出来的功能卡片上
+      $('dash').style.pointerEvents = 'none';
+      setTimeout(function () { $('dash').style.pointerEvents = ''; }, 600);
       log('登录成功 ' + r.slice(3), 'sys');
       loadRole();
+      autoPet();
       renderGrid();
     }, 30);
   }
@@ -112,6 +116,67 @@
     $('stRole').textContent = name || ('#' + rid);
     log('角色：' + (name || '?') + ' (' + rid + ')', 'sys');
   }
+  // ---------------- 精灵（10450 列表 + 选择） ----------------
+  function parsePetList(b) {
+    if (!b || b.length < 2) return [];
+    var n = rU16(b, 0), p = 2, out = [];
+    for (var i = 0; i < n && p + 13 <= b.length; i++, p += 13) {
+      out.push({ uid: rU64(b, p), slot: b[p + 8] });
+    }
+    return out;
+  }
+  function updatePetLabel() {
+    var u = uidNum();
+    var t = u ? ('0x' + u.toString(16)) : '未选择（点右边按钮）';
+    if ($('curPet')) $('curPet').textContent = t;
+    $('stUid').textContent = u ? ('0x' + u.toString(16)) : '未设置';
+  }
+  function setPet(uid) {
+    var hex = '0x' + BigInt(uid).toString(16);
+    cfgSet('uid', hex);
+    $('uid').value = hex;
+    updatePetLabel();
+  }
+  function autoPet() {
+    var r = call(10450);
+    if (r.err) { log('读取精灵列表失败：' + r.err, 'err'); return; }
+    var pets = parsePetList(r.b);
+    if (!pets.length) { log('精灵列表为空', 'err'); return; }
+    if (!uidNum()) {
+      setPet(pets[0].uid);
+      log('已自动获取精灵：共 ' + pets.length + ' 只，默认选 1 号', 'sys');
+    } else {
+      log('精灵列表：共 ' + pets.length + ' 只（当前已选 ' + uidNum() + '）', 'sys');
+    }
+  }
+  function openPetPicker() {
+    var r = call(10450);
+    if (r.err) { log('读取精灵列表失败：' + r.err, 'err'); return; }
+    var pets = parsePetList(r.b);
+    $('sheetIco').textContent = '🐾';
+    $('sheetName').textContent = '选择精灵';
+    $('sheetDesc').textContent = '共 ' + pets.length + ' 只 · 点一只选中';
+    $('sheetAbout').textContent = '点下面任意一只，它的 UID 就会自动填入（所有需要精灵的功能都会用它）。';
+    $('sheetFields').innerHTML = '';
+    $('sheetOut').innerHTML = '';
+    $('sheetBody').innerHTML = pets.length
+      ? '<div class="petlist">' + pets.map(function (p) {
+          return '<button class="petitem" data-uid="' + p.uid + '"><b>#' + p.slot + ' 精灵</b>' +
+            '<span>0x' + p.uid.toString(16) + '</span></button>';
+        }).join('') + '</div>'
+      : '<div class="sub">没有可选的精灵</div>';
+    Array.prototype.forEach.call($('sheetBody').querySelectorAll('.petitem'), function (b) {
+      b.onclick = function () {
+        setPet(b.getAttribute('data-uid'));
+        log('已选择精灵 #' + ' uid=0x' + BigInt(b.getAttribute('data-uid')).toString(16), 'sys');
+        closeSheet();
+      };
+    });
+    $('sheet').hidden = false; $('sheetMask').hidden = false;
+    document.body.classList.add('locked');
+    $('sheet').scrollTop = 0;
+  }
+
   function tryRelogin() {
     var r = bridge.login($('acc').value.trim(), $('pwd').value.trim(), $('devid').value.trim(),
       $('qdevid').value.trim(), $('host').value.trim(), parseInt($('httpPort').value || '12380', 10),
@@ -606,6 +671,7 @@
     });
     $('btnLogin').onclick = doLogin;
     $('btnLogout').onclick = doLogout;
+    $('btnPickPet').onclick = openPetPicker;
     $('sheetClose').onclick = closeSheet;
     $('sheetMask').onclick = closeSheet;
     $('btnClearLog').onclick = function () { logs = []; renderLogs(); };
