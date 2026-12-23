@@ -41,7 +41,17 @@ class Session:
         self.ticket = info['login_ticket']
         self.valid_time = int(info['valid_time'])
         self.info = info
+        from .http_api import parse_server_list
+        self.servers = parse_server_list(info.get('server_list', ''))
         return info
+
+    def server_name(self, sid=None):
+        """按区服 id 查名字（来自 loginquick 的 server_list）。"""
+        sid = int(self.cred.get('server_id', 1) if sid is None else sid)
+        for x in getattr(self, 'servers', []):
+            if x['id'] == sid:
+                return x['name']
+        return '' 
 
     def _args_login(self):
         c = self.cred
@@ -84,7 +94,7 @@ class Session:
             except Exception as e:
                 self.log('刷新 access_code 异常(继续用旧 token): %s' % e)
         self.fetch_ticket()
-        self.http.select(self.accid, server_id or self.cred.get('server_id', 10))
+        self.http.select(self.accid, server_id or self.cred.get('server_id', 1))
         self.connect()
         self._send(PROTO_VERSION, Writer().str(VERSION_STR).build())
         self._wait(PROTO_VERSION + 1)
@@ -94,7 +104,9 @@ class Session:
         code = Reader(body).u16()
         if code != 1:
             raise RuntimeError('登录失败 code=%d body=%s' % (code, body.hex()))
-        self.log('登录成功 accid=%d 角色区服=%s' % (self.accid, self.cred.get('server_id', 10)))
+        sid = int(self.cred.get('server_id', 1))
+        nm = self.server_name(sid)
+        self.log('登录成功 accid=%d 区服=%d%s' % (self.accid, sid, ('(%s)' % nm) if nm else ''))
         return body
 
     # ---------- 收发 ----------
@@ -147,9 +159,24 @@ class Session:
 
 
 def load_cred(path):
-    import json
+    """读配置；支持命令行 `--server N`（或 --server=N）与环境变量 REXUE_SERVER 覆盖区服。"""
+    import json, os, sys
     with open(path, 'r', encoding='utf-8') as f:
-        return json.load(f)
+        cred = json.load(f)
+    sid = None
+    for i, a in enumerate(sys.argv):
+        if a == '--server' and i + 1 < len(sys.argv):
+            sid = sys.argv[i + 1]
+        elif a.startswith('--server='):
+            sid = a.split('=', 1)[1]
+    if sid is None:
+        sid = os.environ.get('REXUE_SERVER')
+    if sid:
+        try:
+            cred['server_id'] = int(sid)
+        except ValueError:
+            pass
+    return cred
 
 
 def default_cred_path():

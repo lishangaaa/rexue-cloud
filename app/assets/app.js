@@ -8,7 +8,8 @@
     branch: 'main',
     host: '110.42.5.38',
     httpPort: '12380',
-    gamePort: '9001'
+    gamePort: '9001',
+    serverId: '1'
   };
 
   let protos = null;      // name -> proto id
@@ -30,6 +31,7 @@
     $('host').value = cfgGet('host') || DEFAULTS.host;
     $('httpPort').value = cfgGet('httpPort') || DEFAULTS.httpPort;
     $('gamePort').value = cfgGet('gamePort') || DEFAULTS.gamePort;
+    $('serverId').value = cfgGet('serverId') || DEFAULTS.serverId;
     $('acc').value = cfgGet('acc');
     $('pwd').value = cfgGet('pwd');
     $('devid').value = cfgGet('devid');
@@ -37,11 +39,11 @@
   }
 
   function saveFromInputs() {
-    ['repo', 'branch', 'host', 'httpPort', 'gamePort', 'acc', 'pwd', 'devid', 'qdevid']
+    ['repo', 'branch', 'host', 'httpPort', 'gamePort', 'serverId', 'acc', 'pwd', 'devid', 'qdevid']
       .forEach(k => cfgSet(k, $(k).value.trim()));
   }
 
-  ['repo', 'branch', 'host', 'httpPort', 'gamePort', 'acc', 'pwd', 'devid', 'qdevid']
+  ['repo', 'branch', 'host', 'httpPort', 'gamePort', 'serverId', 'acc', 'pwd', 'devid', 'qdevid']
     .forEach(k => {
       const el = $(k);
       if (el) el.addEventListener('change', () => cfgSet(k, el.value.trim()));
@@ -114,7 +116,8 @@
     setTimeout(() => {
       const r = bridge.login(acc, pwd, $('devid').value.trim(), $('qdevid').value.trim(),
         $('host').value.trim(), parseInt($('httpPort').value || '12380', 10),
-        parseInt($('gamePort').value || '9001', 10));
+        parseInt($('gamePort').value || '9001', 10),
+        parseInt($('serverId').value || '1', 10));
       $('btnLogin').disabled = false;
       if (r.indexOf('OK:') === 0) {
         const parts = r.slice(3).split('|');
@@ -244,7 +247,8 @@
     const r = bridge.login($('acc').value.trim(), $('pwd').value.trim(),
       $('devid').value.trim(), $('qdevid').value.trim(),
       $('host').value.trim(), parseInt($('httpPort').value || '12380', 10),
-      parseInt($('gamePort').value || '9001', 10));
+      parseInt($('gamePort').value || '9001', 10),
+      parseInt($('serverId').value || '1', 10));
     if (r.indexOf('OK:') === 0) { setConnected(true, '已连接'); log('自动重连成功', 'sys'); return true; }
     return false;
   }

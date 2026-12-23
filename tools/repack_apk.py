@@ -11,7 +11,7 @@
 import argparse, os, subprocess, sys, zipfile
 
 
-def repack(src, dst, assets_dir):
+def repack(src, dst, assets_dir, dex_path=''):
     zin = zipfile.ZipFile(src)
     names = set()
     with zipfile.ZipFile(dst, 'w') as zout:
@@ -26,7 +26,8 @@ def repack(src, dst, assets_dir):
             zi = zipfile.ZipInfo(n, date_time=info.date_time)
             zi.compress_type = info.compress_type
             zi.external_attr = info.external_attr
-            zout.writestr(zi, zin.read(n))
+            data = open(dex_path, 'rb').read() if (dex_path and n == 'classes.dex') else zin.read(n)
+            zout.writestr(zi, data)
         for fn in sorted(os.listdir(assets_dir)):
             p = os.path.join(assets_dir, fn)
             if not os.path.isfile(p):
@@ -47,9 +48,10 @@ def main():
     ap.add_argument('--ks', default='')
     ap.add_argument('--pass', dest='pw', default='')
     ap.add_argument('--alias', default='')
+    ap.add_argument('--dex', default='', help='可选：替换 classes.dex（同包结构增量）')
     a = ap.parse_args()
     tmp = a.dst + '.unsigned'
-    repack(a.src, tmp, a.assets)
+    repack(a.src, tmp, a.assets, a.dex)
     print('repacked:', tmp, os.path.getsize(tmp))
     if not a.ks:
         return

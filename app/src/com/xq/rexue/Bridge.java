@@ -33,7 +33,7 @@ public class Bridge {
     // ---------- 协议 ----------
     @JavascriptInterface
     public String login(String account, String password, String devid, String qdevid,
-                        String host, int httpPort, int gamePort) {
+                        String host, int httpPort, int gamePort, int serverId) {
         try {
             pc.account = account == null ? "" : account;
             pc.password = password == null ? "" : password;
@@ -42,8 +42,10 @@ public class Bridge {
             if (host != null && !host.isEmpty()) pc.host = host;
             if (httpPort > 0) pc.httpPort = httpPort;
             if (gamePort > 0) pc.gamePort = gamePort;
+            if (serverId > 0) pc.serverId = serverId;
             String r = pc.login();
-            return "OK:" + r + "|accid=" + pc.getAccid() + "|uid=" + pc.getUid();
+            return "OK:" + r + "|accid=" + pc.getAccid() + "|uid=" + pc.getUid()
+                    + "|区服=" + pc.serverId + (pc.serverName.isEmpty() ? "" : "(" + pc.serverName + ")");
         } catch (Throwable e) { return "ERR:" + e.getMessage(); }
     }
 

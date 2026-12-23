@@ -61,3 +61,25 @@ class HttpApi:
         with urllib.request.urlopen(req, timeout=15) as r:
             raw = r.read()
         return json.loads(raw.decode('utf-8', 'replace'))
+
+
+def parse_server_list(text):
+    """解析 loginquick 返回的 server_list（说明）字符串。
+
+    格式（实测）：每行 "状态,名称,id,host,port"，如 "0,测试服1,1,110.42.5.38,9001"。
+    返回 [{'status':int,'name':str,'id':int,'host':str,'port':int}]。
+    """
+    out = []
+    for line in (text or '').splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        p = line.split(',')
+        if len(p) < 5:
+            continue
+        try:
+            out.append({'status': int(p[0]), 'name': p[1], 'id': int(p[2]),
+                        'host': p[3], 'port': int(p[4])})
+        except ValueError:
+            continue
+    return out

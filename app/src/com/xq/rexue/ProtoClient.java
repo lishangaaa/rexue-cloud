@@ -24,7 +24,8 @@ public class ProtoClient {
     public String host = "110.42.5.38";
     public int httpPort = 12380;
     public int gamePort = 9001;
-    public int serverId = 10;
+    public int serverId = 1;
+    public String serverName = "";
 
     public String account = "";
     public String password = "";
@@ -130,6 +131,15 @@ public class ProtoClient {
         validTime = Integer.parseInt(o.optString("valid_time", "0"));
         age = o.optInt("age", 18);
         loginHistory = Integer.parseInt(o.optString("login_history", "10"));
+        serverName = "";
+        for (String ln : o.optString("server_list", "").split("\n")) {
+            String[] p = ln.split(",");
+            if (p.length >= 5) {
+                try {
+                    if (Integer.parseInt(p[2].trim()) == serverId) { serverName = p[1].trim(); break; }
+                } catch (Exception ignore) {}
+            }
+        }
         // 2) select
         httpGet("http://" + host + ":" + httpPort + "/select?accid=" + accid + "&serverID=" + serverId, 15000);
         // 3) socket

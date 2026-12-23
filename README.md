@@ -23,6 +23,13 @@
 响应号 = 请求号 + 1；SerBuffer 全大端；Write(ptr,len) = u16 len + bytes
 ```
 
+## 区服选择
+
+- 区服来自 `loginquick` 返回的 `server_list`（每行 `状态,名称,id,host,port`；私服是 测试服1..10 都指 110.42.5.38:9001）。
+- 切换：改 `config/account.json` 的 `server_id`，或任意脚本加 `--server N`，或环境变量 `REXUE_SERVER=N`（`load_cred` 统一处理）。
+- 注意：这 10 个区服实测数据完全相同（1 区和 10 区都是 role_id 100001 / 示例角色），区服号只是 `/select` 的参数。
+- `scripts/账号/区服列表.py` 列出全部区服并标出当前。
+
 ## 配置
 
 复制 `config/account.example.json` 为 `config/account.json` 填上账号数据（**不进 git**）。
@@ -65,6 +72,7 @@ scripts/           按玩法分类的可运行脚本（文件名 = 它做的事�
   公会/公会信息.py        13317（字段自动编号）
   钓鱼/钓鱼信息.py        21801 / 21809（字段自动编号）
   系统/协议单发.py        发任意协议：返回码文案 + 自动解码字段（--u8/--u16/--u32/--str/--raw）
+  账号/区服列表.py        列出 loginquick 的 server_list 并标当前区服
   core/mailutil.py        邮件列表解析（parse_mails）
   core/fmt.py             返回码 → 客户端文案（code_line / ok_of）
   core/autodec.py         按 sc_ 的 Read* 顺序自动解码任意协议响应（协议单发用）
