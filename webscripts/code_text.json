@@ -605,7 +605,7 @@
    "6": "金币不足"
   },
   "name": "sc_zequip_advance",
-  "ok": 1,
+  "ok": 0,
   "proto": 10688
  },
  "10690": {
@@ -1162,7 +1162,7 @@
    "6": "金币不足"
   },
   "name": "sc_formationequip_levelup",
-  "ok": 1,
+  "ok": 0,
   "proto": 13201
  },
  "13214": {
@@ -2568,7 +2568,7 @@
    "0": "获得%s*%d"
   },
   "name": "sc_home_boss_get_reward",
-  "ok": 1,
+  "ok": 0,
   "proto": 15711
  },
  "15808": {
@@ -2855,7 +2855,7 @@
    "4": "满级"
   },
   "name": "sc_trainerProf_battle_uplevel",
-  "ok": 1,
+  "ok": 0,
   "proto": 16654
  },
  "16705": {
@@ -3268,7 +3268,7 @@
    "2": "所选资源不够"
   },
   "name": "sc_titleboss_donate",
-  "ok": 1,
+  "ok": 0,
   "proto": 18505
  },
  "18507": {
@@ -3347,7 +3347,7 @@
    "other": "失败"
   },
   "name": "sc_alphaEquip_reinforce_diamond",
-  "ok": 1,
+  "ok": 0,
   "proto": 18715
  },
  "18803": {
@@ -3508,7 +3508,7 @@
    "other": "兑换失败！"
   },
   "name": "sc_goldenminer_exchange",
-  "ok": 1,
+  "ok": 0,
   "proto": 19305
  },
  "19307": {
@@ -3528,7 +3528,7 @@
    "2": "任务未完成!"
   },
   "name": "sc_goldenminer_commit_task",
-  "ok": 1,
+  "ok": 0,
   "proto": 19323
  },
  "19406": {
@@ -3694,7 +3694,7 @@
    "other": "兑换失败！"
   },
   "name": "sc_candy_exchange",
-  "ok": 1,
+  "ok": 0,
   "proto": 19717
  },
  "19723": {
@@ -3733,7 +3733,7 @@
    "2": "道具不足!"
   },
   "name": "sc_mirageRank_buyTimes",
-  "ok": 1,
+  "ok": 0,
   "proto": 19920
  },
  "19922": {
@@ -3742,7 +3742,7 @@
    "1": "点击过快，请稍后再试"
   },
   "name": "sc_mirageRank_refresh",
-  "ok": 1,
+  "ok": 0,
   "proto": 19922
  },
  "19924": {
@@ -3762,7 +3762,7 @@
    "1": "领取失败！"
   },
   "name": "sc_mirageRank_drawTask",
-  "ok": 1,
+  "ok": 0,
   "proto": 19929
  },
  "20105": {
@@ -3770,7 +3770,7 @@
    "0": "获得%s*%lld "
   },
   "name": "sc_task_operate",
-  "ok": 1,
+  "ok": 0,
   "proto": 20105
  },
  "20233": {
@@ -4011,7 +4011,7 @@
    "2": "错误"
   },
   "name": "sc_skin_equip",
-  "ok": 1,
+  "ok": 0,
   "proto": 20905
  },
  "20907": {
@@ -4020,7 +4020,7 @@
    "1": "您没有装备该皮肤"
   },
   "name": "sc_skin_equip_down",
-  "ok": 1,
+  "ok": 0,
   "proto": 20907
  },
  "20920": {
@@ -4335,7 +4335,7 @@
    "1": "未到可刷新时间！"
   },
   "name": "sc_extremeFight_refreshMirror",
-  "ok": 1,
+  "ok": 0,
   "proto": 22517
  },
  "22603": {
@@ -4395,7 +4395,7 @@
    "2": "条件未达成"
   },
   "name": "sc_friendshipCompetition_camp_unlock",
-  "ok": 1,
+  "ok": 0,
   "proto": 22759
  },
  "22761": {
@@ -4406,7 +4406,7 @@
    "3": "条件未达成"
   },
   "name": "sc_friendshipCompetition_plant_buy",
-  "ok": 1,
+  "ok": 0,
   "proto": 22761
  },
  "22763": {
@@ -4416,7 +4416,7 @@
    "2": "条件未达成"
   },
   "name": "sc_friendshipCompetition_camp_plant_manure",
-  "ok": 1,
+  "ok": 0,
   "proto": 22763
  },
  "22765": {
@@ -4425,7 +4425,7 @@
    "1": "没有虫"
   },
   "name": "sc_friendshipCompetition_camp_plant_worm",
-  "ok": 1,
+  "ok": 0,
   "proto": 22765
  },
  "22767": {
@@ -4434,7 +4434,7 @@
    "1": "还未成熟"
   },
   "name": "sc_friendshipCompetition_camp_plant_gain",
-  "ok": 1,
+  "ok": 0,
   "proto": 22767
  },
  "22769": {
@@ -4444,7 +4444,7 @@
    "2": "条件未达成"
   },
   "name": "sc_friendshipCompetition_camp_animal_buy",
-  "ok": 1,
+  "ok": 0,
   "proto": 22769
  },
  "22774": {
@@ -4454,7 +4454,7 @@
    "2": "未解锁"
   },
   "name": "sc_friendshipCompetition_camp_animal_go",
-  "ok": 1,
+  "ok": 0,
   "proto": 22774
  },
  "22776": {
@@ -4463,7 +4463,7 @@
    "1": "探险未结束"
   },
   "name": "sc_friendshipCompetition_camp_animal_gain",
-  "ok": 1,
+  "ok": 0,
   "proto": 22776
  },
  "22778": {
@@ -4473,7 +4473,7 @@
    "2": "条件未达成"
   },
   "name": "sc_friendshipCompetition_camp_update",
-  "ok": 1,
+  "ok": 0,
   "proto": 22778
  },
  "22782": {
@@ -4483,7 +4483,7 @@
    "2": "没有该帐篷"
   },
   "name": "sc_friendshipCompetition_camp_change_skin",
-  "ok": 1,
+  "ok": 0,
   "proto": 22782
  },
  "22787": {
@@ -4494,7 +4494,7 @@
    "3": "没有物品可偷取"
   },
   "name": "sc_friendshipCompetition_camp_steal",
-  "ok": 1,
+  "ok": 0,
   "proto": 22787
  },
  "22789": {
@@ -4502,7 +4502,7 @@
    "0": "成功"
   },
   "name": "sc_friendshipCompetition_camp_player_random",
-  "ok": 1,
+  "ok": 0,
   "proto": 22789
  },
  "22805": {
@@ -4606,7 +4606,7 @@
    "other": "购买失败"
   },
   "name": "sc_rushTower_buyFightCount",
-  "ok": 1,
+  "ok": 0,
   "proto": 23618
  },
  "23809": {
@@ -4617,7 +4617,7 @@
    "other": "购买失败"
   },
   "name": "sc_punch_buyCount",
-  "ok": 1,
+  "ok": 0,
   "proto": 23809
  },
  "23811": {
@@ -4681,7 +4681,7 @@
    "other": "升级失败"
   },
   "name": "sc_gerBless_up_totem",
-  "ok": 1,
+  "ok": 0,
   "proto": 24004
  },
  "24106": {
@@ -4780,7 +4780,7 @@
    "3": "特权商店还存在"
   },
   "name": "sc_spriteShop_specialShop",
-  "ok": 1,
+  "ok": 0,
   "proto": 24509
  },
  "25003": {
@@ -4844,7 +4844,7 @@
    "0": "获得%s*%lld"
   },
   "name": "sc_seemoon_talk_exchange",
-  "ok": 1,
+  "ok": 0,
   "proto": 9826
  },
  "9908": {

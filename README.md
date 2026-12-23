@@ -86,6 +86,12 @@ scripts/           按玩法分类的可运行脚本（文件名 = 它做的事�
   竞技场/竞技场回放.py    10806
   竞技场/斗技场信息.py    10229
   神庙/神庙副本信息.py    9901
+  神庙/神庙副本.py        info / refresh / get / use-ball / lock / tag / combine / pay（9902~9920 全字段解析）
+  维度空间/维度空间.py    info / main / select / fight / add-attr / refresh-reward / roll / rank（23901~23923）
+  友情竞赛/友情竞赛营地.py tents / plants / 种植 / 养动物 / 偷取 / 队伍 / Boss（227xx）
+  拼图/拼图秘境.py        check / cube-reward / buy-count / enter / fight / move / cube-fight / stop（230xx）
+  魂装/魂装.py            item / extra / refine / reforge / extract / fuse（248xx）
+  古代神话/古代神话.py    refresh / slot-unlock / active-vip / choose / 图腾升级（251xx）
   系统/心跳测试.py        10013
 docs/协议功能一览.md   全量 1339 协议按 214 个模块分组的功能表
 docs/未解协议.md       19 个没解析出 proto 号的（HTTP 接口 / UI 转发）
@@ -98,6 +104,8 @@ tools/
   dump_proto.py    从 libgame.so 静态导出 proto 表（capstone 反汇编）
   gen_protocol_table.py  由 proto_map.json 生成 protocol_table.md
   code_text.py     从 libgame.so 自动提取「返回码 → 客户端提示文案」→ proto/code_text.json
+  gen_code_doc.py  由 code_text.json + 手工表重生成 docs/返回码文案表.md
+  batch_call.py    一次登录批量发多条协议（调试/验证用）：batch_call.py 23901 23905:u8=1
   decode_resp.py   按 sc_xxx 的 Read* 序列自动解码某个协议的响应
   dis_proto.py     反汇编 sc_xxx，打印 Read/Write 调用序列
   make_report.py   把 probe_results/merged.json 生成 docs/全量探测结果.md

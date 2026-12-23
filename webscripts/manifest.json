@@ -72,6 +72,22 @@
    "icon": "🎣",
    "category": "查询",
    "file": "fishing_info.js"
+  },
+  {
+   "id": "dimension",
+   "name": "维度空间",
+   "desc": "维度空间状态 + 当前进度 23901/23905",
+   "icon": "🌌",
+   "category": "查询",
+   "file": "dimension.js"
+  },
+  {
+   "id": "temple",
+   "name": "神庙副本",
+   "desc": "神庙副本槽位/奖励/标签 9901",
+   "icon": "🏛️",
+   "category": "查询",
+   "file": "temple.js"
   }
  ]
 }

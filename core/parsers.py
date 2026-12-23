@@ -57,6 +57,13 @@ OK_CODES = {
     13317: (0,),        # 公会信息：0=在公会，1=不在公会
     13325: (0,),        # 改公告成功（cbz code==0 → 读 u8+str 回显）
     13368: (0,),        # 改宣言成功
+    # 神庙副本：sc 函数都是 `if (code != 0) return;` 然后继续读数据 → 0 = 成功
+    9904: (0,),         # 用珠子
+    9908: (0,),         # 刷新（实测 group=1/2 → 码 0 + 4 条槽位数据）
+    9912: (0,),         # 查看/领取组合槽
+    9919: (0,),         # 选 tag（实测 (0,2) → 00，group 从 1 起）
+    # 维度空间
+    23903: (0,),        # 选星级（实测 star=1 → 00）
 }
 
 # 13323 退会：code 2/6 走专用文案（分支里 mov w2,#0x2d39 / #0x2dd3），不是 base+code 的通用表
@@ -226,3 +233,148 @@ def parse_family_search(b):
         out.append({'id': vals[0], 'name': vals[1], 'notice': vals[2], 'f3': vals[3],
                     'f4': vals[4], 'rank': vals[5], 'f6': vals[6]})
     return out
+
+# ---------------------------------------------------------------- 通用内嵌结构
+def read_reward(r):
+    """PM_RewardInfo（大多数协议的奖励字段）：
+    u32×5 头部 + u16 物品数×(u16 id, u16 num, u8 rank, u16) + u16 精灵数×(u16 id, u16 level, u16 quality)
+    """
+    head = [r.u32() for _ in range(5)]
+    items = []
+    for _ in range(r.u16()):
+        items.append({'id': r.u16(), 'num': r.u16(), 'rank': r.u8(), 'f': r.u16()})
+    gers = []
+    for _ in range(r.u16()):
+        gers.append({'id': r.u16(), 'level': r.u16(), 'quality': r.u16()})
+    return {'head': head, 'items': items, 'gers': gers}
+
+
+def read_z_attrs(r):
+    """TK_ZItemAttribute 列表：u16 条数 + 每条 (u8 标记, u8 属性id, u32 数值)。"""
+    out = []
+    for _ in range(r.u16()):
+        out.append({'flag': r.u8(), 'attr': r.u8(), 'value': r.u32()})
+    return out
+
+
+# ---------------------------------------------------------------- 维度空间 239xx
+def parse_dimension_info(b):
+    """23902 cs_DimensionSpace_info：u8 状态, u32 开始, u32 结束, u8 选择星级, u8 首次进入。"""
+    r = Reader(b)
+    return {'state': r.u8(), 'start_time': r.u32(), 'end_time': r.u32(),
+            'select_star': r.u8(), 'first_enter': r.u8()}
+
+
+def parse_dimension_main(b):
+    """23906 cs_DimensionSpace_maininfo（字段名对应 PM_DimensionSpaceManager 的 getter 偏移）。
+    实测 55 字节刚好解完。"""
+    r = Reader(b)
+    out = {
+        'dungeon_id': r.u16(), 'monster_id': r.u32(), 'monster_quality': r.u16(),
+        'reward_dungeon_id': r.u16(), 'reward': read_reward(r), 'select_star': r.u8(),
+        'dimension_power': r.u32(), 'atk_percent': r.u32(), 'hp_percent': r.u32(),
+        'fight_count': r.u8(),
+    }
+    out['star_list'] = [r.u8() for _ in range(r.u16())]
+    out['last_dungeon_id'] = r.u16()
+    out['rest'] = r.rest().hex()
+    return out
+
+
+# ---------------------------------------------------------------- 神庙副本 99xx
+def parse_temple_info(b):
+    """9902 cs_templeReplica_info（实测 389 字节刚好解完）。
+
+    结构（按 sc_templeReplica_info 的读取顺序）：
+      2 组 × [u16 条数 + 条数×(u16 id, RewardInfo, u8 isLockRaw(0=锁), u16 num)]
+      u8 have_up | u16 n + n×u16 标签列表 | u16 m + m×{u8 up_id, u8 type, u8 selected, RewardInfo, u32 end}
+      u8, u8, u32
+    """
+    r = Reader(b)
+    groups = []
+    for _g in range(2):
+        slots = []
+        for _ in range(r.u16()):
+            slots.append({'id': r.u16(), 'reward': read_reward(r),
+                          'locked': r.u8() == 0, 'num': r.u16()})
+        groups.append(slots)
+    out = {'groups': groups, 'have_up': r.u8()}
+    out['tags'] = [r.u16() for _ in range(r.u16())]
+    ups = []
+    for _ in range(r.u16()):
+        ups.append({'up_id': r.u8(), 'type': r.u8(), 'selected': r.u8(),
+                    'reward': read_reward(r), 'end': r.u32()})
+    out['up_items'] = ups
+    out['t1'] = r.u8()
+    out['t2'] = r.u8()
+    out['t3'] = r.u32()
+    out['rest'] = r.rest().hex()
+    return out
+
+
+def parse_temple_slots(b):
+    """9908 cs_templeReplica_refresh 响应：code 0 时 = u8 group(1/2) + u16 条数 + 每条
+    (u16 id, RewardInfo, u8 isLockRaw, u16 num)；实测 148 字节刚好解完。"""
+    r = Reader(b)
+    code = r.u8()
+    out = {'code': code, 'group': None, 'slots': [], 'rest': ''}
+    if code != 0:
+        out['rest'] = r.rest().hex()
+        return out
+    out['group'] = r.u8()
+    for _ in range(r.u16()):
+        out['slots'].append({'id': r.u16(), 'reward': read_reward(r),
+                             'locked': r.u8() == 0, 'num': r.u16()})
+    out['rest'] = r.rest().hex()
+    return out
+
+
+# ---------------------------------------------------------------- 友情竞赛/营地 227xx
+def parse_camp_tents(b):
+    """22781 camp_tent_list：u16 条数 + 每条 (u16 帐篷id, u16 效果数, 效果×(u8, u8, u32))。"""
+    r = Reader(b)
+    out = []
+    for _ in range(r.u16()):
+        tid = r.u16()
+        eff = [{'a': r.u8(), 'b': r.u8(), 'v': r.u32()} for _ in range(r.u16())]
+        out.append({'tent_id': tid, 'effects': eff})
+    return out
+
+
+def parse_camp_lands(b):
+    """22795 camp_plant_list：u32 主人 id + u16 条数 + 每条
+    (u8, u16, u8, u32, u8, u32, u32)（PM_FriendshipCampPlantLand::readData 的读取顺序）。"""
+    r = Reader(b)
+    owner = r.u32()
+    lands = []
+    for _ in range(r.u16()):
+        lands.append({'a': r.u8(), 'b': r.u16(), 'c': r.u8(), 'd': r.u32(),
+                      'e': r.u8(), 'f': r.u32(), 'g': r.u32()})
+    return {'owner': owner, 'lands': lands, 'rest': r.rest().hex()}
+
+
+# ---------------------------------------------------------------- 魂装 248xx
+def parse_soul_item(b):
+    """24806 soulEquip_item：u64 道具uid + u16 + u16（实测 12 字节）。"""
+    r = Reader(b)
+    return {'uid': r.u64(), 'f1': r.u16(), 'f2': r.u16()}
+
+
+def parse_soul_attrs(b, has_uid=False):
+    """24810 refine（code + u16 n + n×ZItemAttribute）/ 24814 extra_z_attr（code + u64 + 同）。
+    实测 24813 响应 155 字节刚好解完（24 条）。"""
+    r = Reader(b)
+    out = {'code': r.u8(), 'attrs': []}
+    if has_uid:
+        out['uid'] = r.u64()
+    out['attrs'] = read_z_attrs(r)
+    out['rest'] = r.rest().hex()
+    return out
+
+
+# ---------------------------------------------------------------- 古代神话 251xx
+def parse_ancient_refresh(b):
+    """25108 ancientMyth_refresh：u16 条数 + 每条 (u16, u8) + u8 尾部（实测 63 字节）。"""
+    r = Reader(b)
+    rows = [{'id': r.u16(), 'v': r.u8()} for _ in range(r.u16())]
+    return {'rows': rows, 'tail': r.u8(), 'rest': r.rest().hex()}

@@ -11,7 +11,10 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from core.parsers import result_text, is_ok, parse_bag, parse_family_list
+from core.parsers import (result_text, is_ok, parse_bag, parse_family_list,
+                          parse_dimension_info, parse_dimension_main, parse_temple_info,
+                          parse_temple_slots, parse_camp_tents, parse_camp_lands,
+                          parse_ancient_refresh, parse_soul_attrs)
 from core import autodec
 
 
@@ -78,6 +81,53 @@ def main():
     fl = parse_family_list(fam_bytes())
     check(len(fl) == 1 and fl[0]['id'] == 100074 and fl[0]['name'] == '记得开心1点'
           and fl[0]['rank'] == 1, 'parse_family_list 1 条')
+
+
+    # ---- 新模块解析器（2026-12-23 真机采样，字节数刚好解完）----
+    S_dim_info = bytes.fromhex(
+        '026b2b2b206b2bd3df0100')
+    S_dim_main = bytes.fromhex(
+        '0002000007e40000001e000000000000000000000000000000000000000000000000010000000a00000000000000000300030a141e0001')
+    S_camp_tents = bytes.fromhex(
+        '000352dc000052dd000052de0000')
+    S_camp_lands = bytes.fromhex(
+        '000186a10003010000000000000000000000000000000002000000000000000000000000000000000300000000000000000000000000000000')
+    S_ancient_refresh = bytes.fromhex(
+        '00145bcf015be2015bd6015bda015c4a015be3015be7015bde015bd3015bdc015bd9015c38015bdd015be1015c3d015bd7015c33015c46015bd4015bd50101')
+    S_temple_info = bytes.fromhex(
+        '0004007800000000000000000000000000000000000000000001866b00010000010000010177000000000000000000000000000000000000000000000001520200010000140000010a8c00000000000000000000000000000000000000000000000181660001000001000001010e00000000000000000000000000000000000000000000000140ed000100000100000105dc00040000000000000000000000000000000000000000000000019c4e00010000010000010a8c000000000000000000000000000000000000000000000001a0320001000001000001021c0000000000000000000000000000000000000000000000019c4500010000010000010a8c0000000000000000000000000000000000000000000000019c5a00010000010000010a8c000006540754085409540b540c540d000201640100000000000000000000000000000000000000000000000100000001b7a27ffffd7801640200000000000000000000000000000000000000000000000100000001b86a7ffffd7800007ffffd78')
+    S_temple_slots = bytes.fromhex(
+        '000200040000000000000000000000000000000000000000000000010ee100010000010000010a8c0000000000000000000000000000000000000000000000019c6a00010000010000010a8c0000000000000000000000000000000000000000000000010ee900010000010000010a8c000000000000000000000000000000000000000000000001a03900010000010000010546')
+    S_soul_attrs = bytes.fromhex(
+        '0100000000012345670018000e0000a579000f00001a4800100000038400110000176d000600000a9f0007000003e300080000077000090000030c0004000000c8000a0000393a000b00004394000c000009af000d00000334001c00000b24003d000003840029000004380031003cbae00032003cbae000330000b57200340000b572003900000438003a00000438003b00004650003c00004650')
+    di = parse_dimension_info(S_dim_info)
+    check(di['start_time'] == 0x6b2b2b20 and di['select_star'] == 1, 'parse_dimension_info 11 字节')
+    dm = parse_dimension_main(S_dim_main)
+    check(dm['dungeon_id'] == 2 and dm['monster_id'] == 2020 and dm['reward_dungeon_id'] == 30
+          and dm['fight_count'] == 3 and dm['star_list'] == [10, 20, 30]
+          and dm['last_dungeon_id'] == 1 and dm['dimension_power'] == 10
+          and dm['rest'] == '', 'parse_dimension_main 55 字节解完')
+    ti = parse_temple_info(S_temple_info)
+    check(len(ti['groups']) == 2 and len(ti['groups'][0]) == 4
+          and ti['groups'][0][0]['id'] == 120 and ti['groups'][0][0]['num'] == 375
+          and ti['tags'] == [21511, 21512, 21513, 21515, 21516, 21517]
+          and len(ti['up_items']) == 2 and ti['rest'] == '', 'parse_temple_info 389 字节解完')
+    ts = parse_temple_slots(S_temple_slots)
+    check(ts['code'] == 0 and ts['group'] == 2 and len(ts['slots']) == 4
+          and ts['slots'][0]['reward']['items'][0]['id'] == 3809
+          and ts['slots'][0]['num'] == 2700 and ts['rest'] == '',
+          'parse_temple_slots 148 字节解完')
+    ct = parse_camp_tents(S_camp_tents)
+    check([t['tent_id'] for t in ct] == [21212, 21213, 21214], 'parse_camp_tents 3 个帐篷')
+    cl = parse_camp_lands(S_camp_lands)
+    check(cl['owner'] == 100001 and len(cl['lands']) == 3 and cl['rest'] == '',
+          'parse_camp_lands 57 字节解完')
+    ar = parse_ancient_refresh(S_ancient_refresh)
+    check(len(ar['rows']) == 20 and ar['rows'][0]['id'] == 23503 and ar['rest'] == '',
+          'parse_ancient_refresh 63 字节解完')
+    sa = parse_soul_attrs(S_soul_attrs, has_uid=True)
+    check(sa['code'] == 1 and len(sa['attrs']) == 24 and sa['rest'] == '',
+          'parse_soul_attrs 155 字节解完')
 
     print('\nOK 全部通过' if ok else '\n有失败')
     return 0 if ok else 1

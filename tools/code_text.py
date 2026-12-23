@@ -331,7 +331,9 @@ def main():
             nz = v.pop('nz', False)
             t1 = c.get('1')
             other = c.get('other')
-            if looks_success(other):
+            if looks_success(c.get('0')):
+                ok = 0
+            elif looks_success(other):
                 ok = 1
             elif nz and '0' not in c:
                 ok = 0
