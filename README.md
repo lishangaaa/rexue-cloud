@@ -75,6 +75,7 @@ scripts/           按玩法分类的可运行脚本（文件名 = 它做的事�
   账号/区服列表.py        列出 loginquick 的 server_list 并标当前区服
   core/mailutil.py        邮件列表解析（parse_mails）
   core/fmt.py             返回码 → 客户端文案（code_line / ok_of）
+  core/daily.py            每日一键公共逻辑（每日一键.py 与 bot.py 共用 DAILY_STEPS/run_daily）
   core/autodec.py         按 sc_ 的 Read* 顺序自动解码任意协议响应（协议单发用）
   抽卡/免费宝箱开启.py    12017（已实测：u8=1/2 返回 01 成功）
   好友/好友列表.py        11701
