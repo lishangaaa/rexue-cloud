@@ -157,3 +157,67 @@ def parse_bag(b):
             break
         out['items'].append(it)
     return out
+
+# ---- 公会（PM_FamilySummary::create 的读取顺序）----
+_FAMILY_SEQ = ['u32', 's', 's', 'u16', 'u16', 'u32', 's', 'u8', 'u32', 'u32', 's', 'u128',
+               'u32', 'u32', 'u16']
+
+
+def _fam_read(b, i, t):
+    if t == 'u8':
+        return b[i], i + 1
+    if t == 'u16':
+        return int.from_bytes(b[i:i + 2], 'big'), i + 2
+    if t == 'u32':
+        return int.from_bytes(b[i:i + 4], 'big'), i + 4
+    if t == 'u128':
+        return int.from_bytes(b[i:i + 16], 'big'), i + 16
+    n = int.from_bytes(b[i:i + 2], 'big')
+    return b[i + 2:i + 2 + n].decode('utf-8', 'replace'), i + 2 + n
+
+
+def parse_family_list(b):
+    """解析 13305（公会列表）响应：u8 u8 | u16 条数 | 若干条 FamilySummary。
+
+    FamilySummary 15 个字段（按读取顺序，语义按常见值推断）：
+      [0] u32 公会id  [1] str 名称  [2] str 宣言  [3] u16 等级?  [4] u16 人数?
+      [5] u32 排名  [6] str 公告  [7] u8  [8] u32  [9] u32  [10] str 会长名?
+      [11] u128  [12] u32  [13] u32  [14] u16
+    实测 1123 字节 / 10 条刚好解完。
+    """
+    out = []
+    if len(b) < 4:
+        return out
+    n = int.from_bytes(b[2:4], 'big')
+    i = 4
+    for _ in range(n):
+        try:
+            vals = []
+            for t in _FAMILY_SEQ:
+                v, i = _fam_read(b, i, t)
+                vals.append(v)
+        except Exception:
+            break
+        out.append({'id': vals[0], 'name': vals[1], 'notice': vals[2], 'f3': vals[3],
+                    'f4': vals[4], 'rank': vals[5], 'f6': vals[6]})
+    return out
+
+
+def parse_family_search(b):
+    """解析 13339（按名搜公会）响应：u8 code(1 成功) | u16 条数 | 若干条 FamilySummary。"""
+    out = []
+    if len(b) < 4:
+        return out
+    n = int.from_bytes(b[1:3], 'big')
+    i = 3
+    for _ in range(n):
+        try:
+            vals = []
+            for t in _FAMILY_SEQ:
+                v, i = _fam_read(b, i, t)
+                vals.append(v)
+        except Exception:
+            break
+        out.append({'id': vals[0], 'name': vals[1], 'notice': vals[2], 'f3': vals[3],
+                    'f4': vals[4], 'rank': vals[5], 'f6': vals[6]})
+    return out

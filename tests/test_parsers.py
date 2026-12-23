@@ -11,7 +11,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from core.parsers import result_text, is_ok, parse_bag
+from core.parsers import result_text, is_ok, parse_bag, parse_family_list
 from core import autodec
 
 
@@ -62,6 +62,22 @@ def main():
     check(fields == [('u16', 5), ('u8', 1), ('u32', 7)] and used == 7, 'autodec.decode 顺序解')
     fields2, used2 = autodec.decode(b'\x01', ['u32'])
     check(fields2 == [] and used2 == 0, 'autodec.decode 读不够时停下')
+
+    # ---- parse_family_list ----
+    def fam_bytes():
+        w = bytearray(b'\x00\x00' + struct.pack('>H', 1))
+        w += struct.pack('>I', 100074)
+        for txt in ('记得开心1点', '幻想与现实'):
+            b = txt.encode(); w += struct.pack('>H', len(b)) + b
+        w += struct.pack('>H', 84) + struct.pack('>H', 8) + struct.pack('>I', 1)
+        b = '公告'.encode(); w += struct.pack('>H', len(b)) + b
+        w += struct.pack('>B', 1) + struct.pack('>I', 0) + struct.pack('>I', 0)
+        b = '会长'.encode(); w += struct.pack('>H', len(b)) + b
+        w += struct.pack('>16s', b'\x00' * 16) + struct.pack('>I', 0) + struct.pack('>I', 0) + struct.pack('>H', 0)
+        return bytes(w)
+    fl = parse_family_list(fam_bytes())
+    check(len(fl) == 1 and fl[0]['id'] == 100074 and fl[0]['name'] == '记得开心1点'
+          and fl[0]['rank'] == 1, 'parse_family_list 1 条')
 
     print('\nOK 全部通过' if ok else '\n有失败')
     return 0 if ok else 1
