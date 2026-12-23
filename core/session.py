@@ -20,6 +20,9 @@ PROTO_VERSION = 12301
 PROTO_LOGIN = 10001
 PROTO_HEARTBEAT = 10013
 
+class ConnectionClosed(Exception):
+    """连接被服务端断开（例如同账号在别处登录把旧连接踢掉）。调用方可以 relogin() 重连。"""
+
 
 class Session:
     def __init__(self, cred, log=print):
@@ -125,7 +128,12 @@ class Session:
             if rem <= 0:
                 raise TimeoutError('等待响应 %d 超时' % want_proto)
             self.sock.sock.settimeout(rem)
-            p, b = self.sock.recv_frame()
+            try:
+                p, b = self.sock.recv_frame()
+            except (socket.timeout, TimeoutError):
+                continue  # 回到顶上看 deadline → 超时抛 TimeoutError
+            except (EOFError, OSError) as e:
+                raise ConnectionClosed(str(e) or '连接已断开')
             if p == want_proto:
                 return b
             self.notes.append((p, b))
@@ -133,6 +141,7 @@ class Session:
     def poll(self, wait=1.0):
         """读一帧（服务器主动推送 / 未匹配的响应）。没有帧就返回 None。
 
+        连接被服务端断开时抛 ConnectionClosed（调用方可以 relogin）。
         注意：超时不会丢半帧 —— recv_frame 只在凑齐一整帧后才从缓冲里摘数据。
         """
         deadline = time.time() + wait
@@ -145,6 +154,8 @@ class Session:
                 return self.sock.recv_frame()
             except (socket.timeout, TimeoutError):
                 return None
+            except (EOFError, OSError) as e:
+                raise ConnectionClosed(str(e) or '连接已断开')
 
     def drain(self):
         """把当前缓冲里已到达的帧全部读出来（不等待）。"""

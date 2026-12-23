@@ -200,12 +200,31 @@ def main():
     check(len(d['players']) == 1 and pl['role_id'] == 100001 and pl['server_id'] == 1
           and pl['blood'] == 90 and pl['level'] == 20 and pl['name'] == '示例'
           and pl['buffs'] == [(11, 22)] and d['rest'] == '', 'parse_war_update 1 名玩家')
-    wm = Writer().u8(7).u8(2).u8(1).u8(0).u8(0).u32(1000).u32(500).u32(10).u32(20).u32(30).u16(3).u16(4)
+    # 14828 已有矿：u8 矿点号 + updatePart（3×u8 + 5×u32 + 2×u16）
+    wm = Writer().u8(7).u8(1).u8(0).u8(0).u32(1000).u32(500).u32(10).u32(20).u32(30).u16(3).u16(4)
     body2 = Writer().u16(0).u16(1).raw(wm.build()).build()
     d2 = kb.parse_update(body2)
     check(len(d2['players']) == 0 and d2['mines'][0]['id'] == 7 and d2['mines'][0]['owner'] == 1
           and d2['mines'][0]['gas'] == 1000 and d2['mines'][0]['pos_x'] == 3
-          and d2['rest'] == '', 'parse_update 矿点')
+          and d2['rest'] == '', 'parse_update 矿点（updatePart）')
+    # 14828 新矿：u8 矿点号 + update（4×u8 多一个 targ）
+    wnew = Writer().u8(8).u8(9).u8(1).u8(0).u8(0).u32(1000).u32(500).u32(10).u32(20).u32(30).u16(3).u16(4)
+    dnew = kb.parse_update(Writer().u16(0).u16(1).raw(wnew.build()).build())
+    check(dnew['mines'][0]['id'] == 8 and dnew['mines'][0]['targ'] == 9 and dnew['mines'][0]['gas'] == 1000,
+          'parse_update 矿点（新矿 update）')
+    # 14816 战场基础信息：u8 码 + u32 时间 + 4×u16 坐标 + 矿点 + 玩家 + 导弹
+    wbase = Writer().u8(1).u32(1798012218).u16(5480).u16(1300).u16(2200).u16(12700)
+    wbase.u16(1).u8(1).u8(0).u8(0).u8(0).u32(2500).u32(0).u32(0).u32(0).u32(0).u16(1550).u16(3400)
+    wbase.u16(1).u32(100001).u32(1).raw(wp.build())
+    wbase.u16(0)
+    db = kb.parse_war_base_info(wbase.build())
+    check(db['code'] == 1 and len(db['mines']) == 1 and db['mines'][0]['id'] == 1
+          and db['mines'][0]['gas'] == 2500 and db['mines'][0]['pos_x'] == 1550
+          and len(db['players']) == 1 and db['players'][0]['role_id'] == 100001 and db['rest'] == '',
+          'parse_war_base_info 基础信息')
+    kn = kb.parse_kill_notice(Writer().u32(41393).u32(2).u32(74025).u32(3).u8(1).build())
+    check(kn['role_a'] == 41393 and kn['server_b'] == 3 and kn['flag'] == 1 and kn['rest'] == '',
+          'parse_kill_notice 战斗播报')
     wself = Writer().u32(100001).u32(1); _player_part(wself)
     wself.u16(2); wself.u8(1).u16(9001).u32(5).u16(3); wself.u8(2).u16(9002).u32(6).u16(4)
     me = kb.parse_self(wself.build())

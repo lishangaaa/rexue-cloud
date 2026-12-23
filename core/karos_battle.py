@@ -88,8 +88,44 @@ def parse_war_update(body):
     return {'players': players, 'rest': r.rest().hex()}
 
 
+def _parse_mine_list(r, m):
+    """14828 的矿点列表：u8 矿点号 + 已有矿 updatePart(27B) / 新矿 update(28B，多 1 个 targ)。
+
+    服务端 sc_carlos_update 里：getMineByEa(矿点号) 命中 → updatePart，否则 create → update。
+    从字节数反推有几个是新矿：L = 28*m + k（k 个 new）。
+    """
+    import itertools
+    total = len(r.b) - r.i
+    k = total - 28 * m
+    if k < 0 or k > m:
+        raise ValueError('矿点数量 %d 与剩余 %d 字节对不上' % (m, total))
+    for upd in itertools.combinations(range(m), k):
+        r2 = Reader(r.b[r.i:])
+        out = []
+        ok = True
+        for i in range(m):
+            try:
+                mid = r2.u8()
+                targ = r2.u8() if i in upd else None
+                mm = {'id': mid, 'targ': targ, 'owner': r2.u8(), 'attacker': r2.u8(),
+                      'defender': r2.u8(), 'gas': r2.u32(), 'now_gas': r2.u32(),
+                      'a_gas': r2.u32(), 'd_gas': r2.u32(), 'own_sec': r2.u32(),
+                      'pos_x': r2.u16(), 'pos_y': r2.u16()}
+            except Exception:
+                ok = False
+                break
+            # 合理性检查：人数/归属都是小整数
+            if mm['owner'] > 50 or mm['attacker'] > 50 or mm['defender'] > 50:
+                ok = False
+                break
+            out.append(mm)
+        if ok and r2.eof():
+            r.i += total
+            return out
+    raise ValueError('矿点列表无法解析（m=%d, 剩余 %d 字节）' % (m, total))
+
 def parse_update(body):
-    """14828 sc_carlos_update → 玩家列表 + 矿点更新。"""
+    """14828 sc_carlos_update → 玩家列表 + 矿点更新（矿点：已有矿 updatePart、新矿 update）。"""
     r = Reader(body)
     n = r.u16()
     players = []
@@ -99,14 +135,52 @@ def parse_update(body):
         players.append(p)
     mines = []
     m = r.u16()
-    for _ in range(m):
-        mid = r.u8()
-        # 服务端对已存在的矿发 updatePart（3 个 u8），新矿发 update（4 个 u8）；
-        # 这里按 update（多一个 u8）解，位置不对时由调用方用 autodec 兜底/记录
-        mine = read_mine_full(r)
-        mine['id'] = mid
-        mines.append(mine)
+    if m:
+        mines = _parse_mine_list(r, m)
     return {'players': players, 'mines': mines, 'rest': r.rest().hex()}
+
+def parse_war_base_info(body):
+    """14816 sc_carlos_war_base_info → 战场基础状态（进场/重进时服务端发的全量）。
+
+    反汇编 PM_KarosManager::sc_carlos_war_base_info：u8 返回码, u32 时间, u16×4 坐标,
+    u16 m + m×Mine::update(无矿点号，首个 u8 是 targ = 矿点号), u16 n + n×Player::update,
+    u16 b + b×Bomb::update。
+    """
+    r = Reader(body)
+    code = r.u8()
+    out = {'code': code, 'mines': [], 'players': [], 'bombs': [], 'rest': ''}
+    if code != 0 and code != 1:
+        out['rest'] = r.rest().hex()
+        return out
+    try:
+        out['time'] = r.u32()
+        out['coords'] = [r.u16() for _ in range(4)]
+        m = r.u16()
+        for _ in range(m):
+            mine = read_mine_full(r)   # 4×u8 + 5×u32 + 2×u16，第一个 u8 就是矿点号(targ)
+            mine['id'] = mine['targ']
+            out['mines'].append(mine)
+        n = r.u16()
+        for _ in range(n):
+            out['players'].append(read_player_full(r))
+        b = r.u16()
+        for _ in range(b):
+            out['bombs'].append(read_bomb(r))
+    except Exception:
+        pass
+    out['rest'] = r.rest().hex()
+    return out
+
+def parse_kill_notice(body):
+    """14810 推送（17B）：u32 roleA, u32 serverA, u32 roleB, u32 serverB, u8 结果。
+
+    文案表 14801 里有一组「%s向%s发起了进攻，获胜了/但失败了」「%s被%s偷袭了…」，应该是这条播报。
+    """
+    r = Reader(body)
+    out = {'role_a': r.u32(), 'server_a': r.u32(), 'role_b': r.u32(), 'server_b': r.u32()}
+    out['flag'] = r.u8() if not r.eof() else 0
+    out['rest'] = r.rest().hex()
+    return out
 
 
 def parse_self(body):

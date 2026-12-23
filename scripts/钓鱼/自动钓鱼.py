@@ -26,7 +26,7 @@ if ROOT not in sys.path:
 from core.fmt import code_line
 from core.parsers import parse_fishing_info
 from core.serbuffer import Writer
-from core.session import Session, load_cred, default_cred_path
+from core.session import Session, load_cred, default_cred_path, ConnectionClosed
 
 STATE_TEXT = {0: '未开竿', 1: '手动钓鱼中', 2: '自动钓鱼中'}
 
@@ -90,7 +90,16 @@ def cmd_run(s, max_sec=1800.0):
     while time.time() - t0 < max_sec:
         now = int(time.time())
         # 推送：21802 = 钓鱼状态刷新（自动钓鱼时服务端会推）
-        p = s.poll(0.5)
+        try:
+            p = s.poll(0.5)
+        except ConnectionClosed as e:
+            print('  连接被服务端断开（%s），重连…' % e)
+            try:
+                s.relogin()
+            except Exception as e2:
+                print('  重连失败：%s' % e2)
+                time.sleep(2)
+            continue
         if p is not None:
             proto, body = p
             if proto == 21802:
@@ -102,6 +111,13 @@ def cmd_run(s, max_sec=1800.0):
             last_poll = time.time()
             try:
                 d = get_info(s)
+            except ConnectionClosed:
+                print('  连接被服务端断开，重连…')
+                try:
+                    s.relogin()
+                except Exception as e2:
+                    print('  重连失败：%s' % e2)
+                continue
             except Exception as e:
                 print('查状态失败：%s' % e)
                 time.sleep(1)

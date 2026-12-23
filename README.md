@@ -96,7 +96,7 @@ scripts/           按玩法分类的可运行脚本（文件名 = 它做的事�
   卡拉狄加/卡拉狄加.py    info / sign / buy / mov / attack / skill / replay …（155xx）
   双打/双打.py            sign / cancel / times-buy / roleinfo / rank / records / replay（212xx）
   卡洛斯/卡洛斯.py        info / season / sign / unrequest / buy / reborn / war-base / self / dtl / replay / skill（148xx）
-  卡洛斯/卡洛斯自动.py    listen / auto：报名 → 监听 148xx 推送（玩家/矿点/导弹）→ 自动攻击 / 复活
+  卡洛斯/卡洛斯自动.py    listen / auto：报名 → 监听 148xx 推送（玩家/矿点/导弹）→ 换岛(14822) → 同点位攻击(14824)→ 击杀
   钓鱼/自动钓鱼.py        status / open / run：开自动钓鱼 → 咬钩窗口(ts_bite)自动收竿 → 循环
   商店/商店商品列表.py    10701 → 576 条（商店/商品/已购/限购/可买，按商店汇总）
   账号/服务器公告.py      10302 公告 / 10332 公告2 / 10334 版本号（中文摘要，-v 全文）
@@ -104,6 +104,7 @@ scripts/           按玩法分类的可运行脚本（文件名 = 它做的事�
   系统/心跳测试.py        10013
 docs/协议功能一览.md   全量 1339 协议按 214 个模块分组的功能表
 docs/未解协议.md       19 个没解析出 proto 号的（HTTP 接口 / UI 转发）
+docs/UU助手功能对应表.md  UU 助手 10 个功能 ↔ 游戏内系统/协议 对照（账号总览/精灵殿堂/自动飞机/闯关/迷你伙伴/秘闻强化/扭蛋/海洋占点/抓精灵）
 tools/probe_all.py    全量协议测试（默认全部 1358 条 / --safe 只读 / --only 关键字 / --resume 续跑 / --variants 补测全1参数）
 scripts/协议调用.py    统一 CLI：modules / list [关键词] / call <协议名> [参数...]
 proto/
