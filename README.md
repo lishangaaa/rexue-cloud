@@ -71,6 +71,7 @@ scripts/           按玩法分类的可运行脚本（文件名 = 它做的事�
   好友/一键送体力.py      11749（0=赠送失败 / 1=赠送成功）
   公会/公会信息.py        13317（字段自动编号）
   钓鱼/钓鱼信息.py        21801 / 21809（字段自动编号）
+  钓鱼/钓鱼动作.py        open[1手/2自动] / close / pool / upgrade / buy / unlock / skin / info
   系统/协议单发.py        发任意协议：返回码文案 + 自动解码字段（--u8/--u16/--u32/--str/--raw）
   账号/区服列表.py        列出 loginquick 的 server_list 并标当前区服
   core/mailutil.py        邮件列表解析（parse_mails）
