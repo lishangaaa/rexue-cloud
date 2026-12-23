@@ -85,7 +85,9 @@
 - 另有 `PM_ChapterInterface` 10217 `cs_battle_star_reward(short,short)`（%d 星关卡宝箱）、10219 `cs_battle_reset_dungeon(i8,short)`。
 - 还有 `PM_EndlessTowerManager` 236xx（无尽塔：23611 info / 23616 fight / 23618 buyFightCount …）——
   如果「自动闯关」指的是爬塔，走 236xx；指主线关卡走 163xx。实测 16301/23611 回包即可定性。
-- 待做。
+- 实测结论：**163xx 整模块 timeout（服务端没开这套）**；236xx 多数有回包（23601 时间 / 23609 排行奖励 / 23620 商店 /
+  23616 挑战 5415B / 23618 买次数 / 23622 商店兑换），23611 info 超时。
+- ✅ `scripts/无尽塔/无尽塔.py`（time / rank-reward / shop / tower-player / rank / fight / buy-fight / shop-buy）；闯关自动化待做。
 
 ### 7. 迷你伙伴
 
