@@ -16,6 +16,7 @@ from core.serbuffer import Writer
 from core.parsers import (result_text, is_ok, parse_bag, parse_family_list,
                           parse_bless_info, parse_bless_up, parse_mini_info, parse_box_shop_dtl,
                           parse_tower_time, parse_tower_rank_reward, parse_tower_shop, parse_fishing_match_info,
+                          parse_gerbook_ger, parse_gerbook_timelimit, parse_gerbook_limit_reward,
                           parse_dimension_info, parse_dimension_main, parse_temple_info,
                           parse_temple_slots, parse_camp_tents, parse_camp_lands,
                           parse_ancient_refresh, parse_soul_attrs,
@@ -272,6 +273,15 @@ def main():
           and d['match_state'] == 3 and d['match_ts'] == 1798336800 and d['rank'] == 0
           and d['rest'] == '', 'parse_fishing_match_info 22102')
     check(is_ok(22103, 0) and not is_ok(22103, 1), '22103 成功码 0')
+
+    # ---- 精灵图鉴 232xx（2026-12-23 真机采样）----
+    d = parse_gerbook_ger(bytes.fromhex('010000000000000000'))
+    check(d['a'] == 1 and d['b'] == 0 and d['c'] == 0 and d['list'] == [] and d['rest'] == '',
+          'parse_gerbook_ger 23214')
+    d = parse_gerbook_timelimit(bytes.fromhex('00000000000000000000'))
+    check(d['a'] == 0 and d['b'] == 0 and d['text'] == '' and d['rest'] == '', 'parse_gerbook_timelimit 23222')
+    d = parse_gerbook_limit_reward(bytes.fromhex('0000'))
+    check(d['items'] == [] and d['rest'] == '', 'parse_gerbook_limit_reward 23229')
 
     print('\nOK 全部通过' if ok else '\n有失败')
     return 0 if ok else 1

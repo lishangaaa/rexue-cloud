@@ -97,6 +97,7 @@ scripts/           按玩法分类的可运行脚本（文件名 = 它做的事�
   双打/双打.py            sign / cancel / times-buy / roleinfo / rank / records / replay（212xx）
   卡洛斯/卡洛斯.py        info / season / sign / unrequest / buy / reborn / war-base / self / dtl / replay / skill（148xx）
   卡洛斯/卡洛斯自动.py    listen / auto：报名 → 监听 148xx 推送（玩家/矿点/导弹）→ 换岛(14822) → 同点位攻击(14824)→ 击杀
+  精灵图鉴/精灵图鉴.py    ger / timelimit / limit-reward / commit（232xx 精灵图鉴；其余协议 timeout）
   钓鱼/钓鱼比赛.py        info / open / close / rank / reward（221xx 钓鱼比赛）
   钓鱼/自动钓鱼.py        status / open / run：开自动钓鱼 → 咬钩窗口(ts_bite)自动收竿 → 循环
   商店/商店商品列表.py    10701 → 576 条（商店/商品/已购/限购/可买，按商店汇总）

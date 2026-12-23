@@ -603,3 +603,28 @@ def parse_fishing_match_info(b):
             'rod_level': r.u8(), 'rod_skin': r.u8(), 'target_id': r.u32(),
             'target_num': r.u8(), 'target_total': r.u8(), 'match_state': r.u8(),
             'match_ts': r.u32(), 'rank': r.u16(), 'rest': r.rest().hex()}
+
+
+# ---------------------------------------------------------------- 精灵图鉴 232xx
+def parse_gerbook_ger(b):
+    """23214 sc_gerbook_ger：u8 + u32 + u16（头部 3 个字段，反汇编是 Skip 跳过的）+ u16 条数 + 条数×u8。"""
+    r = Reader(b)
+    out = {'a': r.u8(), 'b': r.u32(), 'c': r.u16()}
+    out['list'] = [r.u8() for _ in range(r.u16())]
+    out['rest'] = r.rest().hex()
+    return out
+
+
+def parse_gerbook_timelimit(b):
+    """23222 sc_gerBook_timeLimitInfo：u32 + u32 + str（实测 10B：0 / 0 / 空串）。"""
+    r = Reader(b)
+    return {'a': r.u32(), 'b': r.u32(), 'text': r.str(), 'rest': r.rest().hex()}
+
+
+def parse_gerbook_limit_reward(b):
+    """23229 sc_gerBook_limitRankReward：u16 条数 + 条数×(u16, u16, PM_RewardInfo)。实测 2B = 0 条。"""
+    r = Reader(b)
+    out = []
+    for _ in range(r.u16()):
+        out.append({'a': r.u16(), 'b': r.u16(), 'reward': read_reward(r)})
+    return {'items': out, 'rest': r.rest().hex()}
