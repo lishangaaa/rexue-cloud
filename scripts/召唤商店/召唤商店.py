@@ -15,6 +15,7 @@
     python3 "scripts/召唤商店/召唤商店.py" refresh <商店 u32> [槽位 i8]
     python3 "scripts/召唤商店/召唤商店.py" get <商店 u32> [槽位 i8]
     python3 "scripts/召唤商店/召唤商店.py" free-get <商店 u32> <槽位 i8> <次数 u32>
+    python3 "scripts/召唤商店/召唤商店.py" draw <卡池 id> [draw_type=2]   # 12003，24001 精灵 / 24002 装备 / 24100 神装
 """
 import datetime
 import os
@@ -25,7 +26,7 @@ if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
 from core.fmt import code_line
-from core.parsers import parse_box_shop_dtl
+from core.parsers import parse_box_shop_dtl, parse_box_shop_draw
 from core.serbuffer import Writer
 from core.session import Session, load_cred, default_cred_path
 
@@ -79,6 +80,21 @@ def main():
                     print('  第 %d 次抽取: %s（停止）' % (i + 1, code_line(12026, r)))
                     break
             print('批量扭蛋完成: 成功 %d / 尝试 %d' % (okn, min(times, okn + 1)))
+        elif cmd == 'draw':
+            # 12003 cs_box_shop(卡池id, draw_type)：UU 助手用的「钻石购买10次」入口（draw_type=2）
+            if not av:
+                print('用法: draw <卡池 id> [draw_type]；卡池 24001 精灵 / 24002 装备 / 24100 神装')
+                return 1
+            pool = int(av[0], 0)
+            dtype = int(av[1], 0) if len(av) > 1 else 2
+            d = parse_box_shop_draw(s.request(12003, Writer().u32(pool).u8(dtype).build(), 8))
+            print('扭蛋抽卡（卡池 %d，类型 %d）: %s' % (pool, dtype, code_line(12003, bytes([d['code']]))))
+            if d['items']:
+                print('  获得 %d 个物品：' % len(d['items']))
+                for it in d['items']:
+                    print('    类型 %d · 物品 %d × %d' % (it['kind'], it['id'], it['count']))
+            if d['rest']:
+                print('  剩余未解析 %d 字节' % (len(d['rest']) // 2))
         elif cmd == 'free-get':
             if len(av) < 3:
                 print('参数：<商店 u32> <槽位 i8> <次数 u32>')

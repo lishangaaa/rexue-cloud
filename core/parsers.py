@@ -698,3 +698,56 @@ def parse_talent_info(b):
         out['tail_u32'] = r.u32()
     out['rest'] = r.rest().hex()
     return out
+
+
+# ---------------------------------------------------------------- 协调训练 217xx（BalanceTrainer）
+def _bt_reward_info(r):
+    head = [r.u32() for _ in range(5)]
+    n = r.u16()
+    items = [{'a': r.u16(), 'b': r.u16(), 'c': r.u8(), 'd': r.u16()} for _ in range(n)]
+    m = r.u16()
+    gers = [(r.u16(), r.u16(), r.u16()) for _ in range(m)]
+    return {'head': head, 'items': items, 'gers': gers}
+
+def _bt_body_part(r):
+    part = r.u32(); level = r.u32(); max_level = r.u32(); exp = r.u32(); value = r.u32()
+    reward = _bt_reward_info(r)
+    a = r.u8()
+    b = r.u64()
+    return {'part': part, 'level': level, 'max_level': max_level, 'exp': exp,
+            'value': value, 'a': a, 'b': b, 'reward': reward}
+
+def parse_balance_trainer_info(b):
+    """21721 cs_balancetrainer_info 响应（协调训练）：u16 条数 + 条数 × PM_BT_BalanceGer::Read。
+
+    BalanceGer::Read = u32 精灵id + u32 + u16 部位数 + 部位数 × PM_BT_BodyPart::Read
+    BodyPart::Read  = 5×u32(部位/等级/上限/经验/数值) + PM_RewardInfo::Read + u8 + u64
+    RewardInfo::Read = 5×u32 + u16 n + n×(u16,u16,u8,u16 TK_ItemView::Read) + u16 m + m×(u16,u16,u16 TK_GerView::Read)
+    实测 15677 字节完全解完：57 个精灵 × 5 个部位。
+    """
+    r = Reader(b)
+    n = r.u16()
+    gers = []
+    for _ in range(n):
+        gid = r.u32(); flag = r.u32(); m = r.u16()
+        gers.append({'ger_id': gid, 'flag': flag, 'parts': [_bt_body_part(r) for _ in range(m)]})
+    return {'gers': gers, 'rest': r.rest().hex()}
+
+
+def parse_box_shop_draw(b):
+    """12003 cs_box_shop(商店id, draw_type) → 12004：u8 返回码 + [成功时] u16 条数 + 条数×(u8 类型, u32)。
+
+    u32 = (物品id << 16) | 数量（TK_ShopManager::sc_box_shop：high16 存 u16 物品id、low16 存数量）。
+    实测：商店 24001（精灵池）draw_type=2（钻石十连）→ 53B：码 1 + 10 × (07, 4090<<16|1) 等。
+    """
+    r = Reader(b)
+    code = r.u8()
+    out = {'code': code, 'items': []}
+    if len(b) > 1:
+        n = r.u16()
+        for _ in range(n):
+            kind = r.u8()
+            v = r.u32()
+            out['items'].append({'kind': kind, 'id': v >> 16, 'count': v & 0xffff})
+    out['rest'] = r.rest().hex()
+    return out

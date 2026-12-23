@@ -1,18 +1,16 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""协调训练（trainerprof / profession coordination）—— 信息 / 升级（166xx）。
+"""协调训练（balance trainer）—— 信息 / 升级（21720 / 21722）。
 
-界面：gui_main_profession_coordination.ccbi（「协调训练」）；文案 21321001「超级/闪光/粉宠精灵 才能使用协调训练」
-
-反汇编结构（2026-12-23 实测）：
-  16601 cs_trainerprof_info → 16602：u16 条数 + 条数×(u8, u8)（实测 6B：2 条 (1,1) 与 (2,1)）
-  16604 cs_trainerprof_uplevel(u8 职业) → 16605：u8 码 + u8 + u8
-        文案：2 已达当前阶段最高等级 / 3 升级前置条件不满足 / 4 材料不足 / 5 不存在的训练师职业
-  16651 cs_trainerProf_battle_info → 16652：8B（实测 00 02 01 00 1e 02 00 04）
+来自 UU 助手前端注释：「读取训练营（0x54d8/0x54d9）获取可训练精灵及各部位等级、突破需求」
+  0x54d8 = 21720 cs_balancetrainer_info → 21721：u16 条数 + 条数 × PM_BT_BalanceGer::Read
+           （实测 15677B：57 个可训练精灵 × 5 个部位，部位 2..6）
+  0x54da = 21722 cs_balancetrainer_levelup(u32 精灵id, u32 部位下标, u16 n + n×u64 材料uid)
+           → 21723：3×u32（返回码/新等级/新经验）
 
 用法:
-    python3 "scripts/协调训练/协调训练.py" info
-    python3 "scripts/协调训练/协调训练.py" uplevel <职业编号>
+    python3 "scripts/协调训练/协调训练.py" info [精灵id]
+    python3 "scripts/协调训练/协调训练.py" levelup <精灵id> <部位下标> [材料uid ...]
 """
 import os
 import sys
@@ -21,7 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
-from core.fmt import code_line
+from core.parsers import parse_balance_trainer_info
 from core.serbuffer import Reader, Writer
 from core.session import Session, load_cred, default_cred_path
 
@@ -35,20 +33,37 @@ def main():
     s.login()
     try:
         if cmd == 'info':
-            r = s.request(16601)
-            rd = Reader(r)
-            n = rd.u16()
-            items = [(rd.u8(), rd.u8()) for _ in range(n)] if rd.i + 2 * n <= len(r) else []
-            print('协调训练信息: %d 个职业 %s' % (n, items))
-        elif cmd == 'uplevel':
-            if not av:
-                print('要带职业编号')
+            d = parse_balance_trainer_info(s.request(21720))
+            gers = d['gers']
+            print('协调训练信息: %d 个可训练精灵' % len(gers))
+            want = int(av[0], 0) if av else None
+            shown = 0
+            for g in gers:
+                if want is not None and g['ger_id'] != want:
+                    continue
+                parts = ' '.join('%d级(%d/%d)' % (p['part'], p['level'], p['max_level']) for p in g['parts'])
+                print('  精灵 %d: %s' % (g['ger_id'], parts))
+                shown += 1
+                if want is None and shown >= 5:
+                    print('  ...（用 info <精灵id> 看指定精灵）')
+                    break
+            if want is not None and not shown:
+                print('  没有精灵 %d' % want)
+        elif cmd == 'levelup':
+            if len(av) < 2:
+                print('要带 精灵id 和 部位下标')
                 return 1
-            r = s.request(16604, Writer().u8(int(av[0], 0)).build(), 8)
-            print('协调训练升级 %s: %s' % (av[0], code_line(16604, r)))
-        elif cmd == 'battle-info':
-            r = s.request(16651, b'', 8)
-            print('协调训练战斗信息: %d 字节' % len(r))
+            w = Writer().u32(int(av[0], 0)).u32(int(av[1], 0))
+            mats = [int(x, 0) for x in av[2:]]
+            w.u16(len(mats))
+            for m in mats:
+                w.u64(m)
+            r = s.request(21722, w.build(), 8)
+            rd = Reader(r)
+            vals = []
+            while rd.i + 4 <= len(r):
+                vals.append(rd.u32())
+            print('协调训练升级: 返回 %s' % ' / '.join(str(v) for v in vals) if vals else '协调训练升级: 无返回')
         else:
             print(__doc__)
             return 1

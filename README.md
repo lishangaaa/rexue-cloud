@@ -99,10 +99,12 @@ scripts/           按玩法分类的可运行脚本（文件名 = 它做的事�
   卡洛斯/卡洛斯自动.py    listen / auto：报名 → 监听 148xx 推送（玩家/矿点/导弹）→ 换岛(14822) → 同点位攻击(14824)→ 击杀
   觉醒/觉醒.py            awake / recast / exchange / cancel（206xx 刷觉醒）
   天赋/天赋.py            info / study / undo / cooldown（146xx 一键天赋）
-  协调训练/协调训练.py    info / uplevel / battle-info（166xx）
+  协调训练/协调训练.py    info / levelup（21720 / 21722 BalanceTrainer，真·协调训练）
+  训练师/训练师.py        info / uplevel / battle-info（166xx trainerprof）
   神宠/神宠.py            attr / up-fight / level-up / enormous-exp / spirit（186xx/18725 神宠极巨化+神装洗灵）
   粉宠装备/粉宠装备.py    up-rank（10678 粉宠装备升星）
   纯晶洗练/纯晶洗练.py    refine-attr / refine / confirm / advance（10690/10692/10693/10688）
+  召唤商店/召唤商店.py   …… + draw（12003 卡池 24001/24002/24100 draw_type=2）
   特训/特训.py            info / refresh / fight / study / retrieve（235xx 暗金特训）
   晶体/晶体.py            info / uplevel / uprank（213xx 晶体=一键晶体，uid 从 10447 或 10416 取）
   资质/资质升级.py        preview / up（10498 / 10496 资质）

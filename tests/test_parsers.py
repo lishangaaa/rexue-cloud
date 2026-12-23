@@ -18,7 +18,7 @@ from core.parsers import (result_text, is_ok, parse_bag, parse_family_list,
                           parse_tower_time, parse_tower_rank_reward, parse_tower_shop, parse_fishing_match_info,
                           parse_gerbook_ger, parse_gerbook_timelimit, parse_gerbook_limit_reward,
                           parse_crystal_info, parse_intelligence_preview, parse_infinite_info, parse_infinite_preview,
-                          parse_talent_info,
+                          parse_talent_info, parse_balance_trainer_info, parse_box_shop_draw,
                           parse_dimension_info, parse_dimension_main, parse_temple_info,
                           parse_temple_slots, parse_camp_tents, parse_camp_lands,
                           parse_ancient_refresh, parse_soul_attrs,
@@ -305,6 +305,18 @@ def main():
     check(len(d['items']) == 2 and d['items'][0] == {'id': 12001, 'value': 0}
           and d['items'][1] == {'id': 12002, 'value': 3}
           and d['tail_u16'] == 2 and d['tail_u32'] == 9 and d['rest'] == '', 'parse_talent_info 14601')
+
+    # ---- 协调训练 21721（自造 1 精灵 1 部位）+ 扭蛋 12004（自造 1 件）----
+    w = Writer().u16(1).u32(7130).u32(0).u16(1)
+    w = w.u32(2).u32(0).u32(5).u32(0).u32(80)
+    w = w.u32(0).u32(0).u32(0).u32(0).u32(0).u16(0).u16(0).u8(38).u64(0)
+    d = parse_balance_trainer_info(w.build())
+    check(len(d['gers']) == 1 and d['gers'][0]['ger_id'] == 7130
+          and d['gers'][0]['parts'][0]['part'] == 2 and d['gers'][0]['parts'][0]['max_level'] == 5
+          and d['gers'][0]['parts'][0]['a'] == 38 and d['rest'] == '', 'parse_balance_trainer_info 21721')
+    d = parse_box_shop_draw(Writer().u8(1).u16(2).u8(7).u32((4090 << 16) | 1).u8(7).u32((5030 << 16) | 2).build())
+    check(d['code'] == 1 and len(d['items']) == 2 and d['items'][0] == {'kind': 7, 'id': 4090, 'count': 1}
+          and d['items'][1]['count'] == 2 and d['rest'] == '', 'parse_box_shop_draw 12004')
 
     print('\nOK 全部通过' if ok else '\n有失败')
     return 0 if ok else 1
