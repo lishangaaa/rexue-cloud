@@ -14,6 +14,7 @@ sys.path.insert(0, ROOT)
 from core import karos_battle as kb
 from core.serbuffer import Writer
 from core.parsers import (result_text, is_ok, parse_bag, parse_family_list,
+                          parse_bless_info, parse_bless_up, parse_mini_info, parse_box_shop_dtl,
                           parse_dimension_info, parse_dimension_main, parse_temple_info,
                           parse_temple_slots, parse_camp_tents, parse_camp_lands,
                           parse_ancient_refresh, parse_soul_attrs,
@@ -236,6 +237,20 @@ def main():
           'parse_bomb_new 导弹')
     bi = kb.parse_bomb_invalid(Writer().u16(1).u32(1).u32(100001).u8(3).build())
     check(len(bi) == 1 and bi[0]['skill_pos'] == 3, 'parse_bomb_invalid 1 枚')
+
+    # ---- 秘闻 / 迷你伙伴 / 召唤商店（2026-12-23 真机采样）----
+    d = parse_bless_info(bytes.fromhex('000400000000000000000008000000000000000000000000000000000000'))
+    check(d['skill_levels'] == [0, 0, 0, 0] and d['totem_levels'] == [0] * 8 and d['cur'] == 0
+          and d['rest'] == '', 'parse_bless_info 24001（4 项+8 项+1 值）')
+    d = parse_bless_up(Writer().u8(0).u8(2).u16(5).build())
+    check(d['code'] == 0 and d['index'] == 2 and d['value'] == 5 and d['rest'] == '',
+          'parse_bless_up 24003/24005')
+    d = parse_mini_info(bytes.fromhex('0000000000000000010000000000000000000100000000'))
+    check(d['uid'] == 0 and d['idx'] == 1 and d['u64'] == 0 and d['u16a'] == 1
+          and d['u16b'] == 0 and d['u16c'] == 0 and d['rest'] == '', 'parse_mini_info 23316')
+    d = parse_box_shop_dtl(bytes.fromhex('00000000000000000000000000000000000000006b0b9a7000000000000000006b0ec512'))
+    check(len(d['shops']) == 3 and d['shops'][1][2] == 0x6b0b9a70 and d['shops'][2][2] == 0x6b0ec512
+          and d['shops'][0] == [0, 0, 0] and d['rest'] == '', 'parse_box_shop_dtl 12021')
 
     print('\nOK 全部通过' if ok else '\n有失败')
     return 0 if ok else 1

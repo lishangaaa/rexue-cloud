@@ -23,10 +23,10 @@
 | 精灵殿堂 | 精灵图鉴 / 精灵收藏榜（待确认） | PM_GerHandBookManager | 23201~23228 | 未做 |
 | 自动飞机 | 卡洛斯（megawar 大战场） | PM_KarosManager | 14801~14899 | ✅ `scripts/卡洛斯/卡洛斯自动.py` |
 | 自动闯关 | 主线战役（campaign 章节关卡） | PM_CampaignManager / PM_ChapterInterface | 16301~16326、10217/10219 | 未做 |
-| 迷你伙伴 | 迷你伙伴（装备/突破/解锁） | PM_MiniEquipManeger | 23315 / 23317 / 23319 / 23321 | 未做 |
-| 秘闻强化 | 秘闻图腾（`gui_main_secret.ccbi`「普通秘闻权限的」「图腾可获取次数」） | PM_BlessManager / Proto_ancientMyth | 24000~24008、25112/25114 | 未做 |
-| 自动扭蛋 | 召唤/扭蛋（抽卡） | PM_CallShopInterface | 12020~12028 | 未做 |
-| 海洋占点 | 征服之岛（海岛占点，和卡洛斯同一套玩法类型） | PM_ConquestManager | 21501~21550 | 未做 |
+| 迷你伙伴 | 迷你伙伴（装备/突破/解锁） | PM_MiniEquipManeger | 23315 / 23317 / 23319 / 23321 | ✅ `scripts/迷你伙伴/迷你伙伴.py` |
+| 秘闻强化 | 秘闻图腾（`gui_main_secret.ccbi`「普通秘闻权限的」「图腾可获取次数」） | PM_BlessManager / Proto_ancientMyth | 24000~24008、25112/25114 | ✅ `scripts/秘闻/秘闻.py` |
+| 自动扭蛋 | 召唤/扭蛋（抽卡） | PM_CallShopInterface | 12020~12028 | ✅ `scripts/召唤商店/召唤商店.py`（协议，自动化待做） |
+| 海洋占点 | 征服之岛（海岛占点，和卡洛斯同一套玩法类型） | PM_ConquestManager | 21501~21550 | ✅ `scripts/征服之岛/征服之岛.py`（自动化待做） |
 | 自动抓精灵 | 精灵公园捕捉 | PM_NewParkManager（=PM_ParkManager） | 23101 / 23105 / 23107 / 23109 | 未做 |
 
 ## 逐条说明
@@ -95,8 +95,8 @@
   - 23317 `cs_item2_mini_up_level(ulong, i8, ulong, i8)`（升级）
   - 23319 `cs_item2_mini_break(ulong)`（突破）
   - 23321 `cs_item2_mini_unlock(i8)`（解锁）
-- 已实测 23315 有回包（23 字节数据协议）。
-- 待做。
+- 已实测 23315（23 字节数据协议：u64 回显 + u8 回显 + u64 + u16×3）；23316/23318/23320/23322 的读取序列已从反汇编取出。
+- ✅ `scripts/迷你伙伴/迷你伙伴.py`；自动化待做。
 
 ### 8. 秘闻强化
 
@@ -107,7 +107,7 @@
   - 24004 `cs_gerBless_up_totem(u8)` → 图腾升级（码 0 升级成功 / 1 共鸣等级不足 / 2 材料不足）
   - 24006 / 24008 `life_evolution_info(ulong)` / `life_evolution(ulong)`
 - 远古秘闻（`21100877 远古秘闻`）的另一组：25112 `cs_ancientMyth_normal_totem_up_level(ulong, vector<ulong>)`、25114 `alpha_totem_up_level`。
-- 待做（24000 解析 + 24004 升级）。
+- ✅ `scripts/秘闻/秘闻.py`（info 实测 4 项 + 8 项 + 1 值；24002/24004 空号返回 03 升级失败）。
 
 ### 9. 自动扭蛋
 
@@ -117,20 +117,20 @@
   - 12022 `cs_box_shop_view(int, i8)`（实测返回 03 →「您没有抽卡」）
   - 12024 `cs_box_shop_refresh(int, i8)`、12026 `cs_box_shop_get(int, i8)`（抽）、12028 `cs_box_free_get(int, int, int)`（免费抽）
 - 另有 `PM_GoldenEggInterface` 的 `cs_goldenegg_open / smash`（砸金蛋，`21100717 砸金蛋`）与 `PM_VendingMachineManager` 226xx（自动贩卖机，`22603` 文案「当日抽卡/探宝/开箱/祈祷/投币 次数已达上限」）。
-- 待做（先跑 12020 解析 + 12022 看返回，抽卡有消耗，测试节制）。
+- ✅ `scripts/召唤商店/召唤商店.py`（12021 = 3 商店 × 3 个 u32 刷新时间，36 字节；12022 实测回 03「您没有抽卡」）。
 
 ### 10. 海洋占点
 
 - 游戏内：**征服之岛**（`21000065 征服之岛报名成功`、`21000085 您加入了征服之岛的队列！`、`21100728 征服之岛`；
   `obj_conquest_count_myself.ccbi` / `obj_conquest_count_myteam.ccbi` 里就是「占点」两个字）。
 - 协议：`PM_ConquestManager`（215xx）——和卡洛斯(148xx) 几乎一样的一套：
-  - 21501 `sign`（报名）→ 21502（未测；按 14801 的经验是 码 + 剩余次数）
+  - 21501 `sign`（报名）→ 21502（实测 `00 00000006` → 成功 + 剩余次数 6）；21507 `unrequest` → 00
   - 21505 `info` → 21506（**31 字节，与 14807/15501 同构**：已实测 次数 6 / 已用 1 / 可买 0 / 飞机 3 / 列表 3 个 [50,100,200] / 气体 2500 / 惩罚 0）
   - 21510 `war_base_info`（1 字节码）、21512 `role_dtl(int,int)`、21514 `move(i8)`、21516 `stop`、
     21520 `attack(int,int,i8)`、21522 `centre_occupy(i8)`、21524 `reborn`、21526 `replay(long)`、
     21534 `self`、21536 `get_rank`、21539 `talk(str)` / 21540 `get_talk`、21544 `use_plane_skill(u8,u32,u32)`、
     21550 `use_plane_laser(CCArray*)`、21503 `buy`、21507 `unrequest`、21518 `centre_dtl(i8)`
-- 待做（结构可直接复用卡洛斯的解析思路）。
+- ✅ `scripts/征服之岛/征服之岛.py`（info/sign/unrequest/buy/reborn/war-base/self/rank/move/stop/occupy/centre-dtl/attack/dtl/replay/talk/skill）；自动化待做（结构同卡洛斯）。
 
 ### 11. 自动抓精灵（用户补充）
 

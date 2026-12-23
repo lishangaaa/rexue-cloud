@@ -491,3 +491,58 @@ def parse_notice2(b):
     """10333 cs_message_notice2：u16 条数, 条数×(u32 id, str 标题, str 内容)。"""
     r = Reader(b)
     return [{'id': r.u32(), 'title': r.str(), 'content': r.str()} for _ in range(r.u16())]
+
+
+# ---------------------------------------------------------------- 秘闻（祝福）240xx
+def parse_bless_info(b):
+    """24001 sc_gerBless_info：u16 n1 + n1×u16 + u16 n2 + n2×u16 + u16。
+
+    反汇编：第一组写 PM_BlessManager+0x1a（getSkillLevel / ifElfMax / 24003 up_ger 读改同一张表），
+    第二组写 +0x24（24005 up_totem 改的表），最后一个 u16 写 +0x34。
+    实测 30 字节：4 项 + 8 项 + 1 个值。
+    """
+    r = Reader(b)
+    n1 = r.u16()
+    skills = [r.u16() for _ in range(n1)]
+    n2 = r.u16()
+    totems = [r.u16() for _ in range(n2)]
+    cur = r.u16() if not r.eof() else 0
+    return {'skill_levels': skills, 'totem_levels': totems, 'cur': cur, 'rest': r.rest().hex()}
+
+
+def parse_bless_up(b):
+    """24003 / 24005 sc_gerBless_up_ger / sc_gerBless_up_totem：u8 返回码, u8 下标, u16 新等级。
+    返回码 1=已达最高星级，2=碎片不足 / 材料不足（文案见 code_text）。"""
+    r = Reader(b)
+    out = {'code': r.u8()}
+    if not r.eof():
+        out['index'] = r.u8()
+    if not r.eof():
+        out['value'] = r.u16()
+    out['rest'] = r.rest().hex()
+    return out
+
+
+# ---------------------------------------------------------------- 迷你伙伴 233xx
+def parse_mini_info(b):
+    """23316 sc_item2_mini_info：u64 请求uid, u8 请求下标, u64 等级相关, u16, u16, u16（23 字节）。
+
+    反汇编：读进 PM_MiniEquipManeger+0x148(u64) / +0x150(u8) / +0x158(u64) / +0x160,+0x162,+0x164(u16)，
+    然后 setRankUpUItemUID() 算出能用来进阶的道具。
+    """
+    r = Reader(b)
+    return {'uid': r.u64(), 'idx': r.u8(), 'u64': r.u64(),
+            'u16a': r.u16(), 'u16b': r.u16(), 'u16c': r.u16(), 'rest': r.rest().hex()}
+
+
+# ---------------------------------------------------------------- 召唤商店（扭蛋）120xx
+def parse_box_shop_dtl(b):
+    """12021 sc_box_shopboxdtl：3 个商店 × 3 个 u32 刷新时间（9×u32 = 36 字节恰好解完）。
+
+    反汇编：双重循环 3×3，读 u32 → PM_CallShopTemple::setShopRefreshTime(shopIndex, j, value)。
+    """
+    r = Reader(b)
+    shops = []
+    for i in range(3):
+        shops.append([r.u32(), r.u32(), r.u32()])
+    return {'shops': shops, 'rest': r.rest().hex()}

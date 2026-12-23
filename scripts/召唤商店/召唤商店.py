@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""召唤商店（扭蛋/抽卡）—— 详情 / 查看 / 刷新 / 抽卡 / 免费抽（120xx）。
+
+响应结构（sc_ 反汇编，2026-12-23 实测）：
+  12021 box_shopboxdtl : 3 个商店 × 3 个 u32 刷新时间（9×u32 = 36 字节恰好解完；
+                         反汇编 PM_CallShopInterface::sc_box_shopboxdtl 双重循环 3×3 调 setShopRefreshTime）
+  12022 box_shop_view(int, i8)   → 3 字节以上 = 返回码 + 数据（没抽卡时只回 1 字节 03「您没有抽卡」）
+  12024 box_shop_refresh(int, i8) / 12026 box_shop_get(int, i8) / 12028 box_free_get(int, int, int)
+界面：gui_main_summon.ccbi（「扭蛋」）、gui_summon_one.ccbi（「恭喜主人获得」）
+
+用法:
+    python3 "scripts/召唤商店/召唤商店.py" detail
+    python3 "scripts/召唤商店/召唤商店.py" view <商店 u32> [槽位 i8]
+    python3 "scripts/召唤商店/召唤商店.py" refresh <商店 u32> [槽位 i8]
+    python3 "scripts/召唤商店/召唤商店.py" get <商店 u32> [槽位 i8]
+    python3 "scripts/召唤商店/召唤商店.py" free-get <商店 u32> <槽位 i8> <次数 u32>
+"""
+import datetime
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
+
+from core.fmt import code_line
+from core.parsers import parse_box_shop_dtl
+from core.serbuffer import Writer
+from core.session import Session, load_cred, default_cred_path
+
+def ts(v):
+    if not v:
+        return '无'
+    try:
+        return datetime.datetime.fromtimestamp(v).strftime('%m-%d %H:%M:%S')
+    except (ValueError, OSError, OverflowError):
+        return str(v)
+
+def main():
+    if len(sys.argv) < 2:
+        print(__doc__)
+        return 1
+    cmd = sys.argv[1]
+    av = sys.argv[2:]
+    s = Session(load_cred(default_cred_path()))
+    s.login()
+    try:
+        if cmd == 'detail':
+            d = parse_box_shop_dtl(s.request(12020))
+            print('召唤商店刷新时间:')
+            for i, row in enumerate(d['shops']):
+                print('  商店%d: %s' % (i + 1, ' | '.join(ts(x) for x in row)))
+        elif cmd in ('view', 'refresh', 'get'):
+            proto = {'view': 12022, 'refresh': 12024, 'get': 12026}[cmd]
+            if not av:
+                print('要带商店编号（u32）')
+                return 1
+            idx = int(av[1]) if len(av) > 1 else 0
+            r = s.request(proto, Writer().u32(int(av[0])).u8(idx).build(), 8)
+            print('%s: %s' % ({'view': '查看', 'refresh': '刷新', 'get': '抽卡'}[cmd], code_line(proto, r)))
+            if len(r) > 1:
+                print('  附带数据 %d 字节' % (len(r) - 1))
+        elif cmd == 'free-get':
+            if len(av) < 3:
+                print('参数：<商店 u32> <槽位 i8> <次数 u32>')
+                return 1
+            args = Writer().u32(int(av[0])).u8(int(av[1])).u32(int(av[2])).build()
+            r = s.request(12028, args, 8)
+            print('免费抽: %s' % code_line(12028, r))
+        else:
+            print(__doc__)
+            return 1
+    finally:
+        s.close()
+    return 0
+
+if __name__ == '__main__':
+    sys.exit(main())

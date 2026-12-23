@@ -102,6 +102,10 @@ scripts/           按玩法分类的可运行脚本（文件名 = 它做的事�
   账号/服务器公告.py      10302 公告 / 10332 公告2 / 10334 版本号（中文摘要，-v 全文）
   系统/批量查询.py        一次登录批量发只读协议 + 自动解码（--module PM_MedalManager 整模块）
   系统/心跳测试.py        10013
+  秘闻/秘闻.py            info / up-ger / up-totem / evo-info / evo（240xx 秘闻图腾）
+  迷你伙伴/迷你伙伴.py    info / up-level / break / unlock（233xx）
+  召唤商店/召唤商店.py     detail / view / refresh / get / free-get（120xx 扭蛋/抽卡）
+  征服之岛/征服之岛.py     info / sign / unrequest / buy / reborn / war-base / self / move / attack / occupy / skill …（215xx 海洋占点）
 docs/协议功能一览.md   全量 1339 协议按 214 个模块分组的功能表
 docs/未解协议.md       19 个没解析出 proto 号的（HTTP 接口 / UI 转发）
 docs/UU助手功能对应表.md  UU 助手 10 个功能 ↔ 游戏内系统/协议 对照（账号总览/精灵殿堂/自动飞机/闯关/迷你伙伴/秘闻强化/扭蛋/海洋占点/抓精灵）
