@@ -388,6 +388,169 @@
     log('自动飞机：已停止（收到推送 ' + kb.nPush + ' 条，攻击 ' + kb.nAtk + ' 次）', 'sys');
   }
 
+  // ---------------- 征服之岛自动（215xx 推送解析 + 自动打/占点） ----------------
+  var cq = { run: false, players: {}, centers: {}, bosses: [], me: null,
+             nPush: 0, nAtk: 0, nMove: 0, nOcc: 0, lastAtk: 0, lastMove: 0, lastOcc: 0, lastBeat: 0,
+             lastReborn: 0, warLogAt: 0, warSig: '', target: 0 };
+
+  function cqParseWar(b) {
+    var r = new Kb(b), n = r.u16(), ps = [];
+    for (var i = 0; i < n; i++) {
+      var p = {};
+      p.server_id = r.u32(); p.role_id = r.u32(); p.name = r.str();
+      p.level = r.u16(); p.fly = r.u8(); r.skip(16);
+      p.type = r.u8(); p.blood = r.u8(); p.reborn_sec = r.u32();
+      p.x = r.u16(); p.y = r.u16(); p.ex = r.u16(); p.ey = r.u16();
+      p.certre = r.u8(); p.start_sec = r.u32(); p.speedadd = r.u16(); r.skip(8);
+      p.speed = r.u16(); p.tail = r.u16();
+      ps.push(p);
+    }
+    var m = r.u16(), cs = [];
+    for (var j = 0; j < m; j++) {
+      var c = {};
+      c.id = r.u8(); c.owner = r.u8(); c.att = r.u8(); c.def = r.u8(); c.state = r.u8();
+      c.x = r.u16(); c.y = r.u16(); c.own_sec = r.u32();
+      cs.push(c);
+    }
+    var k = r.u16(), bs = [];
+    for (var t = 0; t < k; t++) {
+      var q = { id: r.u8(), pos: [r.u16(), r.u16(), r.u16(), r.u16(), r.u16(), r.u16()] };
+      r.skip(16); q.a = r.u16(); q.b = r.u8();
+      bs.push(q);
+    }
+    return { players: ps, centers: cs, bosses: bs };
+  }
+
+  function cqKey(p) { return p.server_id + ':' + p.role_id; }
+
+  function cqOnPush(proto, b) {
+    try {
+      if (proto === 21528) {
+        var d = cqParseWar(b);
+        cq.players = {}; cq.centers = {}; cq.bosses = d.bosses; cq.me = null;
+        for (var i = 0; i < d.players.length; i++) {
+          cq.players[cqKey(d.players[i])] = d.players[i];
+          if (d.players[i].role_id === myRoleId) cq.me = d.players[i];
+        }
+        for (var j = 0; j < d.centers.length; j++) cq.centers[d.centers[j].id] = d.centers[j];
+        var mine = 0, foe = 0;
+        for (var k in cq.players) {
+          if (!cq.me) break;
+          if (cq.players[k].blood > 0) { if (cq.players[k].type === cq.me.type) mine++; else foe++; }
+        }
+        var sig = d.players.length + '|' + mine + '|' + foe + '|' + (cq.me ? cq.me.blood : -1) + '|' + d.centers.length;
+        if (sig !== cq.warSig || Date.now() - cq.warLogAt > 15000) {
+          cq.warSig = sig; cq.warLogAt = Date.now();
+          log('征服之岛战场：玩家 ' + d.players.length + ' 个（我方存活 ' + mine + '，敌方存活 ' + foe + '），据点 ' +
+              d.centers.length + ' 个' + (cq.me ? ('，我的血 ' + cq.me.blood) : '（还没找到自己）'));
+        }
+      } else if (proto === 21509) {
+        var v = (b.length >= 2) ? ((b[0] << 8) | b[1]) : -1;
+        log('征服之岛：匹配信号（值 ' + v + '）', 'sys');
+        if (connected) call(21510);
+      } else if (proto === 21511) {
+        log('征服之岛：战场基础信息 → 返回码 ' + (b.length ? b[0] : '?'));
+      } else if (proto === 21513) {
+        log('征服之岛：角色详情 ' + b.length + ' 字节');
+      } else if (proto === 21523) {
+        log('占点结果：返回码 ' + (b.length ? b[0] : '?'));
+      } else if (proto === 21525) {
+        log('复活结果：返回码 ' + (b.length ? b[0] : '?'));
+      } else if (proto >= 21500 && proto < 21600) {
+        log('征服之岛推送 ' + proto + '（' + b.length + ' 字节）' + hexBytes(b).slice(0, 20));
+      }
+    } catch (e) { log('解析征服之岛推送 ' + proto + ' 失败：' + e, 'err'); }
+  }
+
+  function cqAct() {
+    var me = cq.me;
+    if (!me) return;
+    var now = Date.now();
+    if (me.blood <= 0) {
+      if (now - cq.lastReborn > 6000) {
+        cq.lastReborn = now;
+        var rr = call(21524);
+        log('已阵亡 → 尝试复活 21524 → ' + (rr.err ? rr.err : ('返回码 ' + (rr.b.length ? rr.b[0] : '?'))));
+      }
+      return;
+    }
+    // 1) 打最近的敌人（不同阵营、活着）
+    if (now - cq.lastAtk > 1200) {
+      var best = null, bd = 1e9;
+      for (var k in cq.players) {
+        var p = cq.players[k];
+        if (p.type === me.type || p.blood <= 0) continue;
+        if (p.role_id === me.role_id && p.server_id === me.server_id) continue;
+        var d = Math.abs(p.x - me.x) + Math.abs(p.y - me.y);
+        if (d < bd) { bd = d; best = p; }
+      }
+      if (best) {
+        cq.lastAtk = now; cq.nAtk++;
+        var r = call(21520, H.u32(best.server_id) + H.u32(best.role_id) + H.u8(best.certre));
+        if (r.err) { log('攻击请求失败：' + r.err, 'err'); return; }
+        log('攻击 ' + (best.name || '?') + '(' + best.role_id + ') → 返回码 ' + (r.b.length ? r.b[0] : '?'));
+        return;
+      }
+    }
+    // 2) 没人可打 → 去占最近的、还不属于己方的据点
+    var target = null, td = 1e9;
+    for (var id in cq.centers) {
+      var c = cq.centers[id];
+      if (c.owner === me.type) continue;
+      var dd = Math.abs(c.x - me.x) + Math.abs(c.y - me.y);
+      if (dd < td) { td = dd; target = c; }
+    }
+    cq.target = target ? target.id : 0;
+    if (!target) return;
+    if (now - cq.lastMove > 8000) {
+      cq.lastMove = now; cq.nMove++;
+      var rm = call(21514, H.u8(target.id));
+      var rmt = rm.err ? rm.err : ('返回码 ' + (rm.b.length ? rm.b[0] : '?'));
+      log('前往 ' + target.id + ' 号据点（' + rmt + '），距离 ' + td);
+    }
+    if (now - cq.lastOcc > 4000) {
+      cq.lastOcc = now; cq.nOcc++;
+      var ro = call(21522, H.u8(target.id));
+      if (ro.err) log('占点请求失败：' + ro.err, 'err');
+      else log('占点 ' + target.id + ' 号 → 返回码 ' + (ro.b.length ? ro.b[0] : '?'));
+    }
+  }
+
+  function cqLoop() {
+    if (!cq.run) return;
+    try {
+      var f = krPoll(100);
+      if (f) { cq.nPush++; cqOnPush(f.proto, f.b); }
+      if (cq.me && Date.now() - cq.lastAtk > 500) cqAct();
+      if (Date.now() - cq.lastBeat > 10000) {
+        cq.lastBeat = Date.now();
+        log('征服之岛运行中：推送 ' + cq.nPush + ' 条，攻击 ' + cq.nAtk + ' 次，移动 ' + cq.nMove + ' 次，占点 ' + cq.nOcc + ' 次' +
+            (cq.me ? ('，我的血 ' + cq.me.blood) : '，等待进入战场…'));
+      }
+    } catch (e) { log('征服之岛异常：' + e, 'err'); cq.run = false; }
+    if (cq.run) setTimeout(cqLoop, 20);
+  }
+
+  function cqStart() {
+    if (cq.run) { log('征服之岛自动已经在运行'); return; }
+    cq.run = true; cq.players = {}; cq.centers = {}; cq.bosses = []; cq.me = null;
+    cq.nPush = 0; cq.nAtk = 0; cq.nMove = 0; cq.nOcc = 0;
+    cq.lastAtk = 0; cq.lastMove = 0; cq.lastOcc = 0; cq.lastBeat = 0;
+    log('征服之岛：开始 → 报名 21501', 'sys');
+    var r = call(21501);
+    if (!r.err) {
+      var t = '报名返回码 ' + (r.b.length ? r.b[0] : '?');
+      if (r.b.length >= 5) t += '，剩余次数 ' + rU32(r.b, 1);
+      log(t);
+    }
+    cqLoop();
+  }
+  function cqStop() {
+    if (!cq.run) return;
+    cq.run = false;
+    log('征服之岛：已停止（推送 ' + cq.nPush + ' 条，攻击 ' + cq.nAtk + ' 次）', 'sys');
+  }
+
   function tryRelogin() {
     var r = bridge.login($('acc').value.trim(), $('pwd').value.trim(), $('devid').value.trim(),
       $('qdevid').value.trim(), $('host').value.trim(), parseInt($('httpPort').value || '12380', 10),
@@ -475,25 +638,91 @@
         { n: '升级图腾', f: function (v) {
           var r = call(24005, H.u8(parseInt(v.idx, 10) || 0)); if (r.err) return E(r.err);
           return kv([['返回码', r.b[0]]]) + note('0 = 升级成功');
+        } },
+        { n: '一键升级', f: function () {
+          var r = call(24001); if (r.err) return E(r.err);
+          var b = r.b, o = 0, n1 = rU16(b, o); o += 2;
+          for (var i = 0; i < n1; i++) o += 2;
+          var n2 = rU16(b, o); o += 2;
+          var skUp = 0, ttUp = 0, skMax = 0, ttMax = 0, skFail = 0, ttFail = 0, stop = '';
+          for (var si = 0; si < n1 && !stop; si++) {
+            for (var k = 0; k < 12; k++) {
+              var a = call(24003, H.u8(si));
+              if (a.err) { stop = '技能升级出错：' + a.err; break; }
+              var c = a.b.length ? a.b[0] : -1;
+              if (c === 0) { skUp++; continue; }
+              if (c === 1) skMax++; else skFail++;
+              break;
+            }
+          }
+          for (var ti = 0; ti < n2 && !stop; ti++) {
+            for (var k2 = 0; k2 < 12; k2++) {
+              var t = call(24005, H.u8(ti));
+              if (t.err) { stop = '图腾升级出错：' + t.err; break; }
+              var c2 = t.b.length ? t.b[0] : -1;
+              if (c2 === 0) { ttUp++; continue; }
+              if (c2 === 1) ttMax++; else ttFail++;
+              break;
+            }
+          }
+          var txt = kv([['技能升级', skUp + ' 次'], ['技能上限', skMax + ' 个'], ['技能失败', skFail + ' 个'],
+            ['图腾升级', ttUp + ' 次'], ['图腾上限', ttMax + ' 个'], ['图腾失败', ttFail + ' 个']]);
+          log('秘闻一键升级：技能 +' + skUp + '，图腾 +' + ttUp + (stop ? '（' + stop + '）' : ''));
+          return txt + (stop ? note(stop) : note('升级次数为 0 一般是材料/碎片不足。'));
         } }
       ]
     },
     {
       id: 'mini', name: '迷你伙伴进阶', cat: '通用', icon: '🤝', desc: '迷你伙伴 23316',
-      about: '读取当前精灵的迷你伙伴状态（需要精灵 UID）。',
+      about: '读取当前精灵的迷你伙伴状态；进阶 = 23317(精灵uid, 下标, 道具uid, 个数)，突破 = 23319(精灵uid)。',
+      fields: [
+        { k: 'idx', t: '伙伴下标（从 0 开始）', def: '0' },
+        { k: 'item', t: '道具 uid（进阶用）', def: '0' },
+        { k: 'cnt', t: '道具个数', def: '1' }
+      ],
       actions: [
-        { n: '读取伙伴', f: function () {
+        { n: '读取伙伴', f: function (v) {
           var e = needUid(); if (e) return e;
-          var r = call(23316, H.u64(uidNum()) + H.u8(0)); if (r.err) return E(r.err);
+          var r = call(23316, H.u64(uidNum()) + H.u8(parseInt(v.idx, 10) || 0)); if (r.err) return E(r.err);
           var b = r.b;
           return kv([['精灵 uid', String(rU64(b, 0))], ['伙伴 uid', String(rU64(b, 9))],
             ['值1', rU16(b, 17)], ['值2', rU16(b, 19)], ['值3', rU16(b, 21)]]);
+        } },
+        { n: '进阶一次', f: function (v) {
+          var e = needUid(); if (e) return e;
+          var args = H.u64(uidNum()) + H.u8(parseInt(v.idx, 10) || 0) +
+            H.u64(parseInt(v.item, 10) || 0) + H.u8(parseInt(v.cnt, 10) || 1);
+          var r = call(23317, args); if (r.err) return E(r.err);
+          return kv([['返回码', r.b.length ? r.b[0] : '?']]) + note(r.b.length ? hexBytes(r.b).slice(0, 16) : '');
+        } },
+        { n: '一键进阶', f: function (v) {
+          var e = needUid(); if (e) return e;
+          var idx = parseInt(v.idx, 10) || 0, item = parseInt(v.item, 10) || 0, cnt = parseInt(v.cnt, 10) || 1;
+          var ok = 0, last = -1, stop = '';
+          for (var k = 0; k < 20; k++) {
+            var r = call(23317, H.u64(uidNum()) + H.u8(idx) + H.u64(item) + H.u8(cnt));
+            if (r.err) { stop = '出错：' + r.err; break; }
+            last = r.b.length ? r.b[0] : -1;
+            if (last === 0) { ok++; continue; }
+            break;
+          }
+          log('迷你伙伴一键进阶：成功 ' + ok + ' 次，最后返回码 ' + last);
+          return kv([['成功次数', ok], ['最后返回码', last]]) + (stop ? note(stop) : '');
+        } },
+        { n: '突破', f: function () {
+          var e = needUid(); if (e) return e;
+          var r = call(23319, H.u64(uidNum())); if (r.err) return E(r.err);
+          return kv([['返回码', r.b.length ? r.b[0] : '?']]);
+        } },
+        { n: '解锁', f: function (v) {
+          var r = call(23321, H.u8(parseInt(v.idx, 10) || 0)); if (r.err) return E(r.err);
+          return kv([['返回码', r.b.length ? r.b[0] : '?']]);
         } }
       ]
     },
     {
       id: 'conquest', name: '海洋占点', cat: '通用', icon: '🏝️', desc: '征服之岛 21505 / 21501',
-      about: '征服之岛：查看剩余次数与胜利气体，可报名 / 取消报名。',
+      about: '征服之岛：查看次数/胜利气体、报名取消报名；「开始自动」= 报名 → 收 21528 战场推送 → 打不同阵营的人 → 没人打就去占最近的不属于己方的据点（1~7 号）。',
       actions: [
         { n: '读取状态', f: function () {
           var r = call(21505); if (r.err) return E(r.err);
@@ -511,12 +740,21 @@
         { n: '取消报名', f: function () {
           var r = call(21507); if (r.err) return E(r.err);
           return kv([['返回码', r.b[0]]]);
+        } },
+        { n: '开始自动', f: function () {
+          cqStart();
+          return note('征服之岛自动已启动：报名 21501 → 收战场推送 21528 → 打不同阵营的人 / 去占据点。日志在「日志」页。');
+        } },
+        { n: '停止自动', f: function () {
+          cqStop();
+          return note('已停止征服之岛自动（推送 ' + cq.nPush + ' 条，攻击 ' + cq.nAtk + ' 次，移动 ' + cq.nMove + ' 次）');
         } }
       ]
     },
     {
       id: 'tower', name: '一键闯关', cat: '通用', icon: '🗼', desc: '无尽塔 23602 / 23617',
-      about: '无尽塔：查看活动时间，可尝试发起挑战。',
+      about: '无尽塔：发起挑战（23617 返回战斗数据包），「循环挑战」会连续挑战直到返回的不是战斗数据或出错。',
+      fields: [{ k: 'n', t: '最多挑战次数', def: '5' }],
       actions: [
         { n: '读取时间', f: function () {
           var r = call(23602); if (r.err) return E(r.err);
@@ -525,7 +763,21 @@
         } },
         { n: '发起挑战', f: function () {
           var r = call(23617, '', 15000); if (r.err) return E(r.err);
-          return kv([['返回字节', r.b.length]]);
+          return kv([['返回字节', r.b.length]]) + note(r.b.length < 64 ? '返回很短，通常是失败返回码：' + hexBytes(r.b).slice(0, 32) : '拿到战斗数据包');
+        } },
+        { n: '循环挑战', f: function (v) {
+          var n = parseInt(v.n, 10) || 5;
+          if (n > 30) n = 30;
+          var ok = 0, stop = '';
+          for (var i = 0; i < n; i++) {
+            var r = call(23617, '', 15000);
+            if (r.err) { stop = '第 ' + (i + 1) + ' 次出错：' + r.err; break; }
+            if (r.b.length < 64) { stop = '第 ' + (i + 1) + ' 次返回很短：' + hexBytes(r.b).slice(0, 32); break; }
+            ok++;
+            log('无尽塔挑战 #' + (i + 1) + ' 成功（返回 ' + r.b.length + ' 字节）');
+          }
+          log('无尽塔循环挑战结束：成功 ' + ok + ' 次' + (stop ? '，' + stop : ''));
+          return kv([['成功次数', ok]]) + (stop ? note(stop) : note('全部挑战完成'));
         } }
       ]
     },
