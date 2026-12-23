@@ -187,3 +187,60 @@
 
 > 结论：粉宠是「升星」小功能；神宠是一整套（升级/上阵/极巨化/突破/神装/锻造/宝石）。
 > 暂时不做（离殇 2026-12-23 17:1x 说先放着），先继续别的协议。
+
+---
+
+## 附二：UU 助手脚本功能 20 项 现状比对（2026-12-23 17:4x）
+
+离殇给的完整清单：精灵殿堂、自动飞机、一键闯关、一键扫荡、粉宠装备精炼/升星/充能、迷你伙伴进阶、
+百变怪转换、批量扭蛋、一键天赋、一键晶体、神宠极巨化、海洋占点、神装洗灵、秘闻升级、暗金特训、
+刷觉醒、纯晶洗练、协调训练、资质升级、无限进化。**全部要做，优先级提到最前。**
+
+图例：✅ 已做（可用）/ ◐ 协议已做、自动化待做 / ✗ 未做（协议已定位）/ ❓ 未定位协议
+
+| # | UU 功能 | 状态 | 对应协议（模块） | 我们的脚本 | 可自动化 |
+|---|---|---|---|---|---|
+| 1 | 自动飞机 | ✅ | 卡洛斯 148xx（PM_KarosManager） | `scripts/卡洛斯/卡洛斯自动.py`（实测跑通） | ✅ 已自动化 |
+| 2 | 秘闻升级 | ◐ | 24001 info / 24002 up_ger / 24004 up_totem（PM_BlessManager） | `scripts/秘闻/秘闻.py` | ✅ 可（循环升级） |
+| 3 | 迷你伙伴进阶 | ◐ | 23315 info / 23317 up_level / 23319 break / 23321 unlock | `scripts/迷你伙伴/迷你伙伴.py` | ✅ 可（循环） |
+| 4 | 海洋占点 | ◐ | 征服之岛 215xx（PM_ConquestManager） | `scripts/征服之岛/征服之岛.py` | ✅ 可（同卡洛斯：读推送 + 换岛/攻击/占点） |
+| 5 | 一键闯关 | ◐ | 无尽塔 236xx（PM_EndlessTowerManager：23601/23609/23616/23620…；163xx 战役整模块 timeout） | `scripts/无尽塔/无尽塔.py` | ✅ 可（循环挑战） |
+| 6 | 精灵殿堂 | ◐ | 精灵图鉴 232xx 只开了 23210/23213/23222/23228（23201 等 timeout） | `scripts/精灵图鉴/精灵图鉴.py` | ✗ 查询类 |
+| 7 | 批量扭蛋 | ◐ | 召唤商店 120xx（PM_CallShopInterface：12020/12022/12024/12026/12028） | `scripts/召唤商店/召唤商店.py` | ✅ 可（循环抽，耗道具） |
+| 8 | 神宠极巨化 | ✗ | 18631 `cs_alphaGer_up_enormous_exp(u64,u16,u16)`（+18605 attr / 18613 level_up / 18609 up_fight） | — | ✅ 可 |
+| 9 | 一键晶体 | ✗ | 21301 `cs_crystal_uplevel` / 21303 `cs_crystal_uprank` / 21306 `cs_crystal_info`（TK_GerManager） | — | ✅ 可 |
+| 10 | 资质升级 | ✗ | 10496 `cs_ger_up_intelligence(u64,u64,u32)` / 10498 `cs_ger_intelligence_up_preview(u64)` | — | ✅ 可 |
+| 11 | 无限进化 | ✗ | 13811 `cs_ger_infinite_info(u64)` / 13813 `rankup` / 13816 `preview`（PM_InfiniteEvolutionManager） | — | ✅ 可 |
+| 12 | 刷觉醒 | ✗ | 20601 `cs_awake_ger` / 20603 `recast` / 20605 `exchange_skill` / 20608 `cancel_skill`（TK_GerManager） | — | ✅ 可 |
+| 13 | 神装洗灵 | ✗ | 18725 `cs_alphaEquip_spirit`（PM_AlphaGerManager，神宠装备-灵化） | — | ✅ 可 |
+| 14 | 纯晶洗练 | ✗ | 10690 `cs_zequip_refine_attr` / 10692 `refine` / 10693 `confirm_attr` / 10688 `advance`（PM_ZEquipManager，Z 装备/钥石/纯晶能量；返回码文案带「洗练」） | — | ✅ 可 |
+| 15 | 一键天赋 | ✗ | 14601 `cs_talent_get_info`（880B）/ 14606 `talent_undo` / 14608 `talent_cooldown`（TK_RoleTalentManager；ccbi `gui_main_nature`「天赋」） | — | ✅ 可 |
+| 16 | 暗金特训 | ✗ | 23501 `cs_special_training_info(u64)`（708B）/ 23503 refresh / 23505 fight / 23507 study（「特训成功」）/ 23509 retrieve（PM_SpecialTrainingManager） | — | ✅ 可 |
+| 17 | 协调训练 | ✗ | 16601 `cs_trainerprof_info` / 16604 `cs_trainerprof_uplevel`（PM_TrainerProfManager；ccbi `gui_main_profession_coordination`）+ 16651 | — | ✅ 可 |
+| 18 | 粉宠装备精炼/升星/充能 | ✗ | 10678 `cs_item_up_rank_pink`（升星，实测回 1B）；**精炼/充能协议未定位**（可能同一模块 PM_NodePinkEquipmentTrainEnhance） | — | ✅ 可（循环） |
+| 19 | 一键扫荡 | ✗ | 候选 16312 `cs_xbattle_buy_quick`（文案：上次购买的有效期还未到 / 钻石不足 / 次数不足）；**163xx 整模块 timeout** | — | 视服务端是否开 |
+| 20 | 百变怪转换 | ❓ | 只见文案 `50000145 是否将百变怪转换为：%s`，协议未定位 | — | 一次性操作 |
+
+### 自动化归类
+
+- **已自动化**：自动飞机（卡洛斯）。
+- **可自动化（循环读协议 + 调动作）**：海洋占点、一键闯关（无尽塔）、批量扭蛋、神宠极巨化、一键晶体、资质升级、
+  无限进化、刷觉醒、神装洗灵、纯晶洗练、一键天赋、暗金特训、协调训练、粉宠装备、迷你伙伴进阶、秘闻升级。
+- **只查数据**：精灵殿堂（232xx）。
+- **一次性**：百变怪转换。
+- **受服务端限制**：一键扫荡（163xx timeout）。
+
+### 优先级（全要做，按这个顺序开）
+
+- **P0（先做，包小 / 结构已确认）**：
+  1. 一键晶体 21301/21303/21306 → 2. 资质升级 10496/10498 → 3. 无限进化 13811/13813/13816 →
+  4. 刷觉醒 20601~20608 → 5. 一键天赋 14601/14606/14608 → 6. 纯晶洗练 10690/10692/10693/10688 →
+  7. 神装洗灵 18725 → 8. 神宠极巨化 18631 → 9. 协调训练 16601/16604 → 10. 暗金特训 235xx → 11. 粉宠装备 10678 → 12. 批量扭蛋 120xx 批量逻辑
+- **P1（协议就绪的自动化）**：海洋占点自动化（同卡洛斯写法）→ 无尽塔闯关自动化 → 秘闻/迷你伙伴循环升级
+- **P2**：百变怪转换（先找协议）、一键扫荡（等服务端开）
+
+### 性能顺手修
+
+- `core/autodec.find_sc` 每次调用都对全量符号表做正则 + difflib → `tools/gen_todo_doc.py` 要 **244s**；
+  加了 `_sc_index` / `_class_pool` 缓存后 **3.4s**（72×）。
+- 新增 `tools/finish.py`：一条命令跑完 pyflakes + 单测 + 3 个文档重生成 + commit + push（约 8s；`--check-only` 1.7s）。

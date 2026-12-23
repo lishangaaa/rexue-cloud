@@ -98,6 +98,37 @@ def _proto_map():
     return _pm_cache
 
 
+_sc_index_cache = {}
+_class_index_cache = {}
+
+def _sc_index():
+    """sc_ 函数名 → [func] 的索引（只建一次；以前每次 find_sc 都全量扫符号表，1000+ 次很慢）。"""
+    p = so_path()
+    if p not in _sc_index_cache:
+        _by_addr, funcs = _syms()
+        idx = {}
+        for f in funcs:
+            nm = f[2]
+            if '::sc_' in nm:
+                base = nm.split('::')[-1].split('(')[0]
+                idx.setdefault(base, []).append(f)
+        _sc_index_cache[p] = idx
+    return _sc_index_cache[p]
+
+def _class_pool(cls):
+    """某个类前缀下的所有 sc_ 函数 {名字: func}（模糊匹配兜底用，按类缓存）。"""
+    p = so_path()
+    key = (p, cls)
+    if key not in _class_index_cache:
+        _by_addr, funcs = _syms()
+        pool = {}
+        for f in funcs:
+            nm = f[2]
+            if '::sc_' in nm and (not cls or nm.split('::')[0].endswith(cls)):
+                pool.setdefault(nm.split('::')[-1].split('(')[0], f)
+        _class_index_cache[key] = pool
+    return _class_index_cache[key]
+
 def find_sc(proto, module=''):
     """按 proto 号找 sc_ 函数：优先 module 匹配，否则取第一个同名；找不到时按类名做模糊匹配
     （客户端有拼写不一致，例如 cs_galatica_info ↔ sc_galatiac_info）。"""
@@ -105,16 +136,14 @@ def find_sc(proto, module=''):
     cands = [e for e in pm if e.get('proto') == int(proto)]
     if not cands:
         return None
-    _by_addr, funcs = _syms()
+    idx = _sc_index()
     for e in cands:
         sc = 'sc_' + e['name'][3:]
         cls = module or (e.get('module') or '').split('(')[0]
-        hits = [f for f in funcs if re.search(r'::%s\(' % re.escape(sc), f[2])]
+        hits = idx.get(sc)
         if not hits:
             import difflib
-            pool = [f for f in funcs if '::sc_' in f[2] and
-                    (not cls or f[2].split('::')[0].endswith(cls))]
-            names = {f[2].split('::')[-1].split('(')[0]: f for f in pool}
+            names = _class_pool(cls)
             got = difflib.get_close_matches(sc, list(names), n=1, cutoff=0.8)
             if not got:
                 continue
