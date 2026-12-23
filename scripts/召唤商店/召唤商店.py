@@ -61,6 +61,24 @@ def main():
             print('%s: %s' % ({'view': '查看', 'refresh': '刷新', 'get': '抽卡'}[cmd], code_line(proto, r)))
             if len(r) > 1:
                 print('  附带数据 %d 字节' % (len(r) - 1))
+        elif cmd == 'batch':
+            # 批量扭蛋：对同一商店循环调 12026，遇失败码就停
+            if len(av) < 2:
+                print('用法: batch <商店 u32> <次数> [槽位 i8]')
+                return 1
+            shop = int(av[0], 0)
+            times = int(av[1], 0)
+            idx = int(av[2], 0) if len(av) > 2 else 0
+            okn = 0
+            for i in range(times):
+                r = s.request(12026, Writer().u32(shop).u8(idx).build(), 8)
+                if r and r[0] == 0:
+                    okn += 1
+                    print('  第 %d 次抽取: 成功' % (i + 1))
+                else:
+                    print('  第 %d 次抽取: %s（停止）' % (i + 1, code_line(12026, r)))
+                    break
+            print('批量扭蛋完成: 成功 %d / 尝试 %d' % (okn, min(times, okn + 1)))
         elif cmd == 'free-get':
             if len(av) < 3:
                 print('参数：<商店 u32> <槽位 i8> <次数 u32>')

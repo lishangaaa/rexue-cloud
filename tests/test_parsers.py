@@ -18,6 +18,7 @@ from core.parsers import (result_text, is_ok, parse_bag, parse_family_list,
                           parse_tower_time, parse_tower_rank_reward, parse_tower_shop, parse_fishing_match_info,
                           parse_gerbook_ger, parse_gerbook_timelimit, parse_gerbook_limit_reward,
                           parse_crystal_info, parse_intelligence_preview, parse_infinite_info, parse_infinite_preview,
+                          parse_talent_info,
                           parse_dimension_info, parse_dimension_main, parse_temple_info,
                           parse_temple_slots, parse_camp_tents, parse_camp_lands,
                           parse_ancient_refresh, parse_soul_attrs,
@@ -298,6 +299,12 @@ def main():
     d = parse_infinite_preview(bytes.fromhex('000000000123456700000a0200000000000000000000000000e4e1c00300000000000000000000000008f0d1800e000000000000000000000000000493e00f000000000000000000000000000493e010000000000000000000000000000493e011000000000000000000000000000493e01c000000000000000000000000000075301400000000000000000000000000e4e1c03d000000000000000000000000000027103e00000000000000000000000000002710'))
     check(d['uid'] == 0x1234567 and d['code'] == 0 and len(d['items']) == 10 and d['rest'] == '',
           'parse_infinite_preview 13817')
+
+    # ---- 天赋 14601（结构自造）----
+    d = parse_talent_info(Writer().u16(2).u32(12001).u32(0).u32(12002).u32(3).u16(2).u32(9).build())
+    check(len(d['items']) == 2 and d['items'][0] == {'id': 12001, 'value': 0}
+          and d['items'][1] == {'id': 12002, 'value': 3}
+          and d['tail_u16'] == 2 and d['tail_u32'] == 9 and d['rest'] == '', 'parse_talent_info 14601')
 
     print('\nOK 全部通过' if ok else '\n有失败')
     return 0 if ok else 1

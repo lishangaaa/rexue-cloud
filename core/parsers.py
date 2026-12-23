@@ -680,3 +680,21 @@ def parse_infinite_preview(b):
     code = r.u8()
     items = _read_infinite_items(r)
     return {'uid': uid, 'code': code, 'items': items, 'rest': r.rest().hex()}
+
+
+# ---------------------------------------------------------------- 天赋 146xx
+def parse_talent_info(b):
+    """14601 cs_talent_get_info 响应：u16 条数 + 条数×(u32 天赋id, u32 数值) + u16 + u32。
+
+    实测 880B：109 条（id 12001 起连续），每条第二字段 0；尾部 u16=109 + u32=0。
+    """
+    r = Reader(b)
+    n = r.u16()
+    items = [{'id': r.u32(), 'value': r.u32()} for _ in range(n)]
+    out = {'items': items}
+    if not r.eof():
+        out['tail_u16'] = r.u16()
+    if not r.eof():
+        out['tail_u32'] = r.u32()
+    out['rest'] = r.rest().hex()
+    return out
