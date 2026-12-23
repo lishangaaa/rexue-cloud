@@ -391,7 +391,7 @@
   // ---------------- 征服之岛自动（215xx 推送解析 + 自动打/占点） ----------------
   var cq = { run: false, players: {}, centers: {}, bosses: [], me: null,
              nPush: 0, nAtk: 0, nMove: 0, nOcc: 0, lastAtk: 0, lastMove: 0, lastOcc: 0, lastBeat: 0,
-             lastReborn: 0, warLogAt: 0, warSig: '', target: 0 };
+             lastReborn: 0, warLogAt: 0, warSig: '', target: 0, skip: {} };
 
   function cqParseWar(b) {
     var r = new Kb(b), n = r.u16(), ps = [];
@@ -474,13 +474,14 @@
       }
       return;
     }
-    // 1) 打最近的敌人（不同阵营、活着）
+    // 1) 打最近的敌人（不同阵营、活着）；返回码非 0 的目标跳过 12 秒
     if (now - cq.lastAtk > 1200) {
       var best = null, bd = 1e9;
       for (var k in cq.players) {
         var p = cq.players[k];
         if (p.type === me.type || p.blood <= 0) continue;
         if (p.role_id === me.role_id && p.server_id === me.server_id) continue;
+        if (cq.skip[k] && now - cq.skip[k] < 12000) continue;
         var d = Math.abs(p.x - me.x) + Math.abs(p.y - me.y);
         if (d < bd) { bd = d; best = p; }
       }
@@ -488,7 +489,9 @@
         cq.lastAtk = now; cq.nAtk++;
         var r = call(21520, H.u32(best.server_id) + H.u32(best.role_id) + H.u8(best.certre));
         if (r.err) { log('攻击请求失败：' + r.err, 'err'); return; }
-        log('攻击 ' + (best.name || '?') + '(' + best.role_id + ') → 返回码 ' + (r.b.length ? r.b[0] : '?'));
+        var code = r.b.length ? r.b[0] : -1;
+        log('攻击 ' + (best.name || '?') + '(' + best.role_id + ') → 返回码 ' + code);
+        if (code !== 0) { cq.skip[cqKey(best)] = now; return; }
         return;
       }
     }
@@ -502,13 +505,14 @@
     }
     cq.target = target ? target.id : 0;
     if (!target) return;
-    if (now - cq.lastMove > 8000) {
+    var arrived = td <= 300;
+    if (!arrived && now - cq.lastMove > 8000) {
       cq.lastMove = now; cq.nMove++;
       var rm = call(21514, H.u8(target.id));
       var rmt = rm.err ? rm.err : ('返回码 ' + (rm.b.length ? rm.b[0] : '?'));
       log('前往 ' + target.id + ' 号据点（' + rmt + '），距离 ' + td);
     }
-    if (now - cq.lastOcc > 4000) {
+    if (arrived && now - cq.lastOcc > 4000) {
       cq.lastOcc = now; cq.nOcc++;
       var ro = call(21522, H.u8(target.id));
       if (ro.err) log('占点请求失败：' + ro.err, 'err');
