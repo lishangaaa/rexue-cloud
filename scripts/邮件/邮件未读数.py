@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 """邮件未读数 —— 查询未读邮件数量（协议 11420 → 11421）。
 
+响应结构（实测）：u16 分页数 n + n 个 u8（每页未读数）。
 用法: python3 "scripts/邮件/邮件未读数.py"
 """
 import os, sys
@@ -16,8 +17,13 @@ def main():
     s.login()
     try:
         body = s.request(11420, b'')
-        print("邮件未读数: 收到 %d 字节" % len(body))
-        print(body.hex())
+        if len(body) < 2:
+            print("邮件未读数: 响应异常 %s" % body.hex())
+            return body
+        n = int.from_bytes(body[:2], 'big')
+        pages = [body[2 + i] for i in range(n) if 2 + i < len(body)]
+        print("未读邮件: %d 封" % sum(pages))
+        print("分页未读数: %s" % pages)
         return body
     finally:
         s.close()
