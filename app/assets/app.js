@@ -24,7 +24,8 @@
   function log(msg, kind) {
     logs.push({ m: String(msg), k: kind || '' });
     if (logs.length > 300) logs.shift();
-    renderLogs();
+    $('logCount').textContent = '日志 ' + logs.length + ' 条';
+    if (!$('logPane').hidden) renderLogs();   // 不在日志页时只记不动 DOM
   }
   function renderLogs() {
     $('logCount').textContent = '日志 ' + logs.length + ' 条';
@@ -100,6 +101,8 @@
     }, 30);
   }
   function doLogout() {
+    if (kb.run) { kb.run = false; log('自动飞机：已停止（断开连接）', 'sys'); }
+    if (cq.run) { cq.run = false; }
     try { bridge.logout(); } catch (e) {}
     setConnected(false);
     $('stRole').textContent = '—';
@@ -166,8 +169,10 @@
             '<span>0x' + p.uid.toString(16) + '</span></button>';
         }).join('') + '</div>'
       : '<div class="sub">没有可选的精灵</div>';
+    sheetOpenedAt = Date.now();
     Array.prototype.forEach.call($('sheetBody').querySelectorAll('.petitem'), function (b) {
       b.onclick = function () {
+        if (Date.now() - sheetOpenedAt < 250) return;
         setPet(b.getAttribute('data-uid'));
         log('已选择精灵 #' + ' uid=0x' + BigInt(b.getAttribute('data-uid')).toString(16), 'sys');
         closeSheet();
@@ -180,7 +185,9 @@
 
   // ---------------- 卡洛斯自动飞机（148xx 推送解析 + 自动循环） ----------------
   var myRoleId = 0;
-  var kb = { run: false, players: {}, mines: {}, self: null, lastAtk: 0, lastMov: 0, lastSelf: 0, nAtk: 0, nPush: 0 };
+  var kb = { run: false, players: {}, mines: {}, self: null, lastAtk: 0, lastMov: 0, lastSelf: 0, nAtk: 0, nPush: 0,
+             lastBeat: 0, warSig: '', warLogAt: 0, reloginSeen: 0, lastRoleTry: 0, skip: {},
+             needSign: false, lastSign: 0 };
 
   function Kb(b) { this.b = b; this.i = 0; }
   Kb.prototype.u8 = function () { return this.b[this.i++]; };
@@ -220,6 +227,7 @@
     return out;
   }
   function kMineList(b, start, m) {
+    if (m > 16) return [];
     var total = b.length - start, k = total - 28 * m;
     if (k < 0 || k > m) return [];
     for (var mask = 0; mask < (1 << m); mask++) {
@@ -287,8 +295,12 @@
           return (pp.role_id === myRoleId ? '★' : '') + (pp.name || '?') + ' 血' + pp.blood +
             ' 坐标(' + pp.start_x + ',' + pp.start_y + ') 型' + pp.type + ' 飞' + pp.fly;
         }).join('｜');
-        log('战场更新：玩家 ' + d.players.length + ' 个' + (proto === 14828 ? '，矿点 ' + d.mines.length + ' 个' : '') +
-            (desc ? '：' + desc : ''));
+        var sig = d.players.length + '|' + d.mines.length + '|' + desc;
+        if (sig !== kb.warSig || Date.now() - kb.warLogAt > 15000) {
+          kb.warSig = sig; kb.warLogAt = Date.now();
+          log('战场更新：玩家 ' + d.players.length + ' 个' + (proto === 14828 ? '，矿点 ' + d.mines.length + ' 个' : '') +
+              (desc ? '：' + desc : ''));
+        }
       } else if (proto === 14816) {
         var w = kWarBase(b);
         for (var a = 0; a < w.players.length; a++) { kb.players[kKey(w.players[a])] = w.players[a]; if (w.players[a].role_id === myRoleId) kb.self = w.players[a]; }
@@ -317,6 +329,7 @@
     for (var k in kb.players) {
       var p = kb.players[k];
       if (p.role_id === me.role_id && p.server_id === me.server_id) continue;
+      if (kb.skip[k] && now - kb.skip[k] < 6000) continue;
       if (p.blood > 0 && p.start_x === mx && p.start_y === my && p.type !== mt) cands.push(p);
     }
     if (cands.length) {
@@ -326,16 +339,22 @@
       if (r.err) { log('攻击请求失败：' + r.err, 'err'); return; }
       var code = r.b.length ? r.b[0] : -1;
       log('攻击 ' + (t.name || '?') + '(' + t.role_id + ') → ' + (code === 1 ? '成功（击杀）' : '返回码 ' + code));
-      if (code === 1) t.blood = 0;
+      if (code === 1) t.blood = 0; else kb.skip[kKey(t)] = now;
       return;
     }
     if (now - kb.lastMov > 8000) {
-      var want = null;
+      var want = null, fallback = null;
       for (var id in kb.mines) {
         var m = kb.mines[id];
         if (m.pos_x === mx && m.pos_y === my) continue;
-        if (!want) want = m;
+        if (!fallback) fallback = m;
+        if (want) continue;
+        for (var kk in kb.players) {
+          var pp = kb.players[kk];
+          if (pp.blood > 0 && pp.type !== mt && pp.start_x === m.pos_x && pp.start_y === m.pos_y) { want = m; break; }
+        }
       }
+      if (!want) want = fallback;
       if (want) {
         kb.lastMov = now;
         var r2 = call(14822, H.u8(want.id));
@@ -356,6 +375,22 @@
   function krLoop() {
     if (!kb.run) return;
     try {
+      // 掉线重登后：上一场数据作废，重新报名（3 秒最多一次，避免一直失败时空转）
+      if (reloginCount !== kb.reloginSeen) {
+        kb.reloginSeen = reloginCount;
+        kb.players = {}; kb.mines = {}; kb.self = null; kb.warSig = ''; kb.needSign = true;
+      }
+      if (kb.needSign && connected && Date.now() - kb.lastSign > 3000) {
+        kb.needSign = false; kb.lastSign = Date.now();
+        log('自动飞机：已重新登录 → 重新报名 14801', 'sys');
+        var rs = call(14801);
+        if (rs.err) kb.needSign = true;
+        else log('报名返回码 ' + (rs.b.length ? rs.b[0] : '?'));
+      }
+      if (!myRoleId && connected && Date.now() - kb.lastRoleTry > 5000) {
+        kb.lastRoleTry = Date.now();
+        loadRole();
+      }
       var f = krPoll(100);
       if (f) { kb.nPush++; krOnPush(f.proto, f.b); }
       if (!kb.self && Date.now() - kb.lastSelf > 2000 && connected) {
@@ -363,7 +398,12 @@
         var r = call(14820);
         if (!r.err) { var me = kSelf(r.b); if (me.role_id === myRoleId) kb.self = me; }
       }
-      if (kb.self && Date.now() - kb.lastAtk > 900) krAct();
+      if (kb.self && kb.self.blood <= 0 && Date.now() - kb.lastSelf > 5000 && connected) {
+        kb.lastSelf = Date.now();
+        var rz = call(14820);
+        if (!rz.err) { var mz = kSelf(rz.b); if (mz.role_id === myRoleId) kb.self = mz; }
+      }
+      if (kb.self && kb.self.blood > 0 && Date.now() - kb.lastAtk > 900) krAct();
       if (Date.now() - kb.lastBeat > 10000) {
         kb.lastBeat = Date.now();
         log('自动飞机运行中：推送 ' + kb.nPush + ' 条，攻击 ' + kb.nAtk + ' 次，' +
@@ -375,11 +415,15 @@
 
   function krStart() {
     if (kb.run) { log('自动飞机已经在运行'); return; }
-    kb.run = true; kb.players = {}; kb.mines = {}; kb.self = null;
+    if (!connected) { log('还没连接游戏，先登录再点开始', 'err'); return; }
+    if (!myRoleId) loadRole();
+    kb.run = true; kb.players = {}; kb.mines = {}; kb.self = null; kb.warSig = ''; kb.skip = {};
     kb.lastAtk = 0; kb.lastMov = 0; kb.lastSelf = 0; kb.lastBeat = 0; kb.nAtk = 0; kb.nPush = 0;
+    kb.reloginSeen = reloginCount; kb.needSign = false;
     log('自动飞机：开始 → 报名 14801', 'sys');
     var r = call(14801);
-    if (!r.err) log('报名返回码 ' + (r.b.length ? r.b[0] : '?'));
+    if (r.err) log('报名失败：' + r.err, 'err');
+    else log('报名返回码 ' + (r.b.length ? r.b[0] : '?') + (r.b.length && r.b[0] === 0 ? '（已进队列）' : ''));
     krLoop();
   }
   function krStop() {
@@ -391,7 +435,8 @@
   // ---------------- 征服之岛自动（215xx 推送解析 + 自动打/占点） ----------------
   var cq = { run: false, players: {}, centers: {}, bosses: [], me: null,
              nPush: 0, nAtk: 0, nMove: 0, nOcc: 0, lastAtk: 0, lastMove: 0, lastOcc: 0, lastBeat: 0,
-             lastReborn: 0, warLogAt: 0, warSig: '', target: 0, skip: {} };
+             lastReborn: 0, warLogAt: 0, warSig: '', target: 0, skip: {}, reloginSeen: 0,
+             needSign: false, lastSign: 0 };
 
   function cqParseWar(b) {
     var r = new Kb(b), n = r.u16(), ps = [];
@@ -523,6 +568,17 @@
   function cqLoop() {
     if (!cq.run) return;
     try {
+      if (reloginCount !== cq.reloginSeen) {
+        cq.reloginSeen = reloginCount;
+        cq.players = {}; cq.centers = {}; cq.bosses = []; cq.me = null; cq.warSig = ''; cq.needSign = true;
+      }
+      if (cq.needSign && connected && Date.now() - cq.lastSign > 3000) {
+        cq.needSign = false; cq.lastSign = Date.now();
+        log('征服之岛：已重新登录 → 重新报名 21501', 'sys');
+        var rr0 = call(21501);
+        if (rr0.err) cq.needSign = true;
+        else log('报名返回码 ' + (rr0.b.length ? rr0.b[0] : '?'));
+      }
       var f = krPoll(100);
       if (f) { cq.nPush++; cqOnPush(f.proto, f.b); }
       if (cq.me && Date.now() - cq.lastAtk > 500) cqAct();
@@ -537,9 +593,10 @@
 
   function cqStart() {
     if (cq.run) { log('征服之岛自动已经在运行'); return; }
+    if (!connected) { log('还没连接游戏，先登录再点开始', 'err'); return; }
     cq.run = true; cq.players = {}; cq.centers = {}; cq.bosses = []; cq.me = null;
-    cq.nPush = 0; cq.nAtk = 0; cq.nMove = 0; cq.nOcc = 0;
-    cq.lastAtk = 0; cq.lastMove = 0; cq.lastOcc = 0; cq.lastBeat = 0;
+    cq.nPush = 0; cq.nAtk = 0; cq.nMove = 0; cq.nOcc = 0; cq.reloginSeen = reloginCount;
+    cq.lastAtk = 0; cq.lastMove = 0; cq.lastOcc = 0; cq.lastBeat = 0; cq.skip = {};
     log('征服之岛：开始 → 报名 21501', 'sys');
     var r = call(21501);
     if (!r.err) {
@@ -555,11 +612,12 @@
     log('征服之岛：已停止（推送 ' + cq.nPush + ' 条，攻击 ' + cq.nAtk + ' 次）', 'sys');
   }
 
+  var reloginCount = 0;
   function tryRelogin() {
     var r = bridge.login($('acc').value.trim(), $('pwd').value.trim(), $('devid').value.trim(),
       $('qdevid').value.trim(), $('host').value.trim(), parseInt($('httpPort').value || '12380', 10),
       parseInt($('gamePort').value || '9001', 10), parseInt($('serverId').value || '1', 10));
-    if (r.indexOf('OK:') === 0) { log('自动重连成功', 'sys'); return true; }
+    if (r.indexOf('OK:') === 0) { reloginCount++; log('自动重连成功', 'sys'); return true; }
     return false;
   }
 
@@ -568,12 +626,11 @@
     if (!connected) return { err: '未连接' };
     var r = bridge.call(proto, argsHex || '', timeout || 8000);
     if (r.indexOf('OK:') === 0) return { b: hexBytes(r.slice(3)) };
-    if (/Broken pipe|连接已断开|未连接|超时|EOF|Socket/i.test(r)) {
-      log('连接断开，自动重连…', 'sys');
-      if (tryRelogin()) {
-        r = bridge.call(proto, argsHex || '', timeout || 8000);
-        if (r.indexOf('OK:') === 0) return { b: hexBytes(r.slice(3)) };
-      }
+    // 任何失败（超时 / 断线 / 帧异常）都当断线处理：重连一次再重试
+    log('请求 ' + proto + ' 失败（' + r.replace(/^ERR:/, '') + '），自动重连…', 'sys');
+    if (tryRelogin()) {
+      r = bridge.call(proto, argsHex || '', timeout || 8000);
+      if (r.indexOf('OK:') === 0) return { b: hexBytes(r.slice(3)) };
     }
     return { err: r.replace(/^ERR:/, '') };
   }
@@ -598,7 +655,7 @@
   var FEATURES = [
     {
       id: 'carlos', name: '自动飞机', cat: '通用', icon: '✈️', desc: '卡洛斯 14807 / 14801',
-      about: '卡洛斯战场：「开始自动」= 报名 → 监听推送 → 同点位打敌人（不同阵营）→ 同点没人就换岛。全程日志在「日志」页；「停止自动」可随时停。',
+      about: '卡洛斯战场：「开始自动」= 报名 → 监听推送 → 同点位打敌人（不同阵营）→ 同点没人就换岛（优先挑有敌人的矿点）。掉线会自动重连并重新报名。全程日志在「日志」页；「停止自动」可随时停。',
       actions: [
         { n: '读取状态', f: function () {
           var r = call(14807); if (r.err) return E(r.err);
@@ -1065,7 +1122,7 @@
 
   function renderGrid() {
     var g = $('featureGrid');
-    if (curCat === '日志') { g.hidden = true; $('logPane').hidden = false; return; }
+    if (curCat === '日志') { g.hidden = true; $('logPane').hidden = false; renderLogs(); return; }
     g.hidden = false; $('logPane').hidden = true;
     var list = FEATURES.filter(function (f) { return f.cat === curCat; });
     g.innerHTML = list.map(function (f) {
